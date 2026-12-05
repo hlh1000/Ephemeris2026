@@ -26,7 +26,7 @@ body{margin:0;padding:10px;min-height:100vh;transition:background .25s ease,colo
   border-radius:calc(var(--radius) * 1px);
   transition:box-shadow .25s ease,border-color .25s ease,background .25s ease,opacity .15s ease,border-radius .12s ease;
 }
-.win .box,.win .box-grid,.win .cal-pop,.win .tarot-row,.win .eclipse-banner,.win .lunar-box{
+.win .box,.win .box-grid,.win .cal-pop,.win .tarot-row,.win .eclipse-banner,.win .lunar-box,.win .p2p-box,.win .witness-box{
   border-radius:calc(max(0, var(--radius) - 4) * 1px);
   overflow:hidden;
 }
@@ -51,6 +51,7 @@ body{margin:0;padding:10px;min-height:100vh;transition:background .25s ease,colo
 /* Lunar Aspects Box above primary table */
 .lunar-box{display:none;margin:6px 9px 0;padding:8px}
 .lunar-box.open{display:block}
+.lunar-prev-wrap{padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--accent-border)}
 .lunar-hero{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   padding:8px 6px 10px;border-bottom:1px solid var(--accent-border);margin-bottom:6px;
@@ -82,10 +83,52 @@ body{margin:0;padding:10px;min-height:100vh;transition:background .25s ease,colo
 .lunar-item-ingress{font-family:monospace;font-size:10px;opacity:.85;white-space:nowrap}
 .lunar-item-time{font-family:monospace;font-size:10.5px;opacity:.86;text-align:right;white-space:nowrap}
 
+/* Planet-to-Planet Aspects Box (Last 2 + Next 10) */
+.p2p-box{display:none;margin:6px 9px 0;padding:6px}
+.p2p-box.open{display:block}
+.p2p-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.p2p-tbl th,.p2p-tbl td{padding:4px 5px}
+.p2p-pair{font-weight:bold;white-space:nowrap}
+.p2p-sup{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:9px;font-weight:700;vertical-align:super;margin-left:1px;opacity:.9;
+}
+.p2p-asp{text-align:center;white-space:nowrap}
+.p2p-time{font-family:monospace;font-size:10.5px;text-align:right;white-space:nowrap}
+.p2p-past td{opacity:.72}
+.p2p-divider td{border-bottom:3px double currentColor !important;padding-bottom:5px !important}
+
+/* Whole-Sign Witness Aspects Box */
+.witness-box{display:none;margin:6px 9px 0;padding:8px}
+.witness-box.open{display:block}
+.witness-groups{display:flex;flex-direction:column;gap:8px}
+.witness-group-head{
+  font-size:14px;font-weight:700;padding-bottom:3px;
+  border-bottom:1px solid var(--accent-border);
+}
+.witness-group-rows{display:flex;flex-direction:column;gap:3px;padding-top:3px}
+.witness-line{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:13.5px;padding:2px 4px;
+}
+.witness-asp-glyph{font-size:14px;font-weight:700;text-align:center}
+.witness-target{font-weight:600;text-align:right;white-space:nowrap}
+.witness-empty{font-size:13px;opacity:.75;padding:2px 4px}
+
+/* Compact witness chips in primary summary column */
+.wit-chips{display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:3px}
+.wit-chip{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:11px;font-weight:600;padding:1px 4px;border-radius:4px;
+  background:var(--accent-soft);border:1px solid var(--accent-border);white-space:nowrap;
+}
+
+.date-row{padding:6px 9px 2px;font-weight:500}
 .top,.m-bar,.foot{padding:7px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
 .nav{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.aspect-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-left:auto}
 .cal-btn{margin-left:4px}
-.refresh-btn{margin-left:8px}
+.refresh-btn{margin-left:6px}
 .m-pills{display:flex;flex-wrap:wrap;gap:4px;padding:4px 7px 7px;margin-top:3px}
 .m-btn{font-size:11px;padding:3px 6px}
 .box{margin:6px}
@@ -122,6 +165,26 @@ th,td{padding:5px 6px}
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   font-size:0.68em;font-weight:700;margin-left:1px;vertical-align:super;
 }
+
+/* Magnified 2-row expanded layout (4 + 3 or 4 + 4 slots) */
+.zoom-cell{
+  padding:5px 3px !important;
+  vertical-align:middle;
+  line-height:1.2;
+}
+.zoom-head{
+  display:flex;align-items:center;gap:3px;
+  font-size:12px;font-weight:700;
+}
+.zoom-sign{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:9.5px;font-weight:700;opacity:.88;
+}
+.zoom-pos{
+  font-family:monospace;font-size:11px;font-weight:600;margin-top:2px;white-space:nowrap;
+}
+.zoom-top td{border-bottom:1px dashed var(--accent-border) !important}
+
 button,select{cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
 
 /* Footer Theme Button + Drawer Sliders */
@@ -165,12 +228,12 @@ body.t-minimal .win{
   box-shadow:0 4px 18px rgba(0,0,0,.04),0 0 0 1px hsla(var(--hue),70%,50%,.05);
 }
 body.t-minimal .bar{color:var(--accent-deep);font-weight:600;padding:7px 9px;border-bottom:1px solid var(--accent-soft)}
-body.t-minimal .tarot-row,body.t-minimal .eclipse-banner,body.t-minimal .lunar-box{background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent-deep)}
+body.t-minimal .tarot-row,body.t-minimal .eclipse-banner,body.t-minimal .lunar-box,body.t-minimal .p2p-box,body.t-minimal .witness-box{background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent-deep)}
 body.t-minimal .top,.m-bar{padding:7px 9px}
 body.t-minimal .foot{padding:7px 9px;border-top:1px solid var(--accent-soft);font-size:12px;color:#52525b}
 body.t-minimal button,body.t-minimal select{font:500 12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#fff;color:#18181b;border:1px solid #d4d4d8;padding:4px 8px}
 body.t-minimal button:hover,body.t-minimal select:hover{background:var(--accent-soft);border-color:var(--accent-border)}
-body.t-minimal .m-btn.active,body.t-minimal .cal-m.active,body.t-minimal .cal-d.active,body.t-minimal .eclipse-btn.active,body.t-minimal .lunar-btn.active,body.t-minimal .theme-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px var(--glow)}
+body.t-minimal .m-btn.active,body.t-minimal .cal-m.active,body.t-minimal .cal-d.active,body.t-minimal .eclipse-btn.active,body.t-minimal .zoom-btn.active,body.t-minimal .lunar-btn.active,body.t-minimal .p2p-btn.active,body.t-minimal .theme-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px var(--glow)}
 body.t-minimal .cal-pop{background:hsla(var(--hue),45%,98%,.95);border:1px solid var(--accent-border)}
 body.t-minimal .box,body.t-minimal .box-grid{border:1px solid var(--accent-border)}
 body.t-minimal th{background:hsla(var(--hue),55%,96%,.9);color:var(--accent-deep);text-align:left;font-size:11.5px;letter-spacing:.3px;border-bottom:1px solid var(--accent-border)}
@@ -198,12 +261,12 @@ body.t-ethereal .win{
   box-shadow:0 12px 34px rgba(5,4,14,.72),0 0 22px var(--glow),inset 0 0 26px hsla(var(--hue),85%,70%,.1);
 }
 body.t-ethereal .bar{color:hsl(var(--hue),92%,86%);font-weight:bold;letter-spacing:.8px;padding:7px 9px;border-bottom:1px solid hsla(var(--hue),80%,74%,.22);text-shadow:0 0 10px var(--glow)}
-body.t-ethereal .tarot-row,body.t-ethereal .eclipse-banner,body.t-ethereal .lunar-box{background:hsla(var(--hue),58%,28%,.45);border:1px solid hsla(var(--hue),85%,74%,.34);color:hsl(calc(var(--hue) + 38),95%,82%)}
+body.t-ethereal .tarot-row,body.t-ethereal .eclipse-banner,body.t-ethereal .lunar-box,body.t-ethereal .p2p-box,body.t-ethereal .witness-box{background:hsla(var(--hue),58%,28%,.45);border:1px solid hsla(var(--hue),85%,74%,.34);color:hsl(calc(var(--hue) + 38),95%,82%)}
 body.t-ethereal .top,.m-bar{padding:8px 9px}
 body.t-ethereal .foot{padding:7px 9px;border-top:1px solid hsla(var(--hue),80%,74%,.2);font-size:12px;color:hsl(var(--hue),75%,80%)}
 body.t-ethereal button,body.t-ethereal select{font:12px Georgia,serif;background:hsla(var(--hue),46%,26%,.6);color:hsl(var(--hue),90%,94%);border:1px solid hsla(var(--hue),80%,74%,.38);padding:4px 8px}
 body.t-ethereal button:hover,body.t-ethereal select:hover{background:hsla(var(--hue),58%,36%,.75);box-shadow:0 0 10px var(--glow)}
-body.t-ethereal .m-btn.active,body.t-ethereal .cal-m.active,body.t-ethereal .cal-d.active,body.t-ethereal .eclipse-btn.active,body.t-ethereal .lunar-btn.active,body.t-ethereal .theme-btn.active{background:hsla(var(--hue),85%,62%,.34);border-color:hsl(calc(var(--hue) + 38),95%,78%);color:hsl(calc(var(--hue) + 38),95%,82%);box-shadow:0 0 12px var(--glow)}
+body.t-ethereal .m-btn.active,body.t-ethereal .cal-m.active,body.t-ethereal .cal-d.active,body.t-ethereal .eclipse-btn.active,body.t-ethereal .zoom-btn.active,body.t-ethereal .lunar-btn.active,body.t-ethereal .p2p-btn.active,body.t-ethereal .theme-btn.active{background:hsla(var(--hue),85%,62%,.34);border-color:hsl(calc(var(--hue) + 38),95%,78%);color:hsl(calc(var(--hue) + 38),95%,82%);box-shadow:0 0 12px var(--glow)}
 body.t-ethereal select option{background:hsl(var(--hue),45%,15%);color:#f3e8ff}
 body.t-ethereal .cal-pop{background:hsla(var(--hue),45%,11%,.88);border:1px solid hsla(var(--hue),80%,74%,.3)}
 body.t-ethereal .box,body.t-ethereal .box-grid{background:hsla(var(--hue),46%,9%,.64);border:1px solid hsla(var(--hue),80%,74%,.26)}
@@ -222,12 +285,12 @@ body.t-ethereal .l{color:hsl(calc(var(--hue) - 24),85%,80%)}
 body.t-win98{background:hsl(var(--hue),42%,38%);font:13px Tahoma,Arial,sans-serif;color:#000}
 body.t-win98 .win{background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;padding:2px}
 body.t-win98 .bar{background:linear-gradient(90deg,hsl(var(--hue),90%,24%),hsl(var(--hue),82%,46%));color:#fff;font-weight:bold;padding:4px 6px}
-body.t-win98 .tarot-row,body.t-win98 .eclipse-banner,body.t-win98 .lunar-box{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;color:#000}
+body.t-win98 .tarot-row,body.t-win98 .eclipse-banner,body.t-win98 .lunar-box,body.t-win98 .p2p-box,body.t-win98 .witness-box{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;color:#000}
 body.t-win98 .top,.m-bar{border-bottom:1px solid #808080}
 body.t-win98 .foot{border-top:1px solid #808080;font-size:12px}
 body.t-win98 button,body.t-win98 select{font:bold 12px Tahoma,Arial,sans-serif;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #000 #000 #fff;padding:3px 7px}
 body.t-win98 .m-btn,body.t-win98 .cal-m,body.t-win98 .cal-d{font-weight:normal}
-body.t-win98 .m-btn.active,body.t-win98 .cal-m.active,body.t-win98 .cal-d.active,body.t-win98 .eclipse-btn.active,body.t-win98 .lunar-btn.active,body.t-win98 .theme-btn.active{background:hsl(var(--hue),88%,26%);color:#fff;border-color:#000 #fff #fff #000}
+body.t-win98 .m-btn.active,body.t-win98 .cal-m.active,body.t-win98 .cal-d.active,body.t-win98 .eclipse-btn.active,body.t-win98 .zoom-btn.active,body.t-win98 .lunar-btn.active,body.t-win98 .p2p-btn.active,body.t-win98 .theme-btn.active{background:hsl(var(--hue),88%,26%);color:#fff;border-color:#000 #fff #fff #000}
 body.t-win98 select{background:#fff;border-color:#808080 #fff #fff #808080;font-weight:normal;padding:3px 4px}
 body.t-win98 button:active{border-color:#000 #fff #fff #000}
 body.t-win98 .cal-pop{background:#c0c0c0;border:2px solid;border-color:#808080 #fff #fff #808080}
@@ -247,10 +310,10 @@ body.t-win98 .l{color:hsl(var(--hue),35%,32%)}
 body.slider-default.t-minimal{background:#f6f7f9}
 body.slider-default.t-minimal .win{background:#fff;border:1px solid #e4e4e7;box-shadow:0 2px 10px rgba(0,0,0,.04);backdrop-filter:none}
 body.slider-default.t-minimal .bar{color:#18181b;border-bottom:1px solid #f0f0f2}
-body.slider-default.t-minimal .tarot-row,body.slider-default.t-minimal .eclipse-banner,body.slider-default.t-minimal .lunar-box{background:#fafafa;border:1px solid #e4e4e7;color:#18181b}
+body.slider-default.t-minimal .tarot-row,body.slider-default.t-minimal .eclipse-banner,body.slider-default.t-minimal .lunar-box,body.slider-default.t-minimal .p2p-box,body.slider-default.t-minimal .witness-box{background:#fafafa;border:1px solid #e4e4e7;color:#18181b}
 body.slider-default.t-minimal .foot{border-top:1px solid #f0f0f2;color:#71717a}
 body.slider-default.t-minimal button:hover,body.slider-default.t-minimal select:hover{background:#f4f4f5;border-color:#d4d4d8}
-body.slider-default.t-minimal .m-btn.active,body.slider-default.t-minimal .cal-m.active,body.slider-default.t-minimal .cal-d.active,body.slider-default.t-minimal .eclipse-btn.active,body.slider-default.t-minimal .lunar-btn.active,body.slider-default.t-minimal .theme-btn.active{background:#18181b;border-color:#18181b;box-shadow:none}
+body.slider-default.t-minimal .m-btn.active,body.slider-default.t-minimal .cal-m.active,body.slider-default.t-minimal .cal-d.active,body.slider-default.t-minimal .eclipse-btn.active,body.slider-default.t-minimal .zoom-btn.active,body.slider-default.t-minimal .lunar-btn.active,body.slider-default.t-minimal .p2p-btn.active,body.slider-default.t-minimal .theme-btn.active{background:#18181b;border-color:#18181b;box-shadow:none}
 body.slider-default.t-minimal .cal-pop{background:#fafafa;border:1px solid #e4e4e7}
 body.slider-default.t-minimal .box,body.slider-default.t-minimal .box-grid{border:1px solid #e4e4e7}
 body.slider-default.t-minimal th{background:#fafafa;color:#52525b;border-bottom:1px solid #e4e4e7}
@@ -266,11 +329,11 @@ body.slider-default.t-minimal .l{color:#71717a}
 body.slider-default.t-ethereal{background:radial-gradient(circle at top,#241d42 0%,#120f24 60%,#0a0814 100%);color:#ece7ff}
 body.slider-default.t-ethereal .win{background:rgba(30,25,56,.82);border:1px solid rgba(196,181,253,.32);box-shadow:0 10px 30px rgba(8,5,20,.65),inset 0 0 24px rgba(167,139,250,.08);backdrop-filter:none}
 body.slider-default.t-ethereal .bar{color:#e9d5ff;border-bottom:1px solid rgba(196,181,253,.2);text-shadow:none}
-body.slider-default.t-ethereal .tarot-row,body.slider-default.t-ethereal .eclipse-banner,body.slider-default.t-ethereal .lunar-box{background:rgba(67,56,118,.45);border:1px solid rgba(196,181,253,.32);color:#fde68a}
+body.slider-default.t-ethereal .tarot-row,body.slider-default.t-ethereal .eclipse-banner,body.slider-default.t-ethereal .lunar-box,body.slider-default.t-ethereal .p2p-box,body.slider-default.t-ethereal .witness-box{background:rgba(67,56,118,.45);border:1px solid rgba(196,181,253,.32);color:#fde68a}
 body.slider-default.t-ethereal .foot{border-top:1px solid rgba(196,181,253,.18);color:#c4b5fd}
 body.slider-default.t-ethereal button,body.slider-default.t-ethereal select{background:rgba(67,56,118,.55);color:#f3e8ff;border:1px solid rgba(196,181,253,.38)}
 body.slider-default.t-ethereal button:hover,body.slider-default.t-ethereal select:hover{background:rgba(67,56,118,.75);box-shadow:none}
-body.slider-default.t-ethereal .m-btn.active,body.slider-default.t-ethereal .cal-m.active,body.slider-default.t-ethereal .cal-d.active,body.slider-default.t-ethereal .eclipse-btn.active,body.slider-default.t-ethereal .lunar-btn.active,body.slider-default.t-ethereal .theme-btn.active{background:rgba(167,139,250,.35);border-color:#fde68a;color:#fde68a;box-shadow:none}
+body.slider-default.t-ethereal .m-btn.active,body.slider-default.t-ethereal .cal-m.active,body.slider-default.t-ethereal .cal-d.active,body.slider-default.t-ethereal .eclipse-btn.active,body.slider-default.t-ethereal .zoom-btn.active,body.slider-default.t-ethereal .lunar-btn.active,body.slider-default.t-ethereal .p2p-btn.active,body.slider-default.t-ethereal .theme-btn.active{background:rgba(167,139,250,.35);border-color:#fde68a;color:#fde68a;box-shadow:none}
 body.slider-default.t-ethereal select option{background:#1c1638;color:#f3e8ff}
 body.slider-default.t-ethereal .cal-pop{background:rgba(20,16,40,.88);border:1px solid rgba(196,181,253,.28)}
 body.slider-default.t-ethereal .box,body.slider-default.t-ethereal .box-grid{background:rgba(17,13,34,.6);border:1px solid rgba(196,181,253,.24)}
@@ -286,7 +349,7 @@ body.slider-default.t-ethereal .l{color:#a5b4fc}
 
 body.slider-default.t-win98{background:#3a6ea5;color:#000}
 body.slider-default.t-win98 .bar{background:linear-gradient(90deg,#000080,#1084d0)}
-body.slider-default.t-win98 .m-btn.active,body.slider-default.t-win98 .cal-m.active,body.slider-default.t-win98 .cal-d.active,body.slider-default.t-win98 .eclipse-btn.active,body.slider-default.t-win98 .lunar-btn.active,body.slider-default.t-win98 .theme-btn.active{background:#000080;border-color:#000 #fff #fff #000}
+body.slider-default.t-win98 .m-btn.active,body.slider-default.t-win98 .cal-m.active,body.slider-default.t-win98 .cal-d.active,body.slider-default.t-win98 .eclipse-btn.active,body.slider-default.t-win98 .zoom-btn.active,body.slider-default.t-win98 .lunar-btn.active,body.slider-default.t-win98 .p2p-btn.active,body.slider-default.t-win98 .theme-btn.active{background:#000080;border-color:#000 #fff #fff #000}
 body.slider-default.t-win98 th{background:#000080;border:1px solid #003399}
 body.slider-default.t-win98 td{border:1px solid #003399}
 body.slider-default.t-win98 tr:nth-child(even) td{background:#eef4ff}
@@ -305,17 +368,35 @@ body.slider-default.t-win98 .l{color:#334466}
 
   <!-- PANEL 1: Current / Step Ephemeris -->
   <div class="win">
-    <div class="bar"><span>&nbsp;</span><span>[SwissEph · GMT/UT]</span></div>
+    <div class="bar"><span>&nbsp;</span></div>
     <div class="sub-bar">
       <button id="tarotBtn" type="button">Tarot</button>
     </div>
     <div id="tarotList" class="tarot-list" aria-live="polite"></div>
     <div id="lunarAspectBox" class="lunar-box" aria-live="polite">
+      <div id="lunarPrevRow" class="lunar-prev-wrap"></div>
       <div id="lunarHero" class="lunar-hero"></div>
       <div id="lunarNextList" class="lunar-list"></div>
     </div>
-    <div class="top">
+    <div id="p2pAspectBox" class="p2p-box" aria-live="polite">
+      <table class="p2p-tbl">
+        <thead>
+          <tr>
+            <th>Pair</th>
+            <th style="text-align:center">Aspect</th>
+            <th style="text-align:right">Time</th>
+          </tr>
+        </thead>
+        <tbody id="p2pBody"></tbody>
+      </table>
+    </div>
+    <div id="witnessBox" class="witness-box" aria-live="polite">
+      <div id="witnessGroups" class="witness-groups"></div>
+    </div>
+    <div class="date-row">
       <span id="t">Loading WASM...</span>
+    </div>
+    <div class="top">
       <div class="nav">
         <button id="prevBtn" type="button" title="Step Back">◀</button>
         <select id="unit" aria-label="Time step">
@@ -327,6 +408,9 @@ body.slider-default.t-win98 .l{color:#334466}
         <button id="calToggleBtn" class="cal-btn" type="button" title="Pick Day, Month & Year">Calendar</button>
         <button id="nowBtn" class="refresh-btn" type="button">Refresh</button>
         <button id="lunarAspectBtn" class="lunar-btn" type="button" title="Show Applying Lunar Aspects">🌙</button>
+      </div>
+      <div class="aspect-actions">
+        <button id="p2pAspectBtn" class="p2p-btn" type="button" title="Planetary Aspects">Planetary Aspects</button>
       </div>
     </div>
 
@@ -350,7 +434,7 @@ body.slider-default.t-win98 .l{color:#334466}
             <th class="g">#</th>
             <th>Planet</th>
             <th>Position</th>
-            <th id="modeColHdr" class="mode-toggle" style="text-align:right" title="Tap to toggle Speed / Decan / Tarot Card">Speed/d</th>
+            <th id="modeColHdr" class="mode-toggle" style="text-align:right" title="Tap to toggle Speed / Decan / Tarot Card / Witnesses">Speed/d</th>
           </tr>
         </thead>
         <tbody id="r"><tr><td colspan="4">Initializing Swiss Ephemeris...</td></tr></tbody>
@@ -380,11 +464,11 @@ body.slider-default.t-win98 .l{color:#334466}
     </div>
   </div>
 
-  <!-- PANEL 2: Ephemeris (-6M .. Current .. +5M) + Year Selector + Eclipse Toggle + Refresh -->
+  <!-- PANEL 2: Ephemeris (-6M .. Current .. +5M) + Magnifying Glass + Year Selector + Eclipse Toggle + Refresh -->
   <div class="win">
     <div class="bar"><span>Ephemeris</span><span>[00:00 GMT]</span></div>
     <div class="m-bar">
-      <span id="mDateLabel">&nbsp;</span>
+      <button id="zoomBtn" class="zoom-btn" type="button" title="Magnify Highlighted Row (4 + 3 / 4 + 4)" aria-pressed="false">🔍</button>
       <div class="nav">
         <select id="gridYearSel" aria-label="Select grid year (1900–2200)"></select>
         <button id="eclipseBtn" class="eclipse-btn" type="button" title="Toggle Eclipse & North Node View" aria-pressed="false">🌔</button>
@@ -428,6 +512,17 @@ const FORWARD_ASPECT_TARGETS = [
   [270, "Square"],
   [300, "Sextile"]
 ];
+
+const WHOLE_SIGN_ASPECT_GLYPH_MAP = {
+  0:   "☌",
+  60:  "⚹",
+  90:  "□",
+  120: "△",
+  180: "☍",
+  240: "△",
+  270: "□",
+  300: "⚹"
+};
 
 const MAJOR_ARCANA = [
   "The Fool","The Magician","The High Priestess","The Empress","The Emperor",
@@ -538,6 +633,7 @@ const BASE_BODIES = [
   ["Saturn", "♄", swe.SE_SATURN]
 ];
 const ASPECT_PLANETS = BASE_BODIES.filter(([name]) => name !== "Moon");
+const P2P_BODIES = BASE_BODIES.filter(([name]) => name !== "Moon");
 const NODE_ID = swe.SE_TRUE_NODE ?? swe.SE_MEAN_NODE ?? 11;
 const NODE_BODY = ["North Node", "☊", NODE_ID];
 const LARGE_GLYPHS = new Set(["☉", "♂", "♀"]);
@@ -560,8 +656,11 @@ let selectedMonthOffset = 0;
 let currentTheme = "t-minimal";
 let lastTapTime = 0;
 let tappedDay = null;
+let zoomMode = false;
 let eclipseMode = false;
 let lunarAspectOpen = false;
+let p2pAspectOpen = false;
+let witnessOpen = false;
 let colMode = "speed";
 
 function activeGridBodies() {
@@ -692,6 +791,47 @@ function fmtCardForLon(lon) {
   return DECAN_TO_CARD[decanLabel] || "—";
 }
 
+function computeWholeSignWitnessMap(dt) {
+  const jd = toJulianGMT(dt);
+  const flags = swe.SEFLG_SWIEPH || 0;
+  const positions = BASE_BODIES.map(([name, glyph, id]) => {
+    const lon = n360(swe.calc_ut(jd, id, flags)[0]);
+    const info = splitLon(lon);
+    return { name, glyph, signIdx: info.signIdx };
+  });
+
+  const map = new Map();
+  for (const body of positions) {
+    map.set(body.name, []);
+  }
+
+  for (let i = 0; i < positions.length; i++) {
+    const a = positions[i];
+    for (let j = 0; j < positions.length; j++) {
+      if (i === j) continue;
+      const b = positions[j];
+      const bandDeg = ((b.signIdx - a.signIdx + 12) % 12) * 30;
+      const aspGlyph = WHOLE_SIGN_ASPECT_GLYPH_MAP[bandDeg];
+      if (aspGlyph) {
+        map.get(a.name).push({
+          aspectGlyph: aspGlyph,
+          otherName: b.name,
+          otherGlyph: b.glyph
+        });
+      }
+    }
+  }
+
+  return { positions, map };
+}
+
+function fmtWitnessChips(planetName, witnessMap) {
+  const list = witnessMap.get(planetName) || [];
+  if (!list.length) return "—";
+  const chips = list.map(w => `<span class="wit-chip">${w.aspectGlyph}${w.otherGlyph}</span>`).join("");
+  return `<span class="wit-chips">${chips}</span>`;
+}
+
 function fmtBriefDateTime(dt) {
   return dt.toLocaleString([], {
     month: "short",
@@ -699,6 +839,17 @@ function fmtBriefDateTime(dt) {
     hour: "2-digit",
     minute: "2-digit"
   });
+}
+
+function fmtTopDateHeader(dt) {
+  return dt.toLocaleString([], {
+    weekday: "short",
+    year: "2-digit",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit"
+  }) + " (GMT: " + dt.toISOString().slice(11, 16) + ")";
 }
 
 function findNextMoonSignChangeFrom(fromDt) {
@@ -715,6 +866,83 @@ function findNextMoonSignChangeFrom(fromDt) {
     if (info.signIdx !== startSign) {
       return { msFromOrigin: ms, dt, lon, nextSignAbbr: info.abbr };
     }
+  }
+  return null;
+}
+
+function findMostRecentAspectBefore(anchorDt) {
+  const flags = swe.SEFLG_SWIEPH || 0;
+  const stepMs = 30 * 60 * 1000;
+  const maxBackMs = 10 * 86400 * 1000;
+
+  function sampleArcsAt(dt) {
+    const jd = toJulianGMT(dt);
+    const mLon = n360(swe.calc_ut(jd, swe.SE_MOON, flags)[0]);
+    return ASPECT_PLANETS.map(([pName, pGlyph, pId]) => {
+      const pLon = n360(swe.calc_ut(jd, pId, flags)[0]);
+      const arc = n360(pLon - mLon);
+      return { pName, pGlyph, pId, arc };
+    });
+  }
+
+  let newer = sampleArcsAt(anchorDt);
+  for (let backMs = stepMs; backMs <= maxBackMs; backMs += stepMs) {
+    const olderDt = new Date(anchorDt.getTime() - backMs);
+    const older = sampleArcsAt(olderDt);
+    let found = null;
+
+    for (let i = 0; i < ASPECT_PLANETS.length; i++) {
+      const prevArc = older[i].arc;
+      const currArc = newer[i].arc;
+      const { pName, pGlyph, pId } = newer[i];
+      const stepDelta = n360(prevArc - currArc);
+      if (stepDelta <= 0 || stepDelta > 45) continue;
+
+      for (const [targetAngle, aspName] of FORWARD_ASPECT_TARGETS) {
+        const distToTarget = n360(prevArc - targetAngle);
+        if (distToTarget > 0 && distToTarget <= stepDelta) {
+          const frac = distToTarget / stepDelta;
+          const evMs = olderDt.getTime() + frac * stepMs;
+          if (evMs >= anchorDt.getTime()) continue;
+
+          let bestMs = evMs;
+          let bestErr = Infinity;
+          for (let dm = -15; dm <= 15; dm += 5) {
+            const testMs = evMs + dm * 60000;
+            if (testMs >= anchorDt.getTime()) continue;
+            const jd = toJulianGMT(new Date(testMs));
+            const mLon = n360(swe.calc_ut(jd, swe.SE_MOON, flags)[0]);
+            const pLon = n360(swe.calc_ut(jd, pId, flags)[0]);
+            const curArc = n360(pLon - mLon);
+            let err = Math.abs(curArc - targetAngle);
+            if (err > 180) err = 360 - err;
+            if (err < bestErr) {
+              bestErr = err;
+              bestMs = testMs;
+            }
+          }
+
+          if (!found || bestMs > found.evMs) {
+            const evDt = new Date(bestMs);
+            const evJd = toJulianGMT(evDt);
+            const mSign = splitLon(swe.calc_ut(evJd, swe.SE_MOON, flags)[0]).abbr;
+            const pSign = splitLon(swe.calc_ut(evJd, pId, flags)[0]).abbr;
+            found = {
+              evMs: bestMs,
+              dt: evDt,
+              planetName: pName,
+              planetGlyph: pGlyph,
+              planetSign: pSign,
+              moonSign: mSign,
+              aspectName: aspName
+            };
+          }
+        }
+      }
+    }
+
+    if (found) return found;
+    newer = older;
   }
   return null;
 }
@@ -797,7 +1025,6 @@ function computeLunarSchedule(startDt, count = 6) {
 
   events.sort((a, b) => a.msFromStart - b.msFromStart);
 
-  // If no later aspect occurs before Moon leaves its current sign, attach the ingressed sign & time
   for (let i = 0; i < events.length; i++) {
     const ev = events[i];
     const signExit = findNextMoonSignChangeFrom(ev.dt);
@@ -812,7 +1039,6 @@ function computeLunarSchedule(startDt, count = 6) {
     }
   }
 
-  // If Moon is presently Void of Course right now, show Void of Course in the hero
   const initialSignExit = findNextMoonSignChangeFrom(startDt);
   const firstAspectMs = events.length ? events[0].msFromStart : Infinity;
   const result = [];
@@ -846,16 +1072,34 @@ function renderLunarAspects() {
   box.classList.add("open");
 
   const items = computeLunarSchedule(viewDate, 6);
+  const prevWrapEl = document.getElementById("lunarPrevRow");
   const heroEl = document.getElementById("lunarHero");
   const nextListEl = document.getElementById("lunarNextList");
 
   if (!items.length) {
+    prevWrapEl.innerHTML = "";
     heroEl.innerHTML = `<span class="lunar-hero-label">No lunar aspect within 30d</span>`;
     nextListEl.innerHTML = "";
     return;
   }
 
   const first = items[0];
+  const prevAnchor = first.kind === "voc" ? viewDate : first.dt;
+  const prevEv = findMostRecentAspectBefore(prevAnchor);
+  if (prevEv) {
+    prevWrapEl.innerHTML =
+      `<div class="lunar-item">` +
+        `<span class="lunar-item-left">` +
+          `<span class="lunar-item-g">☽<span class="lunar-item-sup">${prevEv.moonSign}</span></span>` +
+          `<span class="lunar-item-g">${prevEv.planetGlyph}<span class="lunar-item-sup">${prevEv.planetSign}</span></span>` +
+        `</span>` +
+        `<span class="lunar-item-mid"><span class="lunar-item-desc">Last aspect</span></span>` +
+        `<span class="lunar-item-time">${fmtBriefDateTime(prevEv.dt)}</span>` +
+      `</div>`;
+  } else {
+    prevWrapEl.innerHTML = "";
+  }
+
   if (first.kind === "voc") {
     heroEl.innerHTML =
       `<div class="lunar-voc-row">` +
@@ -893,6 +1137,228 @@ function renderLunarAspects() {
       `</span>` +
       `<span class="lunar-item-time">${fmtBriefDateTime(ev.dt)}</span>` +
     `</div>`;
+  }).join("");
+}
+
+function computePlanetToPlanetSchedule(anchorDt, pastCount = 2, nextCount = 10) {
+  const flags = swe.SEFLG_SWIEPH || 0;
+  const stepMs = 2 * 3600 * 1000;
+  const maxFutureMs = 180 * 86400 * 1000;
+  const maxPastMs = 120 * 86400 * 1000;
+
+  const pairs = [];
+  for (let i = 0; i < P2P_BODIES.length; i++) {
+    for (let j = i + 1; j < P2P_BODIES.length; j++) {
+      pairs.push([P2P_BODIES[i], P2P_BODIES[j]]);
+    }
+  }
+
+  function samplePairDiffs(dt) {
+    const jd = toJulianGMT(dt);
+    const lons = P2P_BODIES.map(([, , id]) => n360(swe.calc_ut(jd, id, flags)[0]));
+    return pairs.map(([[, , idA], [, , idB]]) => {
+      const idxA = P2P_BODIES.findIndex(([, , id]) => id === idA);
+      const idxB = P2P_BODIES.findIndex(([, , id]) => id === idB);
+      return n360(lons[idxA] - lons[idxB]);
+    });
+  }
+
+  function refineCrossing(tStartMs, tEndMs, bodyA, bodyB, targetAngle) {
+    let lo = tStartMs;
+    let hi = tEndMs;
+    function signedDiff(msVal) {
+      const jd = toJulianGMT(new Date(msVal));
+      const lonA = n360(swe.calc_ut(jd, bodyA[2], flags)[0]);
+      const lonB = n360(swe.calc_ut(jd, bodyB[2], flags)[0]);
+      let d = n360(lonA - lonB) - targetAngle;
+      if (d > 180) d -= 360;
+      if (d < -180) d += 360;
+      return d;
+    }
+    let fLo = signedDiff(lo);
+    let fHi = signedDiff(hi);
+    if (Math.abs(fLo) > 90 || Math.abs(fHi) > 90) {
+      return (lo + hi) * 0.5;
+    }
+    for (let k = 0; k < 14; k++) {
+      const mid = (lo + hi) * 0.5;
+      const fMid = signedDiff(mid);
+      if ((fLo <= 0 && fMid >= 0) || (fLo >= 0 && fMid <= 0)) {
+        hi = mid;
+        fHi = fMid;
+      } else {
+        lo = mid;
+        fLo = fMid;
+      }
+    }
+    return (lo + hi) * 0.5;
+  }
+
+  const upcoming = [];
+  let prevMs = anchorDt.getTime();
+  let prevDiffs = samplePairDiffs(anchorDt);
+
+  for (let ms = stepMs; ms <= maxFutureMs; ms += stepMs) {
+    const currMs = anchorDt.getTime() + ms;
+    const currDiffs = samplePairDiffs(new Date(currMs));
+
+    for (let p = 0; p < pairs.length; p++) {
+      const [bA, bB] = pairs[p];
+      const d0 = prevDiffs[p];
+      const d1 = currDiffs[p];
+      let delta = d1 - d0;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      if (Math.abs(delta) > 45) continue;
+
+      for (const [targetAngle, aspName] of FORWARD_ASPECT_TARGETS) {
+        let rel0 = d0 - targetAngle;
+        let rel1 = rel0 + delta;
+        if (rel0 > 180) { rel0 -= 360; rel1 -= 360; }
+        if (rel0 < -180) { rel0 += 360; rel1 += 360; }
+
+        if ((rel0 < 0 && rel1 >= 0) || (rel0 > 0 && rel1 <= 0)) {
+          const hitMs = refineCrossing(prevMs, currMs, bA, bB, targetAngle);
+          if (hitMs >= anchorDt.getTime()) {
+            const evDt = new Date(hitMs);
+            const evJd = toJulianGMT(evDt);
+            const signA = splitLon(swe.calc_ut(evJd, bA[2], flags)[0]).abbr;
+            const signB = splitLon(swe.calc_ut(evJd, bB[2], flags)[0]).abbr;
+            upcoming.push({
+              isPast: false,
+              ms: hitMs,
+              dt: evDt,
+              glyphA: bA[1],
+              signA,
+              glyphB: bB[1],
+              signB,
+              aspectName: aspName
+            });
+          }
+        }
+      }
+    }
+
+    prevMs = currMs;
+    prevDiffs = currDiffs;
+    upcoming.sort((a, b) => a.ms - b.ms);
+    if (upcoming.length >= nextCount + 6) break;
+  }
+
+  const past = [];
+  let nextBackMs = anchorDt.getTime();
+  let nextBackDiffs = samplePairDiffs(anchorDt);
+
+  for (let backMs = stepMs; backMs <= maxPastMs; backMs += stepMs) {
+    const olderMs = anchorDt.getTime() - backMs;
+    const olderDiffs = samplePairDiffs(new Date(olderMs));
+
+    for (let p = 0; p < pairs.length; p++) {
+      const [bA, bB] = pairs[p];
+      const d0 = olderDiffs[p];
+      const d1 = nextBackDiffs[p];
+      let delta = d1 - d0;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      if (Math.abs(delta) > 45) continue;
+
+      for (const [targetAngle, aspName] of FORWARD_ASPECT_TARGETS) {
+        let rel0 = d0 - targetAngle;
+        let rel1 = rel0 + delta;
+        if (rel0 > 180) { rel0 -= 360; rel1 -= 360; }
+        if (rel0 < -180) { rel0 += 360; rel1 += 360; }
+
+        if ((rel0 < 0 && rel1 >= 0) || (rel0 > 0 && rel1 <= 0)) {
+          const hitMs = refineCrossing(olderMs, nextBackMs, bA, bB, targetAngle);
+          if (hitMs < anchorDt.getTime()) {
+            const evDt = new Date(hitMs);
+            const evJd = toJulianGMT(evDt);
+            const signA = splitLon(swe.calc_ut(evJd, bA[2], flags)[0]).abbr;
+            const signB = splitLon(swe.calc_ut(evJd, bB[2], flags)[0]).abbr;
+            past.push({
+              isPast: true,
+              ms: hitMs,
+              dt: evDt,
+              glyphA: bA[1],
+              signA,
+              glyphB: bB[1],
+              signB,
+              aspectName: aspName
+            });
+          }
+        }
+      }
+    }
+
+    nextBackMs = olderMs;
+    nextBackDiffs = olderDiffs;
+    past.sort((a, b) => b.ms - a.ms);
+    if (past.length >= pastCount + 4) break;
+  }
+
+  const lastTwoPast = past.slice(0, pastCount).reverse();
+  const nextTen = upcoming.slice(0, nextCount);
+  return [...lastTwoPast, ...nextTen];
+}
+
+function renderPlanetToPlanetAspects() {
+  const box = document.getElementById("p2pAspectBox");
+  if (!p2pAspectOpen) {
+    box.classList.remove("open");
+    return;
+  }
+  box.classList.add("open");
+
+  const rows = computePlanetToPlanetSchedule(viewDate, 2, 10);
+  const tbody = document.getElementById("p2pBody");
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="3">No planet-to-planet aspects found</td></tr>`;
+    return;
+  }
+
+  const lastPastIdx = rows.reduce((acc, ev, idx) => (ev.isPast ? idx : acc), -1);
+
+  tbody.innerHTML = rows.map((ev, idx) => {
+    const classes = [];
+    if (ev.isPast) classes.push("p2p-past");
+    if (lastPastIdx >= 0 && idx === lastPastIdx) classes.push("p2p-divider");
+    const clsAttr = classes.length ? ` class="${classes.join(" ")}"` : "";
+    return `<tr${clsAttr}>` +
+      `<td class="p2p-pair">${ev.glyphA}<span class="p2p-sup">${ev.signA}</span> ${ev.glyphB}<span class="p2p-sup">${ev.signB}</span></td>` +
+      `<td class="p2p-asp">${ev.aspectName}</td>` +
+      `<td class="p2p-time">${fmtBriefDateTime(ev.dt)}</td>` +
+    `</tr>`;
+  }).join("");
+}
+
+function renderWitnessTable() {
+  const box = document.getElementById("witnessBox");
+  if (!witnessOpen) {
+    box.classList.remove("open");
+    return;
+  }
+  box.classList.add("open");
+
+  const { positions, map } = computeWholeSignWitnessMap(viewDate);
+  const container = document.getElementById("witnessGroups");
+
+  container.innerHTML = positions.map(body => {
+    const list = map.get(body.name) || [];
+    const linesHtml = list.length
+      ? list.map(w =>
+          `<div class="witness-line">` +
+            `<span class="witness-asp-glyph">${w.aspectGlyph}</span>` +
+            `<span class="witness-target">${w.otherGlyph} ${w.otherName}</span>` +
+          `</div>`
+        ).join("")
+      : `<div class="witness-empty">—</div>`;
+
+    return (
+      `<div>` +
+        `<div class="witness-group-head">${body.glyph} ${body.name}</div>` +
+        `<div class="witness-group-rows">${linesHtml}</div>` +
+      `</div>`
+    );
   }).join("");
 }
 
@@ -985,10 +1451,11 @@ function updateModeHeader() {
   const hdr = document.getElementById("modeColHdr");
   if (colMode === "speed") hdr.textContent = "Speed/d";
   else if (colMode === "decan") hdr.textContent = "Decan";
-  else hdr.textContent = "Tarot Card";
+  else if (colMode === "card") hdr.textContent = "Tarot Card";
+  else hdr.textContent = "Witnesses";
 }
 
-function buildPrimaryRows(dt) {
+function buildPrimaryRows(dt, witnessMap) {
   const jd = toJulianGMT(dt);
   const flags = (swe.SEFLG_SWIEPH || 0) | (swe.SEFLG_SPEED || 0);
   return BASE_BODIES.map(([name, glyph, bodyId]) => {
@@ -998,6 +1465,7 @@ function buildPrimaryRows(dt) {
     let rightCol = fmtSpeed(speed);
     if (colMode === "decan") rightCol = fmtDecan(lon);
     else if (colMode === "card") rightCol = fmtCardForLon(lon);
+    else if (colMode === "witness") rightCol = fmtWitnessChips(name, witnessMap);
 
     return `<tr><td class="g">${formatGlyph(glyph)}</td><td><b>${name}</b></td><td class="p">${fmtSwapped(lon)}</td><td class="l">${rightCol}</td></tr>`;
   }).join("");
@@ -1029,6 +1497,23 @@ function renderGridHeader() {
   document.getElementById("gridHead").innerHTML = `<tr><th class="day-col">Day</th>${cols}</tr>`;
 }
 
+function renderZoomSlot(item, colspan, dayEclipse) {
+  if (!item) {
+    return `<td class="zoom-cell" colspan="${colspan}">&nbsp;</td>`;
+  }
+  const eclipseSup = (item.glyph === "☽" && dayEclipse)
+    ? `<span class="ecl-sup">${dayEclipse.emoji}</span>`
+    : "";
+  const stnSup = item.stationMarker || "";
+  const degStr = `${String(item.degInSign).padStart(2, "0")}°${String(item.arcmin).padStart(2, "0")}′`;
+  return (
+    `<td class="zoom-cell" colspan="${colspan}">` +
+      `<div class="zoom-head">${item.glyph}<span class="zoom-sign">${item.abbr}</span>${eclipseSup}${stnSup}</div>` +
+      `<div class="zoom-pos">${degStr}</div>` +
+    `</td>`
+  );
+}
+
 function buildMonthGridRows(offset) {
   const { year, month } = monthTargetYearMonth(offset);
   const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
@@ -1050,9 +1535,9 @@ function buildMonthGridRows(offset) {
     const isTodayRow = year === todayY && month === todayM && day === todayD;
     const dayEclipse = eclipseMode ? findDayEclipse(year, month, day) : null;
 
-    const cells = bodies.map(([, glyph, bodyId], idx) => {
+    const rowData = bodies.map(([, glyph, bodyId], idx) => {
       const res = swe.calc_ut(jd, bodyId, flags);
-      const { degInSign, signIdx, abbr } = splitLon(res[0]);
+      const { degInSign, arcmin, signIdx, abbr } = splitLon(res[0]);
       const speed = typeof res[3] === "number" ? res[3] : 0;
 
       let stationMarker = "";
@@ -1068,6 +1553,38 @@ function buildMonthGridRows(offset) {
       const changedSign = prevSigns[idx] === null || prevSigns[idx] !== signIdx;
       prevSigns[idx] = signIdx;
 
+      return { glyph, degInSign, arcmin, abbr, changedSign, stationMarker };
+    });
+
+    const baseClasses = [
+      isTodayRow ? "today-row" : "",
+      isTappedRow ? "tapped-row" : ""
+    ].filter(Boolean).join(" ");
+
+    if (isTappedRow && zoomMode) {
+      const topItems = rowData.slice(0, 4);
+      const botItems = rowData.slice(4);
+      const totalCols = bodies.length;
+      const spans = totalCols === 8 ? [2, 2, 2, 2] : [2, 2, 2, 1];
+
+      const topCells = [0, 1, 2, 3]
+        .map(i => renderZoomSlot(topItems[i], spans[i], dayEclipse))
+        .join("");
+      const botCells = [0, 1, 2, 3]
+        .map(i => renderZoomSlot(botItems[i] || null, spans[i], dayEclipse))
+        .join("");
+
+      const topRowCls = [baseClasses, "zoom-top"].filter(Boolean).join(" ");
+      rows.push(
+        `<tr data-day="${day}" class="${topRowCls}">` +
+          `<td class="day-col" rowspan="2">${String(day).padStart(2, "0")}</td>${topCells}` +
+        `</tr>` +
+        `<tr data-day="${day}" class="${baseClasses}">${botCells}</tr>`
+      );
+      continue;
+    }
+
+    const cells = rowData.map(({ glyph, degInSign, abbr, changedSign, stationMarker }) => {
       let supHtml = "";
       if (isTappedRow) {
         supHtml = `<span class="sgn-tap">${glyph}&nbsp;${abbr}</span>`;
@@ -1082,13 +1599,8 @@ function buildMonthGridRows(offset) {
       return `<td class="cell-val">${degInSign}${supHtml}${eclipseSup}${stationMarker}</td>`;
     }).join("");
 
-    const rowClasses = [
-      isTodayRow ? "today-row" : "",
-      isTappedRow ? "tapped-row" : ""
-    ].filter(Boolean).join(" ");
-
     rows.push(
-      `<tr data-day="${day}" class="${rowClasses}">` +
+      `<tr data-day="${day}" class="${baseClasses}">` +
         `<td class="day-col">${String(day).padStart(2, "0")}</td>${cells}` +
       `</tr>`
     );
@@ -1170,15 +1682,7 @@ function renderCalendarMenu() {
         viewDate.getUTCSeconds()
       ));
       renderPrimaryOnly();
-      document.getElementById("t").textContent =
-        viewDate.toLocaleString([], {
-          year: "2-digit",
-          month: "2-digit",
-          day: "2-digit",
-          hour: "2-digit",
-          minute: "2-digit"
-        }) + " (GMT: " +
-        viewDate.toISOString().slice(11, 16) + ")";
+      document.getElementById("t").textContent = fmtTopDateHeader(viewDate);
       renderCalendarMenu();
     });
   });
@@ -1203,8 +1707,6 @@ function renderMonthModule() {
     });
   });
 
-  document.getElementById("mDateLabel").innerHTML = "&nbsp;";
-
   renderGridHeader();
   document.getElementById("mr").innerHTML = buildMonthGridRows(selectedMonthOffset);
   bindGridRowTapHandlers();
@@ -1213,27 +1715,23 @@ function renderMonthModule() {
 function renderPrimaryOnly() {
   updateModeHeader();
   updateEclipseBanner();
-  const planetRows = buildPrimaryRows(viewDate);
+  const { map: witnessMap } = computeWholeSignWitnessMap(viewDate);
+  const planetRows = buildPrimaryRows(viewDate, witnessMap);
   const ascLon = ascendantGMT(viewDate, coords.lat, coords.lon);
   let ascRight = "—";
   if (colMode === "decan") ascRight = fmtDecan(ascLon);
   else if (colMode === "card") ascRight = fmtCardForLon(ascLon);
+  else if (colMode === "witness") ascRight = "—";
 
   const ascRow = `<tr class="asc"><td class="g">↑</td><td>Rising (ASC)</td><td class="p">${fmtSwapped(ascLon)}</td><td class="l">${ascRight}</td></tr>`;
   document.getElementById("r").innerHTML = planetRows + ascRow;
   renderLunarAspects();
+  renderPlanetToPlanetAspects();
+  renderWitnessTable();
 }
 
 function renderAll() {
-  document.getElementById("t").textContent =
-    viewDate.toLocaleString([], {
-      year: "2-digit",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit"
-    }) + " (GMT: " +
-    viewDate.toISOString().slice(11, 16) + ")";
+  document.getElementById("t").textContent = fmtTopDateHeader(viewDate);
 
   renderPrimaryOnly();
   renderCalendarMenu();
@@ -1271,7 +1769,7 @@ function resetNow() {
 }
 
 document.addEventListener("click", e => {
-  if (tappedDay !== null && !e.target.closest("#mr tr[data-day]")) {
+  if (tappedDay !== null && !e.target.closest("#mr tr[data-day]") && !e.target.closest("#zoomBtn")) {
     tappedDay = null;
     renderMonthModule();
   }
@@ -1285,6 +1783,19 @@ document.getElementById("lunarAspectBtn").addEventListener("click", e => {
   lunarAspectOpen = !lunarAspectOpen;
   e.currentTarget.classList.toggle("active", lunarAspectOpen);
   renderLunarAspects();
+});
+
+document.getElementById("p2pAspectBtn").addEventListener("click", e => {
+  p2pAspectOpen = !p2pAspectOpen;
+  e.currentTarget.classList.toggle("active", p2pAspectOpen);
+  renderPlanetToPlanetAspects();
+});
+
+document.getElementById("zoomBtn").addEventListener("click", e => {
+  zoomMode = !zoomMode;
+  e.currentTarget.classList.toggle("active", zoomMode);
+  e.currentTarget.setAttribute("aria-pressed", String(zoomMode));
+  renderMonthModule();
 });
 
 document.getElementById("eclipseBtn").addEventListener("click", e => {
@@ -1305,6 +1816,7 @@ document.getElementById("gridRefreshBtn").addEventListener("click", () => {
 document.getElementById("modeColHdr").addEventListener("click", () => {
   if (colMode === "speed") colMode = "decan";
   else if (colMode === "decan") colMode = "card";
+  else if (colMode === "card") colMode = "witness";
   else colMode = "speed";
   renderPrimaryOnly();
 });
