@@ -1,0 +1,2387 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ephemeris</title>
+<style>
+:root{
+  --hue:220;
+  --transp:0;
+  --radius:12;
+  --tex-opacity:0;
+  --tex-img:none;
+  --tex-size:64px 64px;
+  --tex-render:auto;
+  --tex-blend:normal;
+  --accent:hsl(var(--hue),72%,46%);
+  --accent-deep:hsl(var(--hue),78%,28%);
+  --accent-soft:hsla(var(--hue),85%,58%,0.13);
+  --accent-border:hsla(var(--hue),75%,55%,0.35);
+  --glow:hsla(var(--hue),90%,62%,0.28);
+  --today-bg:hsla(var(--hue),72%,68%,0.24);
+  --today-border:hsla(var(--hue),70%,56%,0.42);
+}
+*{box-sizing:border-box}
+body{margin:0;padding:10px;min-height:100vh;position:relative;transition:background .25s ease,color .2s ease}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:var(--tex-img);
+  background-size:var(--tex-size);
+  background-repeat:repeat;
+  image-rendering:var(--tex-render);
+  mix-blend-mode:var(--tex-blend);
+  opacity:var(--tex-opacity);
+}
+.stack{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;position:relative;z-index:1}
+.win{
+  width:100%;position:relative;overflow:hidden;
+  opacity:calc(1 - var(--transp) * 0.0045);
+  border-radius:calc(var(--radius) * 1px);
+  transition:box-shadow .25s ease,border-color .25s ease,background .25s ease,opacity .15s ease,border-radius .12s ease;
+}
+.win > *{position:relative;z-index:1}
+.win .box,.win .box-grid,.win .cal-pop,.win .tarot-row,.win .eclipse-banner,.win .lunar-box,.win .p2p-box,.win .witness-box,.win .enclosure-box{
+  border-radius:calc(max(0, var(--radius) - 4) * 1px);
+  overflow:hidden;
+}
+.win button,.win select{
+  border-radius:calc(max(0, var(--radius) - 6) * 1px);
+}
+
+.bar{display:flex;justify-content:space-between;align-items:center}
+.sub-bar{padding:5px 9px 0;display:flex;align-items:center;justify-content:flex-start;gap:6px}
+.tarot-list{display:none;flex-direction:column;gap:4px;margin:6px 9px 0}
+.tarot-list.open{display:flex}
+.tarot-row{padding:5px 9px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tarot-name{font-weight:600}
+.tarot-read{font-family:monospace;font-size:11.5px;opacity:.88}
+
+.eclipse-banner{
+  display:none;margin:6px 6px 2px;padding:6px 8px;font-size:12px;
+  align-items:center;justify-content:space-between;gap:8px;font-weight:500;
+}
+.eclipse-banner.open{display:flex}
+
+/* Enclosure Box */
+.enclosure-box{display:none;margin:6px 9px 0;padding:8px}
+.enclosure-box.open{display:block}
+.enclosure-list{display:flex;flex-direction:column;gap:8px}
+.enclosure-card{padding:6px 8px;border:1px solid var(--accent-border);border-radius:6px}
+.enclosure-title{font-size:12.5px;font-weight:700;letter-spacing:.3px;margin-bottom:3px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.enclosure-tag{font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;border:1px solid var(--accent-border);opacity:.9}
+.enclosure-chain{font-size:12px;font-weight:600;margin-bottom:4px}
+.enclosure-meta{
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;
+  font-family:monospace;font-size:10.5px;opacity:.9
+}
+.enclosure-none{font-size:12px;opacity:.75}
+
+/* Lunar Aspects Box above primary table */
+.lunar-box{display:none;margin:6px 9px 0;padding:8px}
+.lunar-box.open{display:block}
+.lunar-prev-wrap{padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--accent-border)}
+.lunar-hero{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:8px 6px 10px;border-bottom:1px solid var(--accent-border);margin-bottom:6px;
+}
+.lunar-pair{display:flex;align-items:center;justify-content:center;gap:14px;line-height:1}
+.lunar-big-glyph{font-size:44px;line-height:1;font-weight:bold;position:relative;display:inline-block}
+.lunar-big-sup{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:12px;font-weight:700;vertical-align:super;margin-left:2px;letter-spacing:-0.2px;
+}
+.lunar-voc-row{display:flex;align-items:center;justify-content:center;gap:10px;line-height:1}
+.lunar-voc-text{font-size:14px;font-weight:700;letter-spacing:.3px}
+.lunar-hero-label{margin-top:6px;font-size:12.5px;font-weight:700;letter-spacing:.4px}
+.lunar-hero-time{margin-top:2px;font-family:monospace;font-size:11px;opacity:.88}
+.lunar-hero-ingress{margin-top:3px;font-family:monospace;font-size:11px;font-weight:600;opacity:.92}
+.lunar-list{display:flex;flex-direction:column;gap:5px}
+.lunar-item{
+  display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:6px;
+  padding:3px 4px;font-size:12px;
+}
+.lunar-item-left{display:flex;align-items:center;justify-content:flex-start;gap:6px;white-space:nowrap}
+.lunar-item-g{font-weight:bold;font-size:15px;line-height:1}
+.lunar-item-sup{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:9.5px;font-weight:700;vertical-align:super;margin-left:1px;opacity:.92;
+}
+.lunar-item-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.lunar-item-desc{text-align:center;font-size:11.5px;opacity:.95;white-space:nowrap}
+.lunar-item-ingress{font-family:monospace;font-size:10px;opacity:.85;white-space:nowrap}
+.lunar-item-time{font-family:monospace;font-size:10.5px;opacity:.86;text-align:right;white-space:nowrap}
+
+/* Planet-to-Planet Aspects Box (Last 2 + Next 10) */
+.p2p-box{display:none;margin:6px 9px 0;padding:6px}
+.p2p-box.open{display:block}
+.p2p-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.p2p-tbl th,.p2p-tbl td{padding:4px 5px}
+.p2p-pair{font-weight:bold;white-space:nowrap}
+.p2p-sup{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:9px;font-weight:700;vertical-align:super;margin-left:1px;opacity:.9;
+}
+.p2p-asp{text-align:center;white-space:nowrap}
+.p2p-time{font-family:monospace;font-size:10.5px;text-align:right;white-space:nowrap}
+.p2p-past td{opacity:.72}
+.p2p-divider td{border-bottom:3px double currentColor !important;padding-bottom:5px !important}
+
+/* Whole-Sign Witness Aspects Box */
+.witness-box{display:none;margin:6px 9px 0;padding:8px}
+.witness-box.open{display:block}
+.witness-groups{display:flex;flex-direction:column;gap:8px}
+.witness-group-head{
+  font-size:14px;font-weight:700;padding-bottom:3px;
+  border-bottom:1px solid var(--accent-border);
+}
+.witness-group-rows{display:flex;flex-direction:column;gap:3px;padding-top:3px}
+.witness-line{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:13.5px;padding:2px 4px;
+}
+.witness-asp-glyph{font-size:14px;font-weight:700;text-align:center}
+.witness-target{font-weight:600;text-align:right;white-space:nowrap}
+.witness-empty{font-size:13px;opacity:.75;padding:2px 4px}
+
+/* Compact witness chips in primary summary column */
+.wit-chips{display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:3px}
+.wit-chip{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:11px;font-weight:600;padding:1px 4px;border-radius:4px;
+  background:var(--accent-soft);border:1px solid var(--accent-border);white-space:nowrap;
+}
+
+.date-row{padding:6px 9px 2px;font-weight:500}
+.top,.m-bar,.foot{padding:7px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
+.nav{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.aspect-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-left:auto}
+.cal-btn{margin-left:4px}
+.refresh-btn{margin-left:6px}
+.m-pills{display:flex;flex-wrap:wrap;gap:4px;padding:4px 7px 7px;margin-top:3px}
+.m-btn{font-size:11px;padding:3px 6px}
+.box{margin:6px}
+.box-grid{margin:6px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:5px 6px}
+
+.g{width:28px;text-align:center;font-weight:bold}
+.p{font-family:monospace;font-weight:bold}
+.l{font-family:monospace;text-align:right}
+.mode-toggle{cursor:pointer;user-select:none;text-decoration:underline dotted;text-underline-offset:3px}
+.sym-lg{font-size:1.2em;line-height:1;display:inline-block}
+.grid-tbl th .mv-hdr{font-size:1.35em;line-height:1;display:inline-block}
+
+/* Compact second table so all planets (+ Node when toggled) fit without horizontal scroll */
+.grid-tbl{table-layout:fixed;width:100%}
+.grid-tbl th,.grid-tbl td{padding:4px 1.5px}
+.grid-tbl th{text-align:left}
+.grid-tbl tbody tr{cursor:pointer}
+.day-col{width:25px;font-family:monospace;font-weight:bold;font-size:10.5px;text-align:left;white-space:nowrap}
+.cell-val{font-family:Georgia,"Times New Roman",serif;white-space:nowrap;text-align:left;font-size:10.5px;letter-spacing:-0.25px}
+.sgn{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:0.65em;line-height:1;vertical-align:super;margin-left:0.5px;font-weight:600;opacity:.86;
+}
+.sgn-tap{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:0.52em;line-height:1;vertical-align:super;margin-left:1px;font-weight:600;opacity:.9;
+}
+.ecl-sup{
+  font-size:0.75em;line-height:1;vertical-align:super;margin-left:1px;
+}
+.stn{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:0.68em;font-weight:700;margin-left:1px;vertical-align:super;
+}
+
+/* Magnified 2-row expanded layout (4 + 3 or 4 + 4 slots) */
+.zoom-cell{
+  padding:5px 3px !important;
+  vertical-align:middle;
+  line-height:1.2;
+}
+.zoom-head{
+  display:flex;align-items:center;gap:3px;
+  font-size:12px;font-weight:700;
+}
+.zoom-sign{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:9.5px;font-weight:700;opacity:.88;
+}
+.zoom-pos{
+  font-family:monospace;font-size:11px;font-weight:600;margin-top:2px;white-space:nowrap;
+}
+.zoom-top td{border-bottom:1px dashed var(--accent-border) !important}
+
+button,select{cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+
+/* Footer Theme Button + Drawer Sliders */
+.theme-drawer{
+  display:none;width:100%;padding:7px 9px 8px;border-top:1px solid var(--accent-soft);
+  flex-direction:column;gap:7px;
+}
+.theme-drawer.open{display:flex}
+.slider-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11.5px}
+.slider-lbl{min-width:118px;opacity:.92}
+.hue-slider{
+  -webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:999px;outline:none;cursor:pointer;
+  background:#d4d4d8;
+}
+.hue-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:15px;height:15px;border-radius:50%;
+  background:#71717a;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);
+}
+.hue-slider::-moz-range-thumb{
+  width:15px;height:15px;border-radius:50%;background:#71717a;
+  border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);
+}
+
+/* Calendar dropdown/popover menu */
+.cal-pop{display:none;margin:6px 7px 7px;padding:8px}
+.cal-pop.open{display:block}
+.cal-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+.cal-months{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:7px}
+.cal-m{font-size:11px;padding:3px 4px;text-align:center}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-d{font-family:monospace;font-size:11px;padding:4px 2px;text-align:center}
+
+/* THEME 1: Clean Minimal (Default) */
+body.t-minimal{
+  background:radial-gradient(circle at 50% 0%,hsla(var(--hue),70%,92%,.65) 0%,#f6f7f9 65%);
+  font:13.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#18181b;
+}
+body.t-minimal .win{
+  background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border:1px solid var(--accent-border);padding:5px;
+  box-shadow:0 4px 18px rgba(0,0,0,.04),0 0 0 1px hsla(var(--hue),70%,50%,.05);
+}
+body.t-minimal .bar{color:var(--accent-deep);font-weight:600;padding:7px 9px;border-bottom:1px solid var(--accent-soft)}
+body.t-minimal .tarot-row,body.t-minimal .eclipse-banner,body.t-minimal .lunar-box,body.t-minimal .p2p-box,body.t-minimal .witness-box,body.t-minimal .enclosure-box{background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent-deep)}
+body.t-minimal .top,.m-bar{padding:7px 9px}
+body.t-minimal .foot{padding:7px 9px;border-top:1px solid var(--accent-soft);font-size:12px;color:#52525b}
+body.t-minimal button,body.t-minimal select{font:500 12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#fff;color:#18181b;border:1px solid #d4d4d8;padding:4px 8px}
+body.t-minimal button:hover,body.t-minimal select:hover{background:var(--accent-soft);border-color:var(--accent-border)}
+body.t-minimal .m-btn.active,body.t-minimal .cal-m.active,body.t-minimal .cal-d.active,body.t-minimal .eclipse-btn.active,body.t-minimal .zoom-btn.active,body.t-minimal .lunar-btn.active,body.t-minimal .p2p-btn.active,body.t-minimal .enclosure-btn.active,body.t-minimal .theme-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px var(--glow)}
+body.t-minimal .cal-pop{background:hsla(var(--hue),45%,98%,.95);border:1px solid var(--accent-border)}
+body.t-minimal .box,body.t-minimal .box-grid{border:1px solid var(--accent-border)}
+body.t-minimal th{background:hsla(var(--hue),55%,96%,.9);color:var(--accent-deep);text-align:left;font-size:11.5px;letter-spacing:.3px;border-bottom:1px solid var(--accent-border)}
+body.t-minimal td{border-bottom:1px solid #f4f4f5}
+body.t-minimal .grid-tbl tr:nth-child(even) td{background:hsla(var(--hue),60%,98%,.7)}
+body.t-minimal tr.today-row td{background:var(--today-bg)!important;box-shadow:inset 0 1px 0 var(--today-border),inset 0 -1px 0 var(--today-border);font-weight:600}
+body.t-minimal tr.tapped-row td{background:var(--accent-soft)!important}
+body.t-minimal tr:last-child td{border-bottom:none}
+body.t-minimal tr.asc td{background:var(--accent-soft);font-weight:600}
+body.t-minimal .g{color:var(--accent)}
+body.t-minimal .p{color:#111827}
+body.t-minimal .l{color:#52525b}
+
+/* THEME 2: Ethereal Celestial */
+body.t-ethereal{
+  background:
+    radial-gradient(circle at 18% 12%,hsla(var(--hue),82%,34%,.55) 0%,transparent 52%),
+    radial-gradient(circle at 82% 85%,hsla(calc(var(--hue) + 42),78%,28%,.45) 0%,transparent 55%),
+    radial-gradient(circle at top,hsl(var(--hue),46%,16%) 0%,hsl(var(--hue),42%,9%) 65%,#07060f 100%);
+  font:13.5px Georgia,"Times New Roman",serif;color:hsl(var(--hue),65%,94%);
+}
+body.t-ethereal .win{
+  background:hsla(var(--hue),42%,14%,.78);backdrop-filter:blur(12px);
+  border:1px solid hsla(var(--hue),85%,74%,.34);padding:5px;
+  box-shadow:0 12px 34px rgba(5,4,14,.72),0 0 22px var(--glow),inset 0 0 26px hsla(var(--hue),85%,70%,.1);
+}
+body.t-ethereal .bar{color:hsl(var(--hue),92%,86%);font-weight:bold;letter-spacing:.8px;padding:7px 9px;border-bottom:1px solid hsla(var(--hue),80%,74%,.22);text-shadow:0 0 10px var(--glow)}
+body.t-ethereal .tarot-row,body.t-ethereal .eclipse-banner,body.t-ethereal .lunar-box,body.t-ethereal .p2p-box,body.t-ethereal .witness-box,body.t-ethereal .enclosure-box{background:hsla(var(--hue),58%,28%,.45);border:1px solid hsla(var(--hue),85%,74%,.34);color:hsl(calc(var(--hue) + 38),95%,82%)}
+body.t-ethereal .top,.m-bar{padding:8px 9px}
+body.t-ethereal .foot{padding:7px 9px;border-top:1px solid hsla(var(--hue),80%,74%,.2);font-size:12px;color:hsl(var(--hue),75%,80%)}
+body.t-ethereal button,body.t-ethereal select{font:12px Georgia,serif;background:hsla(var(--hue),46%,26%,.6);color:hsl(var(--hue),90%,94%);border:1px solid hsla(var(--hue),80%,74%,.38);padding:4px 8px}
+body.t-ethereal button:hover,body.t-ethereal select:hover{background:hsla(var(--hue),58%,36%,.75);box-shadow:0 0 10px var(--glow)}
+body.t-ethereal .m-btn.active,body.t-ethereal .cal-m.active,body.t-ethereal .cal-d.active,body.t-ethereal .eclipse-btn.active,body.t-ethereal .zoom-btn.active,body.t-ethereal .lunar-btn.active,body.t-ethereal .p2p-btn.active,body.t-ethereal .enclosure-btn.active,body.t-ethereal .theme-btn.active{background:hsla(var(--hue),85%,62%,.34);border-color:hsl(calc(var(--hue) + 38),95%,78%);color:hsl(calc(var(--hue) + 38),95%,82%);box-shadow:0 0 12px var(--glow)}
+body.t-ethereal select option{background:hsl(var(--hue),45%,15%);color:#f3e8ff}
+body.t-ethereal .cal-pop{background:hsla(var(--hue),45%,11%,.88);border:1px solid hsla(var(--hue),80%,74%,.3)}
+body.t-ethereal .box,body.t-ethereal .box-grid{background:hsla(var(--hue),46%,9%,.64);border:1px solid hsla(var(--hue),80%,74%,.26)}
+body.t-ethereal th{background:hsla(var(--hue),52%,30%,.42);color:hsl(var(--hue),92%,88%);text-align:left;font-size:12px;letter-spacing:.4px;border-bottom:1px solid hsla(var(--hue),80%,74%,.26)}
+body.t-ethereal td{border-bottom:1px solid hsla(var(--hue),70%,74%,.12)}
+body.t-ethereal .grid-tbl tr:nth-child(even) td{background:hsla(var(--hue),80%,70%,.05)}
+body.t-ethereal tr.today-row td{background:hsla(var(--hue),80%,72%,.22)!important;box-shadow:inset 0 1px 0 hsla(var(--hue),90%,82%,.42),inset 0 -1px 0 hsla(var(--hue),90%,82%,.42);font-weight:bold}
+body.t-ethereal tr.tapped-row td{background:hsla(var(--hue),85%,68%,.22)!important}
+body.t-ethereal tr:last-child td{border-bottom:none}
+body.t-ethereal tr.asc td{background:hsla(var(--hue),85%,68%,.18);font-weight:bold}
+body.t-ethereal .g{color:hsl(var(--hue),90%,84%);text-shadow:0 0 8px var(--glow)}
+body.t-ethereal .p{color:hsl(calc(var(--hue) + 38),95%,80%)}
+body.t-ethereal .l{color:hsl(calc(var(--hue) - 24),85%,80%)}
+
+/* THEME 3: Win98 Classic */
+body.t-win98{background:hsl(var(--hue),42%,38%);font:13px Tahoma,Arial,sans-serif;color:#000}
+body.t-win98 .win{background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;padding:2px}
+body.t-win98 .bar{background:linear-gradient(90deg,hsl(var(--hue),90%,24%),hsl(var(--hue),82%,46%));color:#fff;font-weight:bold;padding:4px 6px}
+body.t-win98 .tarot-row,body.t-win98 .eclipse-banner,body.t-win98 .lunar-box,body.t-win98 .p2p-box,body.t-win98 .witness-box,body.t-win98 .enclosure-box{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;color:#000}
+body.t-win98 .top,.m-bar{border-bottom:1px solid #808080}
+body.t-win98 .foot{border-top:1px solid #808080;font-size:12px}
+body.t-win98 button,body.t-win98 select{font:bold 12px Tahoma,Arial,sans-serif;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #000 #000 #fff;padding:3px 7px}
+body.t-win98 .m-btn,body.t-win98 .cal-m,body.t-win98 .cal-d{font-weight:normal}
+body.t-win98 .m-btn.active,body.t-win98 .cal-m.active,body.t-win98 .cal-d.active,body.t-win98 .eclipse-btn.active,body.t-win98 .zoom-btn.active,body.t-win98 .lunar-btn.active,body.t-win98 .p2p-btn.active,body.t-win98 .enclosure-btn.active,body.t-win98 .theme-btn.active{background:hsl(var(--hue),88%,26%);color:#fff;border-color:#000 #fff #fff #000}
+body.t-win98 select{background:#fff;border-color:#808080 #fff #fff #808080;font-weight:normal;padding:3px 4px}
+body.t-win98 button:active{border-color:#000 #fff #fff #000}
+body.t-win98 .cal-pop{background:#c0c0c0;border:2px solid;border-color:#808080 #fff #fff #808080}
+body.t-win98 .box,body.t-win98 .box-grid{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080}
+body.t-win98 th{background:hsl(var(--hue),88%,26%);color:#fff;text-align:left;border:1px solid hsl(var(--hue),80%,32%);font-size:12px}
+body.t-win98 td{border:1px solid hsl(var(--hue),65%,36%)}
+body.t-win98 tr:nth-child(even) td{background:hsl(var(--hue),85%,96%)}
+body.t-win98 tr.today-row td{background:hsla(var(--hue),78%,78%,.65)!important;font-weight:bold}
+body.t-win98 tr.tapped-row td{background:hsl(var(--hue),85%,89%)!important}
+body.t-win98 tr:last-child td{border-bottom:none}
+body.t-win98 tr.asc td{background:hsl(var(--hue),85%,91%);font-weight:bold}
+body.t-win98 .g{color:hsl(var(--hue),90%,26%)}
+body.t-win98 .p{color:hsl(var(--hue),92%,20%)}
+body.t-win98 .l{color:hsl(var(--hue),35%,32%)}
+
+/* Unaltered pre-slider appearance when hue slider is at default (0) */
+body.slider-default.t-minimal{background:#f6f7f9}
+body.slider-default.t-minimal .win{background:#fff;border:1px solid #e4e4e7;box-shadow:0 2px 10px rgba(0,0,0,.04);backdrop-filter:none}
+body.slider-default.t-minimal .bar{color:#18181b;border-bottom:1px solid #f0f0f2}
+body.slider-default.t-minimal .tarot-row,body.slider-default.t-minimal .eclipse-banner,body.slider-default.t-minimal .lunar-box,body.slider-default.t-minimal .p2p-box,body.slider-default.t-minimal .witness-box,body.slider-default.t-minimal .enclosure-box{background:#fafafa;border:1px solid #e4e4e7;color:#18181b}
+body.slider-default.t-minimal .foot{border-top:1px solid #f0f0f2;color:#71717a}
+body.slider-default.t-minimal button:hover,body.slider-default.t-minimal select:hover{background:#f4f4f5;border-color:#d4d4d8}
+body.slider-default.t-minimal .m-btn.active,body.slider-default.t-minimal .cal-m.active,body.slider-default.t-minimal .cal-d.active,body.slider-default.t-minimal .eclipse-btn.active,body.slider-default.t-minimal .zoom-btn.active,body.slider-default.t-minimal .lunar-btn.active,body.slider-default.t-minimal .p2p-btn.active,body.slider-default.t-minimal .enclosure-btn.active,body.slider-default.t-minimal .theme-btn.active{background:#18181b;border-color:#18181b;box-shadow:none}
+body.slider-default.t-minimal .cal-pop{background:#fafafa;border:1px solid #e4e4e7}
+body.slider-default.t-minimal .box,body.slider-default.t-minimal .box-grid{border:1px solid #e4e4e7}
+body.slider-default.t-minimal th{background:#fafafa;color:#52525b;border-bottom:1px solid #e4e4e7}
+body.slider-default.t-minimal td{border-bottom:1px solid #f4f4f5}
+body.slider-default.t-minimal .grid-tbl tr:nth-child(even) td{background:#fcfcfd}
+body.slider-default.t-minimal tr.today-row td{background:hsla(var(--hue),72%,68%,.24)!important}
+body.slider-default.t-minimal tr.tapped-row td{background:#f4f4f5!important}
+body.slider-default.t-minimal tr.asc td{background:#f8fafc}
+body.slider-default.t-minimal .g{color:#3f3f46}
+body.slider-default.t-minimal .p{color:#111827}
+body.slider-default.t-minimal .l{color:#71717a}
+
+body.slider-default.t-ethereal{background:radial-gradient(circle at top,#241d42 0%,#120f24 60%,#0a0814 100%);color:#ece7ff}
+body.slider-default.t-ethereal .win{background:rgba(30,25,56,.82);border:1px solid rgba(196,181,253,.32);box-shadow:0 10px 30px rgba(8,5,20,.65),inset 0 0 24px rgba(167,139,250,.08);backdrop-filter:none}
+body.slider-default.t-ethereal .bar{color:#e9d5ff;border-bottom:1px solid rgba(196,181,253,.2);text-shadow:none}
+body.slider-default.t-ethereal .tarot-row,body.slider-default.t-ethereal .eclipse-banner,body.slider-default.t-ethereal .lunar-box,body.slider-default.t-ethereal .p2p-box,body.slider-default.t-ethereal .witness-box,body.slider-default.t-ethereal .enclosure-box{background:rgba(67,56,118,.45);border:1px solid rgba(196,181,253,.32);color:#fde68a}
+body.slider-default.t-ethereal .foot{border-top:1px solid rgba(196,181,253,.18);color:#c4b5fd}
+body.slider-default.t-ethereal button,body.slider-default.t-ethereal select{background:rgba(67,56,118,.55);color:#f3e8ff;border:1px solid rgba(196,181,253,.38)}
+body.slider-default.t-ethereal button:hover,body.slider-default.t-ethereal select:hover{background:rgba(67,56,118,.75);box-shadow:none}
+body.slider-default.t-ethereal .m-btn.active,body.slider-default.t-ethereal .cal-m.active,body.slider-default.t-ethereal .cal-d.active,body.slider-default.t-ethereal .eclipse-btn.active,body.slider-default.t-ethereal .zoom-btn.active,body.slider-default.t-ethereal .lunar-btn.active,body.slider-default.t-ethereal .p2p-btn.active,body.slider-default.t-ethereal .enclosure-btn.active,body.slider-default.t-ethereal .theme-btn.active{background:rgba(167,139,250,.35);border-color:#fde68a;color:#fde68a;box-shadow:none}
+body.slider-default.t-ethereal select option{background:#1c1638;color:#f3e8ff}
+body.slider-default.t-ethereal .cal-pop{background:rgba(20,16,40,.88);border:1px solid rgba(196,181,253,.28)}
+body.slider-default.t-ethereal .box,body.slider-default.t-ethereal .box-grid{background:rgba(17,13,34,.6);border:1px solid rgba(196,181,253,.24)}
+body.slider-default.t-ethereal th{background:rgba(91,72,158,.38);color:#e9d5ff;border-bottom:1px solid rgba(196,181,253,.25)}
+body.slider-default.t-ethereal td{border-bottom:1px solid rgba(196,181,253,.12)}
+body.slider-default.t-ethereal .grid-tbl tr:nth-child(even) td{background:rgba(167,139,250,.05)}
+body.slider-default.t-ethereal tr.today-row td{background:hsla(var(--hue),80%,72%,.22)!important}
+body.slider-default.t-ethereal tr.tapped-row td{background:rgba(167,139,250,.18)!important}
+body.slider-default.t-ethereal tr.asc td{background:rgba(167,139,250,.16)}
+body.slider-default.t-ethereal .g{color:#e9d5ff;text-shadow:none}
+body.slider-default.t-ethereal .p{color:#fde68a}
+body.slider-default.t-ethereal .l{color:#a5b4fc}
+
+body.slider-default.t-win98{background:#3a6ea5;color:#000}
+body.slider-default.t-win98 .bar{background:linear-gradient(90deg,#000080,#1084d0)}
+body.slider-default.t-win98 .m-btn.active,body.slider-default.t-win98 .cal-m.active,body.slider-default.t-win98 .cal-d.active,body.slider-default.t-win98 .eclipse-btn.active,body.slider-default.t-win98 .zoom-btn.active,body.slider-default.t-win98 .lunar-btn.active,body.slider-default.t-win98 .p2p-btn.active,body.slider-default.t-win98 .enclosure-btn.active,body.slider-default.t-win98 .theme-btn.active{background:#000080;border-color:#000 #fff #fff #000}
+body.slider-default.t-win98 th{background:#000080;border:1px solid #003399}
+body.slider-default.t-win98 td{border:1px solid #003399}
+body.slider-default.t-win98 tr:nth-child(even) td{background:#eef4ff}
+body.slider-default.t-win98 tr.today-row td{background:hsla(var(--hue),78%,78%,.65)!important}
+body.slider-default.t-win98 tr.tapped-row td{background:#d4e4ff!important}
+body.slider-default.t-win98 tr.asc td{background:#dce8ff}
+body.slider-default.t-win98 .g{color:#000080}
+body.slider-default.t-win98 .p{color:#001a66}
+body.slider-default.t-win98 .l{color:#334466}
+</style>
+</head>
+
+
+<body class="t-minimal slider-default">
+<div class="stack">
+
+  <!-- PANEL 1: Current / Step Ephemeris -->
+  <div class="win">
+    <div class="bar"><span>&nbsp;</span></div>
+    <div class="sub-bar">
+      <button id="tarotBtn" type="button">Tarot</button>
+    </div>
+    <div id="tarotList" class="tarot-list" aria-live="polite"></div>
+    <div id="enclosureBox" class="enclosure-box" aria-live="polite">
+      <div id="enclosureList" class="enclosure-list"></div>
+    </div>
+    <div id="lunarAspectBox" class="lunar-box" aria-live="polite">
+      <div id="lunarPrevRow" class="lunar-prev-wrap"></div>
+      <div id="lunarHero" class="lunar-hero"></div>
+      <div id="lunarNextList" class="lunar-list"></div>
+    </div>
+    <div id="p2pAspectBox" class="p2p-box" aria-live="polite">
+      <table class="p2p-tbl">
+        <thead>
+          <tr>
+            <th>Pair</th>
+            <th style="text-align:center">Aspect</th>
+            <th style="text-align:right">Time</th>
+          </tr>
+        </thead>
+        <tbody id="p2pBody"></tbody>
+      </table>
+    </div>
+    <div id="witnessBox" class="witness-box" aria-live="polite">
+      <div id="witnessGroups" class="witness-groups"></div>
+    </div>
+    <div class="date-row">
+      <span id="t">Loading WASM...</span>
+    </div>
+    <div class="top">
+      <div class="nav">
+        <button id="prevBtn" type="button" title="Step Back">◀</button>
+        <select id="unit" aria-label="Time step">
+          <option value="3600000">1 Hour</option>
+          <option value="86400000" selected>1 Day</option>
+          <option value="604800000">1 Week</option>
+        </select>
+        <button id="nextBtn" type="button" title="Step Forward">▶</button>
+        <button id="calToggleBtn" class="cal-btn" type="button" title="Pick Day, Month & Year">Calendar</button>
+        <button id="nowBtn" class="refresh-btn" type="button">Refresh</button>
+        <button id="lunarAspectBtn" class="lunar-btn" type="button" title="Show Applying Lunar Aspects">🌙</button>
+      </div>
+      <div class="aspect-actions">
+        <button id="enclosureBtn" class="enclosure-btn" type="button" title="Malefic & Benefic Enclosures">Enclosure</button>
+        <button id="p2pAspectBtn" class="p2p-btn" type="button" title="Planetary Aspects">Planetary Aspects</button>
+      </div>
+    </div>
+
+    <div id="calPop" class="cal-pop" aria-label="Calendar picker">
+      <div class="cal-head">
+        <span id="calSummary" style="font-size:12px;font-weight:600">Select Date</span>
+        <select id="calYearSel" aria-label="Select year (1900–2200)"></select>
+      </div>
+      <div id="calMonths" class="cal-months"></div>
+      <div id="calDays" class="cal-days"></div>
+    </div>
+
+    <div class="box">
+      <div id="eclipseBanner" class="eclipse-banner" aria-live="polite">
+        <span id="eclipseText"></span>
+        <span id="eclipseLocalTime" style="font-family:monospace;font-size:11px"></span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th class="g">#</th>
+            <th>Planet</th>
+            <th>Position</th>
+            <th id="modeColHdr" class="mode-toggle" style="text-align:right" title="Tap to toggle Speed / Decan / Tarot Card / Witnesses / Hard Angle">Speed/d</th>
+          </tr>
+        </thead>
+        <tbody id="r"><tr><td colspan="4">Initializing Swiss Ephemeris...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="foot">
+      <button id="themeToggleBtn" class="theme-btn" type="button" aria-expanded="false">Theme</button>
+      <select id="themeSel" aria-label="Theme">
+        <option value="t-minimal" selected>Clean Minimal</option>
+        <option value="t-ethereal">Ethereal</option>
+        <option value="t-win98">Win98 Classic</option>
+      </select>
+    </div>
+    <div id="themeDrawer" class="theme-drawer" aria-label="Theme sliders">
+      <div class="slider-row">
+        <span class="slider-lbl">Tone (2× reset)</span>
+        <input id="hueSlider" class="hue-slider" type="range" min="0" max="360" step="1" value="0" aria-label="Theme tone slider">
+      </div>
+      <div class="slider-row">
+        <span class="slider-lbl">Transparency</span>
+        <input id="glossSlider" class="hue-slider" type="range" min="0" max="100" step="1" value="0" aria-label="Dynamic transparency slider">
+      </div>
+      <div class="slider-row">
+        <span class="slider-lbl">Rounding</span>
+        <input id="radiusSlider" class="hue-slider" type="range" min="0" max="24" step="1" value="12" aria-label="Corner rounding slider">
+      </div>
+      <div class="slider-row">
+        <span id="textureLbl" class="slider-lbl">Background: Off</span>
+        <input id="textureSlider" class="hue-slider" type="range" min="0" max="100" step="1" value="0" aria-label="Background wave dither and argyle slider">
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 2: Ephemeris (-6M .. Current .. +5M) + Magnifying Glass + Year Selector + Eclipse Toggle + Refresh -->
+  <div class="win">
+    <div class="bar"><span>Ephemeris</span><span>[00:00 GMT]</span></div>
+    <div class="m-bar">
+      <button id="zoomBtn" class="zoom-btn" type="button" title="Magnify Highlighted Row (4 + 3 / 4 + 4)" aria-pressed="false">🔍</button>
+      <div class="nav">
+        <select id="gridYearSel" aria-label="Select grid year (1900–2200)"></select>
+        <button id="eclipseBtn" class="eclipse-btn" type="button" title="Toggle Eclipse & North Node View" aria-pressed="false">🌔</button>
+        <button id="gridRefreshBtn" type="button" title="Return to Current Month on First Table">Refresh</button>
+      </div>
+    </div>
+    <div id="monthPills" class="m-pills"></div>
+    <div class="box-grid">
+      <table class="grid-tbl">
+        <thead id="gridHead"></thead>
+        <tbody id="mr"><tr><td colspan="8">Waiting for ephemeris...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+
+<script type="module">
+import SwissEph from 'https://cdn.jsdelivr.net/gh/prolaxu/swisseph-wasm@0.1.0/src/swisseph.js';
+
+const SIGN_ABBR = [
+  "Ari","Taur","Gem","Can","Leo","Vir",
+  "Lib","Sco","Sag","Cap","Aqu","Pisc"
+];
+const SIGN_FULL = [
+  "Aries","Taurus","Gemini","Cancer","Leo","Virgo",
+  "Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"
+];
+const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MIN_YEAR = 1900;
+const MAX_YEAR = 2200;
+
+const FORWARD_ASPECT_TARGETS = [
+  [0,   "Conjunct"],
+  [60,  "Sextile"],
+  [90,  "Square"],
+  [120, "Trine"],
+  [180, "Opposition"],
+  [240, "Trine"],
+  [270, "Square"],
+  [300, "Sextile"]
+];
+
+const UNDIRECTED_ASPECT_ANGLES = [
+  [0,   "Conjunct"],
+  [60,  "Sextile"],
+  [90,  "Square"],
+  [120, "Trine"],
+  [180, "Opposition"]
+];
+
+const WHOLE_SIGN_ASPECT_GLYPH_MAP = {
+  0:   "☌",
+  60:  "⚹",
+  90:  "□",
+  120: "△",
+  180: "☍",
+  240: "△",
+  270: "□",
+  300: "⚹"
+};
+
+const HARD_ASPECT_GLYPHS = new Set(["☌", "□", "☍"]);
+
+const MAJOR_ARCANA = [
+  "The Fool","The Magician","The High Priestess","The Empress","The Emperor",
+  "The Hierophant","The Lovers","The Chariot","Strength","The Hermit",
+  "Wheel of Fortune","Justice","The Hanged Man","Death","Temperance",
+  "The Devil","The Tower","The Star","The Moon","The Sun",
+  "Judgement","The World"
+];
+const SUITS = [
+  { key: "Wands", label: "Wands" },
+  { key: "Cups", label: "Cups" },
+  { key: "Swords", label: "Swords" },
+  { key: "Disks", label: "Disks" }
+];
+const RANKS = ["Ace","2","3","4","5","6","7","8","9","10","Page","Knight","Queen","King"];
+
+const DECAN_MAP = {
+  "Wands:2": "Aries 1",  "Wands:3": "Aries 2",  "Wands:4": "Aries 3",
+  "Cups:2":   "Cancer 1", "Cups:3":   "Cancer 2", "Cups:4":   "Cancer 3",
+  "Swords:2": "Libra 1",  "Swords:3": "Libra 2",  "Swords:4": "Libra 3",
+  "Disks:2":  "Capricorn 1","Disks:3":"Capricorn 2","Disks:4":"Capricorn 3",
+
+  "Wands:5": "Leo 1",    "Wands:6": "Leo 2",    "Wands:7": "Leo 3",
+  "Cups:5":   "Scorpio 1","Cups:6":   "Scorpio 2","Cups:7":   "Scorpio 3",
+  "Swords:5": "Aquarius 1","Swords:6":"Aquarius 2","Swords:7":"Aquarius 3",
+  "Disks:5":  "Taurus 1", "Disks:6":  "Taurus 2", "Disks:7":  "Taurus 3",
+
+  "Wands:8": "Sagittarius 1","Wands:9":"Sagittarius 2","Wands:10":"Sagittarius 3",
+  "Cups:8":   "Pisces 1", "Cups:9":   "Pisces 2", "Cups:10":  "Pisces 3",
+  "Swords:8": "Gemini 1", "Swords:9": "Gemini 2", "Swords:10":"Gemini 3",
+  "Disks:8":  "Virgo 1",  "Disks:9":  "Virgo 2",  "Disks:10": "Virgo 3"
+};
+
+const DECAN_TO_CARD = {};
+for (const [key, decanLabel] of Object.entries(DECAN_MAP)) {
+  const [suitKey, rank] = key.split(":");
+  DECAN_TO_CARD[decanLabel] = `${rank} of ${suitKey}`;
+}
+
+function build78Deck() {
+  const deck = MAJOR_ARCANA.map(name => ({ name, read: "" }));
+  for (const suit of SUITS) {
+    for (const rank of RANKS) {
+      const name = `${rank} of ${suit.label}`;
+      const read = DECAN_MAP[`${suit.key}:${rank}`] || "";
+      deck.push({ name, read });
+    }
+  }
+  return deck;
+}
+
+function shuffleDeck() {
+  const arr = build78Deck();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+let tarotDeck = shuffleDeck();
+let tarotDrawn = [];
+
+function drawTarotCard() {
+  if (tarotDeck.length === 0) return null;
+  const card = tarotDeck.pop();
+  tarotDrawn.push(card);
+  return card;
+}
+
+function resetTarotDeck() {
+  tarotDeck = shuffleDeck();
+  tarotDrawn = [];
+  const listEl = document.getElementById("tarotList");
+  listEl.innerHTML = "";
+  listEl.classList.remove("open");
+}
+
+function appendTarotRow(card) {
+  const listEl = document.getElementById("tarotList");
+  listEl.classList.add("open");
+  const rowEl = document.createElement("div");
+  rowEl.className = "tarot-row";
+  if (card) {
+    rowEl.innerHTML =
+      `<span class="tarot-name">${card.name}</span>` +
+      `<span class="tarot-read">${card.read}</span>`;
+  } else {
+    if (listEl.dataset.exhausted === "1") return;
+    listEl.dataset.exhausted = "1";
+    rowEl.innerHTML =
+      `<span class="tarot-name">All 78 cards drawn</span>` +
+      `<span class="tarot-read">Tap Refresh to shuffle</span>`;
+  }
+  listEl.appendChild(rowEl);
+}
+
+const swe = new SwissEph();
+await swe.initSwissEph();
+
+const BASE_BODIES = [
+  ["Sun", "☉", swe.SE_SUN],
+  ["Moon", "☽", swe.SE_MOON],
+  ["Mercury", "☿", swe.SE_MERCURY],
+  ["Venus", "♀", swe.SE_VENUS],
+  ["Mars", "♂", swe.SE_MARS],
+  ["Jupiter", "♃", swe.SE_JUPITER],
+  ["Saturn", "♄", swe.SE_SATURN]
+];
+const ASPECT_PLANETS = BASE_BODIES.filter(([name]) => name !== "Moon");
+const P2P_BODIES = BASE_BODIES.filter(([name]) => name !== "Moon");
+const NODE_ID = swe.SE_TRUE_NODE ?? swe.SE_MEAN_NODE ?? 11;
+const NODE_BODY = ["North Node", "☊", NODE_ID];
+const LARGE_GLYPHS = new Set(["☉", "♂", "♀"]);
+
+function formatGlyph(glyph) {
+  return LARGE_GLYPHS.has(glyph) ? `<span class="sym-lg">${glyph}</span>` : glyph;
+}
+
+const MONTH_OFFSETS = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
+const rad = d => (d * Math.PI) / 180;
+const deg = r => (r * 180) / Math.PI;
+const n360 = d => ((d % 360) + 360) % 360;
+
+let coords = { lat: 34.1478, lon: -118.1445 };
+let viewDate = new Date();
+let calYear = viewDate.getUTCFullYear();
+let calMonth = viewDate.getUTCMonth();
+let gridYear = viewDate.getUTCFullYear();
+let selectedMonthOffset = 0;
+let currentTheme = "t-minimal";
+let lastTapTime = 0;
+let lastTexTapTime = 0;
+let tappedDay = null;
+let zoomMode = false;
+let eclipseMode = false;
+let lunarAspectOpen = false;
+let p2pAspectOpen = false;
+let enclosureOpen = false;
+let witnessOpen = false;
+let colMode = "speed";
+let currentTextureVal = 0;
+
+/* Procedural Wavy Dither (1-50) & Crisp Argyle (51-100) */
+const BAYER_4X4 = [
+  [ 0,  8,  2, 10],
+  [12,  4, 14,  6],
+  [ 3, 11,  1,  9],
+  [15,  7, 13,  5]
+];
+
+const texCanvas = document.createElement("canvas");
+const texCtx = texCanvas.getContext("2d");
+
+function hslToRgb(h, s, l) {
+  h = ((h % 360) + 360) % 360;
+  s /= 100;
+  l /= 100;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  let r = 0, g = 0, b = 0;
+  if (h < 60) { r = c; g = x; }
+  else if (h < 120) { r = x; g = c; }
+  else if (h < 180) { g = c; b = x; }
+  else if (h < 240) { g = x; b = c; }
+  else if (h < 300) { r = x; b = c; }
+  else { r = c; b = x; }
+  return [
+    Math.round((r + m) * 255),
+    Math.round((g + m) * 255),
+    Math.round((b + m) * 255)
+  ];
+}
+
+function getThemeTexturePalette() {
+  const rawHue = Number(document.getElementById("hueSlider")?.value || 0);
+  const isDefault = rawHue === 0;
+  const hue = isDefault ? 220 : rawHue;
+
+  if (currentTheme === "t-ethereal") {
+    return isDefault
+      ? { dark: [16, 12, 34], light: [253, 230, 138], mid: [167, 139, 250], blend: "screen", scale: 1.0 }
+      : {
+          dark: hslToRgb(hue, 52, 11),
+          light: hslToRgb(hue + 38, 92, 76),
+          mid: hslToRgb(hue, 82, 58),
+          blend: "screen",
+          scale: 1.0
+        };
+  }
+  if (currentTheme === "t-win98") {
+    return isDefault
+      ? { dark: [0, 0, 128], light: [220, 234, 255], mid: [16, 132, 208], blend: "normal", scale: 1.0 }
+      : {
+          dark: hslToRgb(hue, 88, 22),
+          light: hslToRgb(hue, 75, 86),
+          mid: hslToRgb(hue, 76, 48),
+          blend: "normal",
+          scale: 1.0
+        };
+  }
+  return isDefault
+    ? { dark: [39, 39, 42], light: [244, 244, 245], mid: [113, 113, 122], blend: "multiply", scale: 0.72 }
+    : {
+        dark: hslToRgb(hue, 74, 30),
+        light: hslToRgb(hue, 65, 92),
+        mid: hslToRgb(hue, 72, 48),
+        blend: "multiply",
+        scale: 0.78
+      };
+}
+
+function renderWavyDitherUrl(tNorm, pal) {
+  const size = 64;
+  texCanvas.width = size;
+  texCanvas.height = size;
+  const img = texCtx.createImageData(size, size);
+  const data = img.data;
+  const threshold = 3.5 + tNorm * 11.5;
+  const waveAmp = 2.5 + tNorm * 6.5;
+  const twoPi = Math.PI * 2;
+
+  for (let y = 0; y < size; y++) {
+    const ny = y / size;
+    const hWave1 = Math.sin(ny * twoPi * 4);
+    const hWave2 = Math.cos(ny * twoPi * 8);
+    const rowShift = Math.round(hWave1 * waveAmp + hWave2 * (waveAmp * 0.45));
+    const scanBand = Math.sin((ny * twoPi * 6) + hWave1 * 1.4) * (1.8 + tNorm * 2.2);
+
+    for (let x = 0; x < size; x++) {
+      const idx = (y * size + x) * 4;
+      const wx = ((x + rowShift) % size + size) % size;
+      const bVal = BAYER_4X4[y & 3][wx & 3];
+      const horizRipple = Math.sin(((x / size) * twoPi * 2) + hWave1 * 2.6) * (2.2 + tNorm * 3.0);
+      const diagStipple = Math.sin(((wx + y) / size) * twoPi * 6) * 1.6;
+      const hash = Math.sin(wx * 12.9898 + y * 78.233) * 43758.5453;
+      const grain = (hash - Math.floor(hash) - 0.5) * 3.0;
+
+      const score = bVal + horizRipple + diagStipple + grain + scanBand;
+      const isDark = score < threshold;
+      const isMid = !isDark && (((wx + Math.round(hWave2 * 2)) % 4 === 0 && (y % 4 === 2)) && tNorm > 0.25);
+
+      const c = isDark ? pal.dark : (isMid ? pal.mid : pal.light);
+      data[idx] = c[0];
+      data[idx + 1] = c[1];
+      data[idx + 2] = c[2];
+      data[idx + 3] = isDark
+        ? Math.round(135 + tNorm * 105)
+        : (isMid ? Math.round(95 + tNorm * 90) : Math.round(18 + tNorm * 40));
+    }
+  }
+  texCtx.putImageData(img, 0, 0);
+  return texCanvas.toDataURL("image/png");
+}
+
+function renderArgyleUrl(aNorm, pal) {
+  const size = 96;
+  texCanvas.width = size;
+  texCanvas.height = size;
+  const img = texCtx.createImageData(size, size);
+  const data = img.data;
+
+  const cellsX = aNorm < 0.45 ? 4 : 6;
+  const cellsY = aNorm < 0.45 ? 6 : 8;
+  const lineThin = 0.065 + aNorm * 0.04;
+
+  for (let y = 0; y < size; y++) {
+    const fy = (y / size) * cellsY;
+    const rowIdx = Math.floor(fy);
+    const localY = fy - rowIdx;
+    const stagger = (rowIdx & 1) * 0.5;
+
+    for (let x = 0; x < size; x++) {
+      const fx = (x / size) * cellsX + stagger;
+      const colIdx = Math.floor(fx);
+      const localX = fx - colIdx;
+
+      const diagA = Math.abs(localX + localY - 1) * 0.7071;
+      const diagB = Math.abs(localX - localY) * 0.7071;
+      const diamondDist = Math.abs(localX - 0.5) + Math.abs(localY - 0.5);
+      const diamondRim = Math.abs(diamondDist - 0.5) < lineThin * 1.1;
+
+      const isArgyleStroke = diagA < lineThin || diagB < lineThin * 0.85 || diamondRim;
+      const isDiamondFill = diamondDist < 0.5 && ((colIdx + rowIdx) & 1);
+      const isSideFacet = !isArgyleStroke && !isDiamondFill && ((colIdx + rowIdx) & 1);
+
+      const idx = (y * size + x) * 4;
+      if (isArgyleStroke) {
+        data[idx] = pal.dark[0];
+        data[idx + 1] = pal.dark[1];
+        data[idx + 2] = pal.dark[2];
+        data[idx + 3] = Math.round(180 + aNorm * 65);
+      } else if (isDiamondFill) {
+        data[idx] = pal.mid[0];
+        data[idx + 1] = pal.mid[1];
+        data[idx + 2] = pal.mid[2];
+        data[idx + 3] = Math.round(78 + aNorm * 72);
+      } else if (isSideFacet) {
+        data[idx] = pal.mid[0];
+        data[idx + 1] = pal.mid[1];
+        data[idx + 2] = pal.mid[2];
+        data[idx + 3] = Math.round(32 + aNorm * 38);
+      } else {
+        data[idx] = pal.light[0];
+        data[idx + 1] = pal.light[1];
+        data[idx + 2] = pal.light[2];
+        data[idx + 3] = 18;
+      }
+    }
+  }
+  texCtx.putImageData(img, 0, 0);
+  return texCanvas.toDataURL("image/png");
+}
+
+function updateTextureEffect() {
+  const cleanVal = Math.max(0, Math.min(100, Number(currentTextureVal) || 0));
+  const root = document.documentElement.style;
+  const lbl = document.getElementById("textureLbl");
+
+  if (cleanVal === 0) {
+    if (lbl) lbl.textContent = "Background: Off";
+    root.setProperty("--tex-opacity", "0");
+    root.setProperty("--tex-img", "none");
+    return;
+  }
+
+  const pal = getThemeTexturePalette();
+  if (cleanVal <= 50) {
+    const tNorm = cleanVal / 50;
+    const url = renderWavyDitherUrl(tNorm, pal);
+    const tilePx = Math.round(104 - tNorm * 24);
+    if (lbl) lbl.textContent = `Background: Wave ${Math.round(tNorm * 100)}%`;
+    root.setProperty("--tex-img", `url("${url}")`);
+    root.setProperty("--tex-size", `${tilePx}px ${tilePx}px`);
+    root.setProperty("--tex-render", "pixelated");
+    root.setProperty("--tex-blend", pal.blend);
+    root.setProperty("--tex-opacity", ((0.22 + tNorm * 0.42) * pal.scale).toFixed(3));
+  } else {
+    const aNorm = (cleanVal - 50) / 50;
+    const url = renderArgyleUrl(aNorm, pal);
+    const tilePx = Math.round(140 - aNorm * 40);
+    if (lbl) lbl.textContent = `Background: Argyle ${Math.round(aNorm * 100)}%`;
+    root.setProperty("--tex-img", `url("${url}")`);
+    root.setProperty("--tex-size", `${tilePx}px ${tilePx}px`);
+    root.setProperty("--tex-render", "pixelated");
+    root.setProperty("--tex-blend", pal.blend);
+    root.setProperty("--tex-opacity", ((0.24 + aNorm * 0.42) * pal.scale).toFixed(3));
+  }
+}
+
+function setTexture(val) {
+  currentTextureVal = Math.max(0, Math.min(100, Number(val) || 0));
+  const slider = document.getElementById("textureSlider");
+  if (slider) slider.value = String(currentTextureVal);
+  updateTextureEffect();
+  try { localStorage.setItem("planets_texture", String(currentTextureVal)); } catch (e) {}
+}
+
+function activeGridBodies() {
+  return eclipseMode ? [...BASE_BODIES, NODE_BODY] : BASE_BODIES;
+}
+
+function clampYear(y) {
+  return Math.max(MIN_YEAR, Math.min(MAX_YEAR, Number(y) || new Date().getUTCFullYear()));
+}
+
+function applyClasses() {
+  const isDefault = Number(document.getElementById("hueSlider").value) === 0;
+  document.body.className = `${currentTheme}${isDefault ? " slider-default" : ""}`;
+}
+
+function setTheme(cls) {
+  currentTheme = cls || "t-minimal";
+  document.getElementById("themeSel").value = currentTheme;
+  applyClasses();
+  updateTextureEffect();
+  try { localStorage.setItem("planets_theme", currentTheme); } catch (e) {}
+}
+
+function setHue(val) {
+  const cleanVal = Math.max(0, Math.min(360, Number(val) || 0));
+  const slider = document.getElementById("hueSlider");
+  slider.value = String(cleanVal);
+  const effectiveHue = cleanVal === 0 ? 220 : cleanVal;
+  document.documentElement.style.setProperty("--hue", String(effectiveHue));
+  applyClasses();
+  updateTextureEffect();
+  try { localStorage.setItem("planets_hue", String(cleanVal)); } catch (e) {}
+}
+
+function setTransparency(val) {
+  const cleanVal = Math.max(0, Math.min(100, Number(val) || 0));
+  document.getElementById("glossSlider").value = String(cleanVal);
+  document.documentElement.style.setProperty("--transp", String(cleanVal));
+  try { localStorage.setItem("planets_transp", String(cleanVal)); } catch (e) {}
+}
+
+function setRadius(val) {
+  const cleanVal = Math.max(0, Math.min(24, Number(val) || 0));
+  document.getElementById("radiusSlider").value = String(cleanVal);
+  document.documentElement.style.setProperty("--radius", String(cleanVal));
+  try { localStorage.setItem("planets_radius", String(cleanVal)); } catch (e) {}
+}
+
+function resetSliderDefault() {
+  setHue(0);
+}
+
+function populateYearSelects() {
+  const options = [];
+  for (let y = MIN_YEAR; y <= MAX_YEAR; y++) {
+    options.push(`<option value="${y}">${y}</option>`);
+  }
+  const html = options.join("");
+  const calSel = document.getElementById("calYearSel");
+  const gridSel = document.getElementById("gridYearSel");
+  calSel.innerHTML = html;
+  gridSel.innerHTML = html;
+  calSel.value = String(clampYear(calYear));
+  gridSel.value = String(clampYear(gridYear));
+}
+
+function toJulianGMT(dt) {
+  const year = dt.getUTCFullYear();
+  const month = dt.getUTCMonth() + 1;
+  const day = dt.getUTCDate();
+  const hour =
+    dt.getUTCHours() +
+    dt.getUTCMinutes() / 60 +
+    dt.getUTCSeconds() / 3600 +
+    dt.getUTCMilliseconds() / 3600000;
+  return swe.julday(year, month, day, hour);
+}
+
+function ascendantGMT(dt, latDeg, lonDeg) {
+  const jd = toJulianGMT(dt);
+  if (typeof swe.houses === "function") {
+    try {
+      const h = swe.houses(jd, latDeg, lonDeg, "P");
+      const asc = h?.ascendant ?? h?.ascmc?.[0];
+      if (typeof asc === "number" && !Number.isNaN(asc)) return n360(asc);
+    } catch (_) {}
+  }
+  const T = (jd - 2451545.0) / 36525.0;
+  const gmst = n360(280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T - (T * T * T) / 38710000.0);
+  const lst = rad(n360(gmst + lonDeg));
+  const eps = rad(23.439291 - 0.0130042 * T);
+  const lat = rad(latDeg);
+  return n360(deg(Math.atan2(-Math.cos(lst), Math.sin(lst) * Math.cos(eps) + Math.tan(lat) * Math.sin(eps))));
+}
+
+function splitLon(lon) {
+  const norm = n360(lon);
+  const totalArcmin = Math.round(norm * 60) % 21600;
+  const degInZodiac = Math.floor(totalArcmin / 60);
+  const arcmin = totalArcmin % 60;
+  const degInSign = degInZodiac % 30;
+  const signIdx = Math.floor(degInZodiac / 30);
+  const decanNum = Math.floor(degInSign / 10) + 1;
+  return {
+    degInSign,
+    arcmin,
+    signIdx,
+    abbr: SIGN_ABBR[signIdx],
+    fullSign: SIGN_FULL[signIdx],
+    decanNum
+  };
+}
+
+function fmtSwapped(lon) {
+  const { degInSign, arcmin, abbr } = splitLon(lon);
+  return `${abbr} ${String(degInSign).padStart(2, "0")}°${String(arcmin).padStart(2, "0")}′`;
+}
+
+function fmtSpeed(sp) {
+  return (sp >= 0 ? "+" : "") + sp.toFixed(2) + "°/d";
+}
+
+function fmtDecan(lon) {
+  const { fullSign, decanNum } = splitLon(lon);
+  return `${fullSign} ${decanNum}`;
+}
+
+function fmtCardForLon(lon) {
+  const decanLabel = fmtDecan(lon);
+  return DECAN_TO_CARD[decanLabel] || "—";
+}
+
+function computeWholeSignWitnessMap(dt) {
+  const jd = toJulianGMT(dt);
+  const flags = swe.SEFLG_SWIEPH || 0;
+  const positions = BASE_BODIES.map(([name, glyph, id]) => {
+    const lon = n360(swe.calc_ut(jd, id, flags)[0]);
+    const info = splitLon(lon);
+    return { name, glyph, signIdx: info.signIdx };
+  });
+
+  const map = new Map();
+  for (const body of positions) {
+    map.set(body.name, []);
+  }
+
+  for (let i = 0; i < positions.length; i++) {
+    const a = positions[i];
+    for (let j = 0; j < positions.length; j++) {
+      if (i === j) continue;
+      const b = positions[j];
+      const bandDeg = ((b.signIdx - a.signIdx + 12) % 12) * 30;
+      const aspGlyph = WHOLE_SIGN_ASPECT_GLYPH_MAP[bandDeg];
+      if (aspGlyph) {
+        map.get(a.name).push({
+          aspectGlyph: aspGlyph,
+          otherName: b.name,
+          otherGlyph: b.glyph
+        });
+      }
+    }
+  }
+
+  return { positions, map };
+}
+
+function fmtWitnessChips(planetName, witnessMap, onlyHard = false) {
+  const rawList = witnessMap.get(planetName) || [];
+  const list = onlyHard ? rawList.filter(w => HARD_ASPECT_GLYPHS.has(w.aspectGlyph)) : rawList;
+  if (!list.length) return "—";
+  const chips = list.map(w => `<span class="wit-chip">${w.aspectGlyph}${w.otherGlyph}</span>`).join("");
+  return `<span class="wit-chips">${chips}</span>`;
+}
+
+function fmtBriefDateTime(dt) {
+  return dt.toLocaleString([], {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+function fmtDuration(ms) {
+  const totalMin = Math.max(0, Math.round(Math.abs(ms) / 60000));
+  const days = Math.floor(totalMin / (60 * 24));
+  const hours = Math.floor((totalMin % (60 * 24)) / 60);
+  const mins = totalMin % 60;
+  const parts = [];
+  if (days > 0) parts.push(`${days}d`);
+  if (hours > 0 || days > 0) parts.push(`${hours}h`);
+  parts.push(`${mins}m`);
+  return parts.join(" ");
+}
+
+/* Unified Chronological Aspect Stream for Enclosure Detection:
+   Builds the exact sequence of Ptolemaic aspects (0, 60, 90, 120, 180)
+   for each candidate body across [anchorMs - window, anchorMs + window],
+   preserving cross-sign movement (e.g. Moon changing signs between aspects). */
+function pairSepDeg(jd, idA, idB, flags) {
+  const lonA = n360(swe.calc_ut(jd, idA, flags)[0]);
+  const lonB = n360(swe.calc_ut(jd, idB, flags)[0]);
+  let diff = Math.abs(lonA - lonB);
+  if (diff > 180) diff = 360 - diff;
+  return diff;
+}
+
+function refinePairAspectMs(tA, tB, idA, idB, targetAngle, flags) {
+  let lo = Math.min(tA, tB);
+  let hi = Math.max(tA, tB);
+  function errAt(msVal) {
+    const d = pairSepDeg(toJulianGMT(new Date(msVal)), idA, idB, flags);
+    return d - targetAngle;
+  }
+  let fLo = errAt(lo);
+  let fHi = errAt(hi);
+  if ((fLo <= 0 && fHi >= 0) || (fLo >= 0 && fHi <= 0)) {
+    for (let k = 0; k < 16; k++) {
+      const mid = (lo + hi) * 0.5;
+      const fMid = errAt(mid);
+      if ((fLo <= 0 && fMid >= 0) || (fLo >= 0 && fMid <= 0)) {
+        hi = mid;
+        fHi = fMid;
+      } else {
+        lo = mid;
+        fLo = fMid;
+      }
+    }
+  }
+  return (lo + hi) * 0.5;
+}
+
+function buildBodyAspectTimeline(pName, pId, anchorMs, windowDays, flags) {
+  const stepMs = pName === "Moon" ? 20 * 60 * 1000 : 60 * 60 * 1000;
+  const startMs = anchorMs - windowDays * 86400 * 1000;
+  const endMs = anchorMs + windowDays * 86400 * 1000;
+  const others = BASE_BODIES.filter(([name]) => name !== pName);
+  const events = [];
+
+  let prevMs = startMs;
+  let prevJd = toJulianGMT(new Date(prevMs));
+  let prevSeps = others.map(([, , oId]) => pairSepDeg(prevJd, pId, oId, flags));
+
+  for (let currMs = startMs + stepMs; currMs <= endMs; currMs += stepMs) {
+    const currJd = toJulianGMT(new Date(currMs));
+    const currSeps = others.map(([, , oId]) => pairSepDeg(currJd, pId, oId, flags));
+
+    for (let i = 0; i < others.length; i++) {
+      const [oName, oGlyph, oId] = others[i];
+      const d0 = prevSeps[i];
+      const d1 = currSeps[i];
+
+      for (const [angle, aspName] of UNDIRECTED_ASPECT_ANGLES) {
+        const e0 = d0 - angle;
+        const e1 = d1 - angle;
+        if ((e0 <= 0 && e1 >= 0) || (e0 >= 0 && e1 <= 0)) {
+          const hitMs = refinePairAspectMs(prevMs, currMs, pId, oId, angle, flags);
+          const hitJd = toJulianGMT(new Date(hitMs));
+          const pSign = splitLon(swe.calc_ut(hitJd, pId, flags)[0]).abbr;
+          events.push({
+            ms: hitMs,
+            dt: new Date(hitMs),
+            otherName: oName,
+            otherGlyph: oGlyph,
+            aspectName: aspName,
+            angle,
+            pSign
+          });
+        }
+      }
+    }
+
+    prevMs = currMs;
+    prevSeps = currSeps;
+  }
+
+  events.sort((a, b) => a.ms - b.ms);
+  const deduped = [];
+  for (const ev of events) {
+    const last = deduped[deduped.length - 1];
+    if (last && last.otherName === ev.otherName && last.angle === ev.angle && Math.abs(ev.ms - last.ms) < 120000) {
+      continue;
+    }
+    deduped.push(ev);
+  }
+  return deduped;
+}
+
+function computeEnclosureForPair(anchorDt, label, boundA, boundB) {
+  const flags = swe.SEFLG_SWIEPH || 0;
+  const candidates = BASE_BODIES.filter(([name]) => name !== boundA[0] && name !== boundB[0]);
+  const anchorMs = anchorDt.getTime();
+  const found = [];
+
+  for (const [pName, pGlyph, pId] of candidates) {
+    const windowDays = pName === "Moon" ? 6 : 20;
+    const timeline = buildBodyAspectTimeline(pName, pId, anchorMs, windowDays, flags);
+
+    let prevIdx = -1;
+    for (let i = 0; i < timeline.length; i++) {
+      if (timeline[i].ms <= anchorMs) {
+        prevIdx = i;
+      } else {
+        break;
+      }
+    }
+    const nextIdx = prevIdx + 1;
+    if (prevIdx < 0 || nextIdx >= timeline.length) continue;
+
+    const prevEv = timeline[prevIdx];
+    const nextEv = timeline[nextIdx];
+
+    const matchesAB = prevEv.otherName === boundA[0] && nextEv.otherName === boundB[0];
+    const matchesBA = prevEv.otherName === boundB[0] && nextEv.otherName === boundA[0];
+
+    if (matchesAB || matchesBA) {
+      found.push({
+        kindLabel: label,
+        planetName: pName,
+        planetGlyph: pGlyph,
+        fromBound: prevEv.otherName,
+        toBound: nextEv.otherName,
+        fromAspect: prevEv.aspectName,
+        toAspect: nextEv.aspectName,
+        fromSign: prevEv.pSign,
+        toSign: nextEv.pSign,
+        changedSign: prevEv.pSign !== nextEv.pSign,
+        startDt: prevEv.dt,
+        endDt: nextEv.dt,
+        durationMs: nextEv.ms - prevEv.ms
+      });
+    }
+  }
+
+  found.sort((a, b) => a.durationMs - b.durationMs);
+  return found;
+}
+
+function renderEnclosureBox() {
+  const box = document.getElementById("enclosureBox");
+  if (!enclosureOpen) {
+    box.classList.remove("open");
+    return;
+  }
+  box.classList.add("open");
+
+  const marsBody = BASE_BODIES.find(([n]) => n === "Mars");
+  const saturnBody = BASE_BODIES.find(([n]) => n === "Saturn");
+  const venusBody = BASE_BODIES.find(([n]) => n === "Venus");
+  const jupiterBody = BASE_BODIES.find(([n]) => n === "Jupiter");
+
+  const maleficList = computeEnclosureForPair(viewDate, "Malefic Enclosure", marsBody, saturnBody);
+  const beneficList = computeEnclosureForPair(viewDate, "Benefic Enclosure", venusBody, jupiterBody);
+
+  function renderGroup(title, items, emptyText) {
+    if (!items.length) {
+      return (
+        `<div class="enclosure-card">` +
+          `<div class="enclosure-title">${title}</div>` +
+          `<div class="enclosure-none">${emptyText}</div>` +
+        `</div>`
+      );
+    }
+    return items.map(ev => {
+      const signTag = ev.changedSign
+        ? `<span class="enclosure-tag">${ev.fromSign} → ${ev.toSign}</span>`
+        : `<span class="enclosure-tag">${ev.fromSign}</span>`;
+      const chain = `${ev.planetName} ${ev.fromAspect} ${ev.fromBound} → ${ev.toAspect} ${ev.toBound}`;
+      return (
+        `<div class="enclosure-card">` +
+          `<div class="enclosure-title"><span>${ev.kindLabel} · ${ev.planetGlyph} ${ev.planetName}</span>${signTag}</div>` +
+          `<div class="enclosure-chain">${chain}</div>` +
+          `<div class="enclosure-meta">` +
+            `<span>Begins: ${fmtBriefDateTime(ev.startDt)}</span>` +
+            `<span>Ends: ${fmtBriefDateTime(ev.endDt)}</span>` +
+            `<span>Dur: ${fmtDuration(ev.durationMs)}</span>` +
+          `</div>` +
+        `</div>`
+      );
+    }).join("");
+  }
+
+  document.getElementById("enclosureList").innerHTML =
+    renderGroup("Malefic Enclosure", maleficList, "No enclosure between Mars and Saturn") +
+    renderGroup("Benefic Enclosure", beneficList, "No enclosure between Venus and Jupiter");
+}
+
+function fmtTopDateHeader(dt) {
+  return dt.toLocaleString([], {
+    weekday: "short",
+    year: "2-digit",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit"
+  }) + " (GMT: " + dt.toISOString().slice(11, 16) + ")";
+}
+
+function findNextMoonSignChangeFrom(fromDt) {
+  const flags = swe.SEFLG_SWIEPH || 0;
+  const startLon = n360(swe.calc_ut(toJulianGMT(fromDt), swe.SE_MOON, flags)[0]);
+  const startSign = splitLon(startLon).signIdx;
+  const stepMs = 15 * 60 * 1000;
+  const maxMs = 4 * 86400 * 1000;
+
+  for (let ms = stepMs; ms <= maxMs; ms += stepMs) {
+    const dt = new Date(fromDt.getTime() + ms);
+    const lon = n360(swe.calc_ut(toJulianGMT(dt), swe.SE_MOON, flags)[0]);
+    const info = splitLon(lon);
+    if (info.signIdx !== startSign) {
+      return { msFromOrigin: ms, dt, lon, nextSignAbbr: info.abbr };
+    }
+  }
+  return null;
+}
+
+function findMostRecentAspectBefore(anchorDt) {
+  const flags = swe.SEFLG_SWIEPH || 0;
+  const stepMs = 30 * 60 * 1000;
+  const maxBackMs = 10 * 86400 * 1000;
+  const anchorMs = anchorDt.getTime();
+
+  function sampleArcsAtMs(msVal) {
+    const jd = toJulianGMT(new Date(msVal));
+    const mLon = n360(swe.calc_ut(jd, swe.SE_MOON, flags)[0]);
+    return ASPECT_PLANETS.map(([pName, pGlyph, pId]) => {
+      const pLon = n360(swe.calc_ut(jd, pId, flags)[0]);
+      const arc = n360(pLon - mLon);
+      return { pName, pGlyph, pId, arc };
+    });
+  }
+
+  for (let backMs = stepMs; backMs <= maxBackMs; backMs += stepMs) {
+    const segStartMs = Math.max(anchorMs - backMs, anchorMs - maxBackMs);
+    const segEndMs = Math.min(segStartMs + stepMs, anchorMs);
+    const startArcs = sampleArcsAtMs(segStartMs);
+    const endArcs = sampleArcsAtMs(segEndMs);
+    let found = null;
+
+    for (let i = 0; i < ASPECT_PLANETS.length; i++) {
+      const prevArc = startArcs[i].arc;
+      const currArc = endArcs[i].arc;
+      const { pName, pGlyph, pId } = endArcs[i];
+      const stepDelta = n360(prevArc - currArc);
+      if (stepDelta <= 0 || stepDelta > 45) continue;
+
+      for (const [targetAngle, aspName] of FORWARD_ASPECT_TARGETS) {
+        const distToTarget = n360(prevArc - targetAngle);
+        if (distToTarget > 0 && distToTarget <= stepDelta) {
+          const frac = distToTarget / stepDelta;
+          const evMs = segStartMs + frac * (segEndMs - segStartMs);
+          if (evMs >= anchorMs - 60000) continue;
+
+          let bestMs = evMs;
+          let bestErr = Infinity;
+          for (let dm = -15; dm <= 15; dm += 5) {
+            const testMs = evMs + dm * 60000;
+            if (testMs >= anchorMs - 60000) continue;
+            const jd = toJulianGMT(new Date(testMs));
+            const mLon = n360(swe.calc_ut(jd, swe.SE_MOON, flags)[0]);
+            const pLon = n360(swe.calc_ut(jd, pId, flags)[0]);
+            const curArc = n360(pLon - mLon);
+            let err = Math.abs(curArc - targetAngle);
+            if (err > 180) err = 360 - err;
+            if (err < bestErr) {
+              bestErr = err;
+              bestMs = testMs;
+            }
+          }
+
+          if (!found || bestMs > found.evMs) {
+            const evDt = new Date(bestMs);
+            const evJd = toJulianGMT(evDt);
+            const mSign = splitLon(swe.calc_ut(evJd, swe.SE_MOON, flags)[0]).abbr;
+            const pSign = splitLon(swe.calc_ut(evJd, pId, flags)[0]).abbr;
+            found = {
+              evMs: bestMs,
+              dt: evDt,
+              planetName: pName,
+              planetGlyph: pGlyph,
+              planetSign: pSign,
+              moonSign: mSign,
+              aspectName: aspName
+            };
+          }
+        }
+      }
+    }
+
+    if (found) return found;
+  }
+  return null;
+}
+
+function computeLunarSchedule(startDt, count = 6) {
+  const flags = swe.SEFLG_SWIEPH || 0;
+  const stepMs = 30 * 60 * 1000;
+  const maxScanMs = 30 * 86400 * 1000;
+
+  function sampleArcs(msOffset) {
+    const jd = toJulianGMT(new Date(startDt.getTime() + msOffset));
+    const mLon = n360(swe.calc_ut(jd, swe.SE_MOON, flags)[0]);
+    return ASPECT_PLANETS.map(([pName, pGlyph, pId]) => {
+      const pLon = n360(swe.calc_ut(jd, pId, flags)[0]);
+      const arc = n360(pLon - mLon);
+      return { pName, pGlyph, pId, arc };
+    });
+  }
+
+  const events = [];
+  let prev = sampleArcs(0);
+
+  for (let ms = stepMs; ms <= maxScanMs; ms += stepMs) {
+    const curr = sampleArcs(ms);
+
+    for (let i = 0; i < ASPECT_PLANETS.length; i++) {
+      const prevArc = prev[i].arc;
+      const currArc = curr[i].arc;
+      const { pName, pGlyph, pId } = curr[i];
+
+      const stepDelta = n360(prevArc - currArc);
+      if (stepDelta <= 0 || stepDelta > 45) continue;
+
+      for (const [targetAngle, aspName] of FORWARD_ASPECT_TARGETS) {
+        const distToTarget = n360(prevArc - targetAngle);
+        if (distToTarget > 0 && distToTarget <= stepDelta) {
+          const frac = distToTarget / stepDelta;
+          const approxMs = ms - stepMs + frac * stepMs;
+
+          let bestMs = approxMs;
+          let bestErr = Infinity;
+          for (let dm = -15; dm <= 15; dm += 5) {
+            const testMs = approxMs + dm * 60000;
+            if (testMs < 0) continue;
+            const jd = toJulianGMT(new Date(startDt.getTime() + testMs));
+            const mLon = n360(swe.calc_ut(jd, swe.SE_MOON, flags)[0]);
+            const pLon = n360(swe.calc_ut(jd, pId, flags)[0]);
+            const curArc = n360(pLon - mLon);
+            let err = Math.abs(curArc - targetAngle);
+            if (err > 180) err = 360 - err;
+            if (err < bestErr) {
+              bestErr = err;
+              bestMs = testMs;
+            }
+          }
+
+          const evDt = new Date(startDt.getTime() + bestMs);
+          const evJd = toJulianGMT(evDt);
+          const mSign = splitLon(swe.calc_ut(evJd, swe.SE_MOON, flags)[0]).abbr;
+          const pSign = splitLon(swe.calc_ut(evJd, pId, flags)[0]).abbr;
+
+          events.push({
+            kind: "aspect",
+            msFromStart: bestMs,
+            dt: evDt,
+            planetName: pName,
+            planetGlyph: pGlyph,
+            planetSign: pSign,
+            moonSign: mSign,
+            aspectName: aspName,
+            ingressAfter: null
+          });
+        }
+      }
+    }
+
+    prev = curr;
+    if (events.length >= count + 14) break;
+  }
+
+  events.sort((a, b) => a.msFromStart - b.msFromStart);
+
+  for (let i = 0; i < events.length; i++) {
+    const ev = events[i];
+    const signExit = findNextMoonSignChangeFrom(ev.dt);
+    const nextEv = events[i + 1];
+    const hasLaterAspectBeforeExit =
+      nextEv && (!signExit || nextEv.dt.getTime() <= signExit.dt.getTime());
+    if (!hasLaterAspectBeforeExit && signExit) {
+      ev.ingressAfter = {
+        signAbbr: signExit.nextSignAbbr,
+        dt: signExit.dt
+      };
+    }
+  }
+
+  const initialSignExit = findNextMoonSignChangeFrom(startDt);
+  const firstAspectMs = events.length ? events[0].msFromStart : Infinity;
+  const result = [];
+
+  if (initialSignExit && firstAspectMs > initialSignExit.msFromOrigin) {
+    const startMoonSign = splitLon(swe.calc_ut(toJulianGMT(startDt), swe.SE_MOON, flags)[0]).abbr;
+    result.push({
+      kind: "voc",
+      msFromStart: 0,
+      dt: initialSignExit.dt,
+      moonSign: startMoonSign,
+      nextSignAbbr: initialSignExit.nextSignAbbr,
+      aspectName: "Void of Course"
+    });
+  }
+
+  for (const ev of events) {
+    if (result.length >= count) break;
+    result.push(ev);
+  }
+
+  return result;
+}
+
+function renderLunarAspects() {
+  const box = document.getElementById("lunarAspectBox");
+  if (!lunarAspectOpen) {
+    box.classList.remove("open");
+    return;
+  }
+  box.classList.add("open");
+
+  const items = computeLunarSchedule(viewDate, 6);
+  const prevWrapEl = document.getElementById("lunarPrevRow");
+  const heroEl = document.getElementById("lunarHero");
+  const nextListEl = document.getElementById("lunarNextList");
+
+  if (!items.length) {
+    prevWrapEl.innerHTML = "";
+    heroEl.innerHTML = `<span class="lunar-hero-label">No lunar aspect within 30d</span>`;
+    nextListEl.innerHTML = "";
+    return;
+  }
+
+  const first = items[0];
+  const prevAnchor = first.kind === "voc" ? viewDate : first.dt;
+  const prevEv = findMostRecentAspectBefore(prevAnchor);
+  if (prevEv) {
+    prevWrapEl.innerHTML =
+      `<div class="lunar-item">` +
+        `<span class="lunar-item-left">` +
+          `<span class="lunar-item-g">☽<span class="lunar-item-sup">${prevEv.moonSign}</span></span>` +
+          `<span class="lunar-item-g">${prevEv.planetGlyph}<span class="lunar-item-sup">${prevEv.planetSign}</span></span>` +
+        `</span>` +
+        `<span class="lunar-item-mid"><span class="lunar-item-desc">${prevEv.aspectName}</span></span>` +
+        `<span class="lunar-item-time">${fmtBriefDateTime(prevEv.dt)}</span>` +
+      `</div>`;
+  } else {
+    prevWrapEl.innerHTML = "";
+  }
+
+  if (first.kind === "voc") {
+    heroEl.innerHTML =
+      `<div class="lunar-voc-row">` +
+        `<span class="lunar-big-glyph">☽<span class="lunar-big-sup">${first.moonSign}</span></span>` +
+        `<span class="lunar-voc-text">Void of Course</span>` +
+      `</div>` +
+      `<div class="lunar-hero-time">→ ${first.nextSignAbbr} · ${fmtBriefDateTime(first.dt)}</div>`;
+  } else {
+    const heroIngressHtml = first.ingressAfter
+      ? `<div class="lunar-hero-ingress">→ ${first.ingressAfter.signAbbr} · ${fmtBriefDateTime(first.ingressAfter.dt)}</div>`
+      : "";
+    heroEl.innerHTML =
+      `<div class="lunar-pair">` +
+        `<span class="lunar-big-glyph">☽<span class="lunar-big-sup">${first.moonSign}</span></span>` +
+        `<span class="lunar-big-glyph">${first.planetGlyph}<span class="lunar-big-sup">${first.planetSign}</span></span>` +
+      `</div>` +
+      `<div class="lunar-hero-label">${first.aspectName}</div>` +
+      `<div class="lunar-hero-time">${fmtBriefDateTime(first.dt)}</div>` +
+      heroIngressHtml;
+  }
+
+  const rest = items.slice(1, 6);
+  nextListEl.innerHTML = rest.map(ev => {
+    const ingressLine = ev.ingressAfter
+      ? `<span class="lunar-item-ingress">→ ${ev.ingressAfter.signAbbr} · ${fmtBriefDateTime(ev.ingressAfter.dt)}</span>`
+      : "";
+    return `<div class="lunar-item">` +
+      `<span class="lunar-item-left">` +
+        `<span class="lunar-item-g">☽<span class="lunar-item-sup">${ev.moonSign}</span></span>` +
+        `<span class="lunar-item-g">${ev.planetGlyph}<span class="lunar-item-sup">${ev.planetSign}</span></span>` +
+      `</span>` +
+      `<span class="lunar-item-mid">` +
+        `<span class="lunar-item-desc">${ev.aspectName}</span>` +
+        ingressLine +
+      `</span>` +
+      `<span class="lunar-item-time">${fmtBriefDateTime(ev.dt)}</span>` +
+    `</div>`;
+  }).join("");
+}
+
+function computePlanetToPlanetSchedule(anchorDt, pastCount = 2, nextCount = 10) {
+  const flags = swe.SEFLG_SWIEPH || 0;
+  const stepMs = 2 * 3600 * 1000;
+  const maxFutureMs = 180 * 86400 * 1000;
+  const maxPastMs = 120 * 86400 * 1000;
+
+  const pairs = [];
+  for (let i = 0; i < P2P_BODIES.length; i++) {
+    for (let j = i + 1; j < P2P_BODIES.length; j++) {
+      pairs.push([P2P_BODIES[i], P2P_BODIES[j]]);
+    }
+  }
+
+  function samplePairDiffs(dt) {
+    const jd = toJulianGMT(dt);
+    const lons = P2P_BODIES.map(([, , id]) => n360(swe.calc_ut(jd, id, flags)[0]));
+    return pairs.map(([[, , idA], [, , idB]]) => {
+      const idxA = P2P_BODIES.findIndex(([, , id]) => id === idA);
+      const idxB = P2P_BODIES.findIndex(([, , id]) => id === idB);
+      return n360(lons[idxA] - lons[idxB]);
+    });
+  }
+
+  function refineCrossing(tStartMs, tEndMs, bodyA, bodyB, targetAngle) {
+    let lo = tStartMs;
+    let hi = tEndMs;
+    function signedDiff(msVal) {
+      const jd = toJulianGMT(new Date(msVal));
+      const lonA = n360(swe.calc_ut(jd, bodyA[2], flags)[0]);
+      const lonB = n360(swe.calc_ut(jd, bodyB[2], flags)[0]);
+      let d = n360(lonA - lonB) - targetAngle;
+      if (d > 180) d -= 360;
+      if (d < -180) d += 360;
+      return d;
+    }
+    let fLo = signedDiff(lo);
+    let fHi = signedDiff(hi);
+    if (Math.abs(fLo) > 90 || Math.abs(fHi) > 90) {
+      return (lo + hi) * 0.5;
+    }
+    for (let k = 0; k < 14; k++) {
+      const mid = (lo + hi) * 0.5;
+      const fMid = signedDiff(mid);
+      if ((fLo <= 0 && fMid >= 0) || (fLo >= 0 && fMid <= 0)) {
+        hi = mid;
+        fHi = fMid;
+      } else {
+        lo = mid;
+        fLo = fMid;
+      }
+    }
+    return (lo + hi) * 0.5;
+  }
+
+  const upcoming = [];
+  let prevMs = anchorDt.getTime();
+  let prevDiffs = samplePairDiffs(anchorDt);
+
+  for (let ms = stepMs; ms <= maxFutureMs; ms += stepMs) {
+    const currMs = anchorDt.getTime() + ms;
+    const currDiffs = samplePairDiffs(new Date(currMs));
+
+    for (let p = 0; p < pairs.length; p++) {
+      const [bA, bB] = pairs[p];
+      const d0 = prevDiffs[p];
+      const d1 = currDiffs[p];
+      let delta = d1 - d0;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      if (Math.abs(delta) > 45) continue;
+
+      for (const [targetAngle, aspName] of FORWARD_ASPECT_TARGETS) {
+        let rel0 = d0 - targetAngle;
+        let rel1 = rel0 + delta;
+        if (rel0 > 180) { rel0 -= 360; rel1 -= 360; }
+        if (rel0 < -180) { rel0 += 360; rel1 += 360; }
+
+        if ((rel0 < 0 && rel1 >= 0) || (rel0 > 0 && rel1 <= 0)) {
+          const hitMs = refineCrossing(prevMs, currMs, bA, bB, targetAngle);
+          if (hitMs >= anchorDt.getTime()) {
+            const evDt = new Date(hitMs);
+            const evJd = toJulianGMT(evDt);
+            const signA = splitLon(swe.calc_ut(evJd, bA[2], flags)[0]).abbr;
+            const signB = splitLon(swe.calc_ut(evJd, bB[2], flags)[0]).abbr;
+            upcoming.push({
+              isPast: false,
+              ms: hitMs,
+              dt: evDt,
+              glyphA: bA[1],
+              signA,
+              glyphB: bB[1],
+              signB,
+              aspectName: aspName
+            });
+          }
+        }
+      }
+    }
+
+    prevMs = currMs;
+    prevDiffs = currDiffs;
+    upcoming.sort((a, b) => a.ms - b.ms);
+    if (upcoming.length >= nextCount + 6) break;
+  }
+
+  const past = [];
+  let nextBackMs = anchorDt.getTime();
+  let nextBackDiffs = samplePairDiffs(anchorDt);
+
+  for (let backMs = stepMs; backMs <= maxPastMs; backMs += stepMs) {
+    const olderMs = anchorDt.getTime() - backMs;
+    const olderDiffs = samplePairDiffs(new Date(olderMs));
+
+    for (let p = 0; p < pairs.length; p++) {
+      const [bA, bB] = pairs[p];
+      const d0 = olderDiffs[p];
+      const d1 = nextBackDiffs[p];
+      let delta = d1 - d0;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      if (Math.abs(delta) > 45) continue;
+
+      for (const [targetAngle, aspName] of FORWARD_ASPECT_TARGETS) {
+        let rel0 = d0 - targetAngle;
+        let rel1 = rel0 + delta;
+        if (rel0 > 180) { rel0 -= 360; rel1 -= 360; }
+        if (rel0 < -180) { rel0 += 360; rel1 += 360; }
+
+        if ((rel0 < 0 && rel1 >= 0) || (rel0 > 0 && rel1 <= 0)) {
+          const hitMs = refineCrossing(olderMs, nextBackMs, bA, bB, targetAngle);
+          if (hitMs < anchorDt.getTime()) {
+            const evDt = new Date(hitMs);
+            const evJd = toJulianGMT(evDt);
+            const signA = splitLon(swe.calc_ut(evJd, bA[2], flags)[0]).abbr;
+            const signB = splitLon(swe.calc_ut(evJd, bB[2], flags)[0]).abbr;
+            past.push({
+              isPast: true,
+              ms: hitMs,
+              dt: evDt,
+              glyphA: bA[1],
+              signA,
+              glyphB: bB[1],
+              signB,
+              aspectName: aspName
+            });
+          }
+        }
+      }
+    }
+
+    nextBackMs = olderMs;
+    nextBackDiffs = olderDiffs;
+    past.sort((a, b) => b.ms - a.ms);
+    if (past.length >= pastCount + 4) break;
+  }
+
+  const lastTwoPast = past.slice(0, pastCount).reverse();
+  const nextTen = upcoming.slice(0, nextCount);
+  return [...lastTwoPast, ...nextTen];
+}
+
+function renderPlanetToPlanetAspects() {
+  const box = document.getElementById("p2pAspectBox");
+  if (!p2pAspectOpen) {
+    box.classList.remove("open");
+    return;
+  }
+  box.classList.add("open");
+
+  const rows = computePlanetToPlanetSchedule(viewDate, 2, 10);
+  const tbody = document.getElementById("p2pBody");
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="3">No planet-to-planet aspects found</td></tr>`;
+    return;
+  }
+
+  const lastPastIdx = rows.reduce((acc, ev, idx) => (ev.isPast ? idx : acc), -1);
+
+  tbody.innerHTML = rows.map((ev, idx) => {
+    const classes = [];
+    if (ev.isPast) classes.push("p2p-past");
+    if (lastPastIdx >= 0 && idx === lastPastIdx) classes.push("p2p-divider");
+    const clsAttr = classes.length ? ` class="${classes.join(" ")}"` : "";
+    return `<tr${clsAttr}>` +
+      `<td class="p2p-pair">${ev.glyphA}<span class="p2p-sup">${ev.signA}</span> ${ev.glyphB}<span class="p2p-sup">${ev.signB}</span></td>` +
+      `<td class="p2p-asp">${ev.aspectName}</td>` +
+      `<td class="p2p-time">${fmtBriefDateTime(ev.dt)}</td>` +
+    `</tr>`;
+  }).join("");
+}
+
+function renderWitnessTable() {
+  const box = document.getElementById("witnessBox");
+  if (!witnessOpen) {
+    box.classList.remove("open");
+    return;
+  }
+  box.classList.add("open");
+
+  const { positions, map } = computeWholeSignWitnessMap(viewDate);
+  const container = document.getElementById("witnessGroups");
+
+  container.innerHTML = positions.map(body => {
+    const list = map.get(body.name) || [];
+    const linesHtml = list.length
+      ? list.map(w =>
+          `<div class="witness-line">` +
+            `<span class="witness-asp-glyph">${w.aspectGlyph}</span>` +
+            `<span class="witness-target">${w.otherGlyph} ${w.otherName}</span>` +
+          `</div>`
+        ).join("")
+      : `<div class="witness-empty">—</div>`;
+
+    return (
+      `<div>` +
+        `<div class="witness-group-head">${body.glyph} ${body.name}</div>` +
+        `<div class="witness-group-rows">${linesHtml}</div>` +
+      `</div>`
+    );
+  }).join("");
+}
+
+function evalEclipseState(dt) {
+  const jd = toJulianGMT(dt);
+  const flags = swe.SEFLG_SWIEPH || 0;
+  const sun = swe.calc_ut(jd, swe.SE_SUN, flags);
+  const moon = swe.calc_ut(jd, swe.SE_MOON, flags);
+  const phase = n360(moon[0] - sun[0]);
+  const moonLat = Math.abs(moon[1] || 0);
+
+  const distNew = phase > 180 ? 360 - phase : phase;
+  const distFull = Math.abs(phase - 180);
+
+  if (distNew <= 16 && moonLat <= 1.58) {
+    return { type: "solar", emoji: "🟡", distDeg: distNew };
+  }
+  if (distFull <= 13 && moonLat <= 1.05) {
+    return { type: "lunar", emoji: "🌕", distDeg: distFull };
+  }
+  return null;
+}
+
+function findNearbyEclipse(targetDt) {
+  const stepMs = 2 * 3600 * 1000;
+  const windowMs = 3.2 * 86400 * 1000;
+  let best = null;
+
+  for (let offset = -windowMs; offset <= windowMs; offset += stepMs) {
+    const probe = new Date(targetDt.getTime() + offset);
+    const st = evalEclipseState(probe);
+    if (st && (!best || st.distDeg < best.distDeg)) {
+      best = { ...st, time: probe };
+    }
+  }
+
+  if (!best) return null;
+
+  let refined = best;
+  for (let m = -120; m <= 120; m += 5) {
+    const probe = new Date(best.time.getTime() + m * 60000);
+    const st = evalEclipseState(probe);
+    if (st && st.distDeg < refined.distDeg) {
+      refined = { ...st, time: probe };
+    }
+  }
+
+  if (Math.abs(refined.time.getTime() - targetDt.getTime()) <= 3 * 86400 * 1000) {
+    return refined;
+  }
+  return null;
+}
+
+function findDayEclipse(year, month, day) {
+  let best = null;
+  for (let h = 0; h < 24; h += 3) {
+    const probe = new Date(Date.UTC(year, month, day, h, 0, 0));
+    const st = evalEclipseState(probe);
+    if (st && (!best || st.distDeg < best.distDeg)) {
+      best = st;
+    }
+  }
+  return best;
+}
+
+function updateEclipseBanner() {
+  const banner = document.getElementById("eclipseBanner");
+  if (!eclipseMode) {
+    banner.classList.remove("open");
+    return;
+  }
+  const near = findNearbyEclipse(viewDate);
+  if (!near) {
+    banner.classList.remove("open");
+    return;
+  }
+  const label = near.type === "solar" ? "Solar Eclipse" : "Lunar Eclipse";
+  document.getElementById("eclipseText").textContent = `${near.emoji} ${label}`;
+  document.getElementById("eclipseLocalTime").textContent = near.time.toLocaleString([], {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+  banner.classList.add("open");
+}
+
+function updateModeHeader() {
+  const hdr = document.getElementById("modeColHdr");
+  if (colMode === "speed") hdr.textContent = "Speed/d";
+  else if (colMode === "decan") hdr.textContent = "Decan";
+  else if (colMode === "card") hdr.textContent = "Tarot Card";
+  else if (colMode === "witness") hdr.textContent = "Witnesses";
+  else hdr.textContent = "Hard Angle";
+}
+
+function buildPrimaryRows(dt, witnessMap) {
+  const jd = toJulianGMT(dt);
+  const flags = (swe.SEFLG_SWIEPH || 0) | (swe.SEFLG_SPEED || 0);
+  return BASE_BODIES.map(([name, glyph, bodyId]) => {
+    const res = swe.calc_ut(jd, bodyId, flags);
+    const lon = n360(res[0]);
+    const speed = typeof res[3] === "number" ? res[3] : 0;
+    let rightCol = fmtSpeed(speed);
+    if (colMode === "decan") rightCol = fmtDecan(lon);
+    else if (colMode === "card") rightCol = fmtCardForLon(lon);
+    else if (colMode === "witness") rightCol = fmtWitnessChips(name, witnessMap, false);
+    else if (colMode === "hardAngle") rightCol = fmtWitnessChips(name, witnessMap, true);
+
+    return `<tr><td class="g">${formatGlyph(glyph)}</td><td><b>${name}</b></td><td class="p">${fmtSwapped(lon)}</td><td class="l">${rightCol}</td></tr>`;
+  }).join("");
+}
+
+function monthTargetYearMonth(offset) {
+  const baseYear = clampYear(gridYear);
+  const anchor = new Date(Date.UTC(baseYear, viewDate.getUTCMonth() + offset, 1));
+  return { year: anchor.getUTCFullYear(), month: anchor.getUTCMonth() };
+}
+
+function offsetLabel(offset) {
+  const { year, month } = monthTargetYearMonth(offset);
+  const labelDt = new Date(Date.UTC(year, month, 1));
+  return labelDt.toLocaleDateString([], { month: "short", year: "2-digit", timeZone: "UTC" });
+}
+
+function renderGridHeader() {
+  const bodies = activeGridBodies();
+  const cols = bodies.map(([, glyph]) => {
+    if (glyph === "☉" || glyph === "☽") {
+      return `<th class="cell-val"><span class="sym-lg">${glyph}</span></th>`;
+    }
+    if (glyph === "♀" || glyph === "♂") {
+      return `<th class="cell-val"><span class="mv-hdr">${glyph}</span></th>`;
+    }
+    return `<th class="cell-val">${glyph}</th>`;
+  }).join("");
+  document.getElementById("gridHead").innerHTML = `<tr><th class="day-col">Day</th>${cols}</tr>`;
+}
+
+function renderZoomSlot(item, colspan, dayEclipse) {
+  if (!item) {
+    return `<td class="zoom-cell" colspan="${colspan}">&nbsp;</td>`;
+  }
+  const eclipseSup = (item.glyph === "☽" && dayEclipse)
+    ? `<span class="ecl-sup">${dayEclipse.emoji}</span>`
+    : "";
+  const stnSup = item.stationMarker || "";
+  const degStr = `${String(item.degInSign).padStart(2, "0")}°${String(item.arcmin).padStart(2, "0")}′`;
+  return (
+    `<td class="zoom-cell" colspan="${colspan}">` +
+      `<div class="zoom-head">${item.glyph}<span class="zoom-sign">${item.abbr}</span>${eclipseSup}${stnSup}</div>` +
+      `<div class="zoom-pos">${degStr}</div>` +
+    `</td>`
+  );
+}
+
+function buildMonthGridRows(offset) {
+  const { year, month } = monthTargetYearMonth(offset);
+  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const flags = (swe.SEFLG_SWIEPH || 0) | (swe.SEFLG_SPEED || 0);
+  const bodies = activeGridBodies();
+  const prevSigns = Array(bodies.length).fill(null);
+  const prevSpeeds = Array(bodies.length).fill(null);
+  const rows = [];
+
+  const nowUtc = new Date();
+  const todayY = nowUtc.getUTCFullYear();
+  const todayM = nowUtc.getUTCMonth();
+  const todayD = nowUtc.getUTCDate();
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dayDt = new Date(Date.UTC(year, month, day, 0, 0, 0));
+    const jd = toJulianGMT(dayDt);
+    const isTappedRow = tappedDay === day;
+    const isTodayRow = year === todayY && month === todayM && day === todayD;
+    const dayEclipse = eclipseMode ? findDayEclipse(year, month, day) : null;
+
+    const rowData = bodies.map(([, glyph, bodyId], idx) => {
+      const res = swe.calc_ut(jd, bodyId, flags);
+      const { degInSign, arcmin, signIdx, abbr } = splitLon(res[0]);
+      const speed = typeof res[3] === "number" ? res[3] : 0;
+
+      let stationMarker = "";
+      if (prevSpeeds[idx] !== null) {
+        if (prevSpeeds[idx] >= 0 && speed < 0) {
+          stationMarker = `<span class="stn">R</span>`;
+        } else if (prevSpeeds[idx] < 0 && speed >= 0) {
+          stationMarker = `<span class="stn">D</span>`;
+        }
+      }
+      prevSpeeds[idx] = speed;
+
+      const changedSign = prevSigns[idx] === null || prevSigns[idx] !== signIdx;
+      prevSigns[idx] = signIdx;
+
+      return { glyph, degInSign, arcmin, abbr, changedSign, stationMarker };
+    });
+
+    const baseClasses = [
+      isTodayRow ? "today-row" : "",
+      isTappedRow ? "tapped-row" : ""
+    ].filter(Boolean).join(" ");
+
+    if (isTappedRow && zoomMode) {
+      const topItems = rowData.slice(0, 4);
+      const botItems = rowData.slice(4);
+      const totalCols = bodies.length;
+      const spans = totalCols === 8 ? [2, 2, 2, 2] : [2, 2, 2, 1];
+
+      const topCells = [0, 1, 2, 3]
+        .map(i => renderZoomSlot(topItems[i], spans[i], dayEclipse))
+        .join("");
+      const botCells = [0, 1, 2, 3]
+        .map(i => renderZoomSlot(botItems[i] || null, spans[i], dayEclipse))
+        .join("");
+
+      const topRowCls = [baseClasses, "zoom-top"].filter(Boolean).join(" ");
+      rows.push(
+        `<tr data-day="${day}" class="${topRowCls}">` +
+          `<td class="day-col" rowspan="2">${String(day).padStart(2, "0")}</td>${topCells}` +
+        `</tr>` +
+        `<tr data-day="${day}" class="${baseClasses}">${botCells}</tr>`
+      );
+      continue;
+    }
+
+    const cells = rowData.map(({ glyph, degInSign, abbr, changedSign, stationMarker }) => {
+      let supHtml = "";
+      if (isTappedRow) {
+        supHtml = `<span class="sgn-tap">${glyph}&nbsp;${abbr}</span>`;
+      } else if (changedSign) {
+        supHtml = `<span class="sgn">${abbr}</span>`;
+      }
+
+      const eclipseSup = (glyph === "☽" && dayEclipse)
+        ? `<span class="ecl-sup">${dayEclipse.emoji}</span>`
+        : "";
+
+      return `<td class="cell-val">${degInSign}${supHtml}${eclipseSup}${stationMarker}</td>`;
+    }).join("");
+
+    rows.push(
+      `<tr data-day="${day}" class="${baseClasses}">` +
+        `<td class="day-col">${String(day).padStart(2, "0")}</td>${cells}` +
+      `</tr>`
+    );
+  }
+
+  return rows.join("");
+}
+
+function bindGridRowTapHandlers() {
+  const tbody = document.getElementById("mr");
+  tbody.querySelectorAll("tr[data-day]").forEach(tr => {
+    let startX = 0;
+    let startY = 0;
+    let moved = false;
+
+    tr.addEventListener("pointerdown", e => {
+      startX = e.clientX;
+      startY = e.clientY;
+      moved = false;
+    }, { passive: true });
+
+    tr.addEventListener("pointermove", e => {
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
+        moved = true;
+      }
+    }, { passive: true });
+
+    tr.addEventListener("click", e => {
+      if (moved) return;
+      e.stopPropagation();
+      const dayNum = Number(tr.dataset.day);
+      tappedDay = tappedDay === dayNum ? null : dayNum;
+      renderMonthModule();
+    });
+  });
+}
+
+function renderCalendarMenu() {
+  calYear = clampYear(calYear);
+  const calYearSel = document.getElementById("calYearSel");
+  calYearSel.value = String(calYear);
+
+  const monthsEl = document.getElementById("calMonths");
+  monthsEl.innerHTML = MONTH_NAMES.map((mName, idx) =>
+    `<button type="button" class="cal-m ${idx === calMonth ? "active" : ""}" data-m="${idx}">${mName}</button>`
+  ).join("");
+
+  monthsEl.querySelectorAll(".cal-m").forEach(btn => {
+    btn.addEventListener("click", () => {
+      calMonth = Number(btn.dataset.m);
+      renderCalendarMenu();
+    });
+  });
+
+  const daysInMonth = new Date(Date.UTC(calYear, calMonth + 1, 0)).getUTCDate();
+  const activeDay =
+    viewDate.getUTCFullYear() === calYear && viewDate.getUTCMonth() === calMonth
+      ? viewDate.getUTCDate()
+      : null;
+
+  const daysEl = document.getElementById("calDays");
+  const dayBtns = [];
+  for (let d = 1; d <= daysInMonth; d++) {
+    dayBtns.push(
+      `<button type="button" class="cal-d ${d === activeDay ? "active" : ""}" data-d="${d}">${d}</button>`
+    );
+  }
+  daysEl.innerHTML = dayBtns.join("");
+
+  daysEl.querySelectorAll(".cal-d").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const pickedDay = Number(btn.dataset.d);
+      viewDate = new Date(Date.UTC(
+        calYear,
+        calMonth,
+        pickedDay,
+        viewDate.getUTCHours(),
+        viewDate.getUTCMinutes(),
+        viewDate.getUTCSeconds()
+      ));
+      renderPrimaryOnly();
+      document.getElementById("t").textContent = fmtTopDateHeader(viewDate);
+      renderCalendarMenu();
+    });
+  });
+
+  document.getElementById("calSummary").textContent = `${MONTH_NAMES[calMonth]} ${calYear}`;
+}
+
+function renderMonthModule() {
+  gridYear = clampYear(gridYear);
+  document.getElementById("gridYearSel").value = String(gridYear);
+
+  const pills = document.getElementById("monthPills");
+  pills.innerHTML = MONTH_OFFSETS.map(o =>
+    `<button type="button" class="m-btn ${o === selectedMonthOffset ? "active" : ""}" data-o="${o}">${offsetLabel(o)}</button>`
+  ).join("");
+
+  pills.querySelectorAll(".m-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedMonthOffset = Number(btn.dataset.o);
+      tappedDay = null;
+      renderMonthModule();
+    });
+  });
+
+  renderGridHeader();
+  document.getElementById("mr").innerHTML = buildMonthGridRows(selectedMonthOffset);
+  bindGridRowTapHandlers();
+}
+
+function renderPrimaryOnly() {
+  updateModeHeader();
+  updateEclipseBanner();
+  const { map: witnessMap } = computeWholeSignWitnessMap(viewDate);
+  const planetRows = buildPrimaryRows(viewDate, witnessMap);
+  const ascLon = ascendantGMT(viewDate, coords.lat, coords.lon);
+  let ascRight = "—";
+  if (colMode === "decan") ascRight = fmtDecan(ascLon);
+  else if (colMode === "card") ascRight = fmtCardForLon(ascLon);
+  else if (colMode === "witness" || colMode === "hardAngle") ascRight = "—";
+
+  const ascRow = `<tr class="asc"><td class="g">↑</td><td>Rising (ASC)</td><td class="p">${fmtSwapped(ascLon)}</td><td class="l">${ascRight}</td></tr>`;
+  document.getElementById("r").innerHTML = planetRows + ascRow;
+  renderEnclosureBox();
+  renderLunarAspects();
+  renderPlanetToPlanetAspects();
+  renderWitnessTable();
+}
+
+function renderAll() {
+  document.getElementById("t").textContent = fmtTopDateHeader(viewDate);
+
+  renderPrimaryOnly();
+  renderCalendarMenu();
+  renderMonthModule();
+}
+
+function step(dir) {
+  const ms = Number(document.getElementById("unit").value);
+  viewDate = new Date(viewDate.getTime() + dir * ms);
+  calYear = viewDate.getUTCFullYear();
+  calMonth = viewDate.getUTCMonth();
+  renderAll();
+}
+
+function resetNow() {
+  viewDate = new Date();
+  calYear = viewDate.getUTCFullYear();
+  calMonth = viewDate.getUTCMonth();
+  gridYear = viewDate.getUTCFullYear();
+  selectedMonthOffset = 0;
+  tappedDay = null;
+  document.getElementById("tarotList").dataset.exhausted = "0";
+  resetTarotDeck();
+  renderAll();
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      p => {
+        coords = { lat: p.coords.latitude, lon: p.coords.longitude };
+        renderAll();
+      },
+      () => {},
+      { enableHighAccuracy: false, timeout: 3000, maximumAge: 600000 }
+    );
+  }
+}
+
+document.addEventListener("click", e => {
+  if (tappedDay !== null && !e.target.closest("#mr tr[data-day]") && !e.target.closest("#zoomBtn")) {
+    tappedDay = null;
+    renderMonthModule();
+  }
+});
+
+document.getElementById("tarotBtn").addEventListener("click", () => {
+  appendTarotRow(drawTarotCard());
+});
+
+document.getElementById("enclosureBtn").addEventListener("click", e => {
+  enclosureOpen = !enclosureOpen;
+  e.currentTarget.classList.toggle("active", enclosureOpen);
+  renderEnclosureBox();
+});
+
+document.getElementById("lunarAspectBtn").addEventListener("click", e => {
+  lunarAspectOpen = !lunarAspectOpen;
+  e.currentTarget.classList.toggle("active", lunarAspectOpen);
+  renderLunarAspects();
+});
+
+document.getElementById("p2pAspectBtn").addEventListener("click", e => {
+  p2pAspectOpen = !p2pAspectOpen;
+  e.currentTarget.classList.toggle("active", p2pAspectOpen);
+  renderPlanetToPlanetAspects();
+});
+
+document.getElementById("zoomBtn").addEventListener("click", e => {
+  zoomMode = !zoomMode;
+  e.currentTarget.classList.toggle("active", zoomMode);
+  e.currentTarget.setAttribute("aria-pressed", String(zoomMode));
+  renderMonthModule();
+});
+
+document.getElementById("eclipseBtn").addEventListener("click", e => {
+  eclipseMode = !eclipseMode;
+  e.currentTarget.classList.toggle("active", eclipseMode);
+  e.currentTarget.setAttribute("aria-pressed", String(eclipseMode));
+  updateEclipseBanner();
+  renderMonthModule();
+});
+
+document.getElementById("gridRefreshBtn").addEventListener("click", () => {
+  gridYear = viewDate.getUTCFullYear();
+  selectedMonthOffset = 0;
+  tappedDay = null;
+  renderMonthModule();
+});
+
+document.getElementById("modeColHdr").addEventListener("click", () => {
+  if (colMode === "speed") colMode = "decan";
+  else if (colMode === "decan") colMode = "card";
+  else if (colMode === "card") colMode = "witness";
+  else if (colMode === "witness") colMode = "hardAngle";
+  else colMode = "speed";
+  renderPrimaryOnly();
+});
+
+document.getElementById("themeToggleBtn").addEventListener("click", e => {
+  const drawer = document.getElementById("themeDrawer");
+  const isOpen = drawer.classList.toggle("open");
+  e.currentTarget.classList.toggle("active", isOpen);
+  e.currentTarget.setAttribute("aria-expanded", String(isOpen));
+});
+
+const hueSliderEl = document.getElementById("hueSlider");
+hueSliderEl.addEventListener("input", e => setHue(e.target.value));
+hueSliderEl.addEventListener("dblclick", resetSliderDefault);
+hueSliderEl.addEventListener("pointerdown", () => {
+  const now = Date.now();
+  if (now - lastTapTime < 320) {
+    lastTapTime = 0;
+    setTimeout(resetSliderDefault, 0);
+  } else {
+    lastTapTime = now;
+  }
+});
+
+const texSliderEl = document.getElementById("textureSlider");
+texSliderEl.addEventListener("input", e => setTexture(e.target.value));
+texSliderEl.addEventListener("dblclick", () => setTexture(0));
+texSliderEl.addEventListener("pointerdown", () => {
+  const now = Date.now();
+  if (now - lastTexTapTime < 320) {
+    lastTexTapTime = 0;
+    setTimeout(() => setTexture(0), 0);
+  } else {
+    lastTexTapTime = now;
+  }
+});
+
+document.getElementById("glossSlider").addEventListener("input", e => setTransparency(e.target.value));
+document.getElementById("radiusSlider").addEventListener("input", e => setRadius(e.target.value));
+
+document.getElementById("prevBtn").addEventListener("click", () => step(-1));
+document.getElementById("nextBtn").addEventListener("click", () => step(1));
+document.getElementById("calToggleBtn").addEventListener("click", () => {
+  calYear = viewDate.getUTCFullYear();
+  calMonth = viewDate.getUTCMonth();
+  renderCalendarMenu();
+  document.getElementById("calPop").classList.toggle("open");
+});
+document.getElementById("calYearSel").addEventListener("change", e => {
+  calYear = clampYear(e.target.value);
+  renderCalendarMenu();
+});
+document.getElementById("gridYearSel").addEventListener("change", e => {
+  gridYear = clampYear(e.target.value);
+  tappedDay = null;
+  renderMonthModule();
+});
+document.getElementById("nowBtn").addEventListener("click", resetNow);
+document.getElementById("themeSel").addEventListener("change", e => setTheme(e.target.value));
+
+try {
+  const savedTheme = localStorage.getItem("planets_theme");
+  setTheme(savedTheme || "t-minimal");
+  const savedHue = localStorage.getItem("planets_hue");
+  setHue(savedHue !== null ? savedHue : 0);
+  const savedTransp = localStorage.getItem("planets_transp");
+  setTransparency(savedTransp !== null ? savedTransp : 0);
+  const savedRadius = localStorage.getItem("planets_radius");
+  setRadius(savedRadius !== null ? savedRadius : 12);
+  const savedTexture = localStorage.getItem("planets_texture");
+  setTexture(savedTexture !== null ? savedTexture : 0);
+} catch (e) {
+  setTheme("t-minimal");
+  setHue(0);
+  setTransparency(0);
+  setRadius(12);
+  setTexture(0);
+}
+
+populateYearSelects();
+resetNow();
+</script>
+</body>
+</html>
