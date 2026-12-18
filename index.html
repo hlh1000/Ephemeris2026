@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ephemeris</title>
+<meta name="theme-color" content="#f6f7f9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ephemeris">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 :root{
   --hue:220;
@@ -68,7 +75,8 @@ body::before{
 .enclosure-box.open{display:block}
 .enclosure-list{display:flex;flex-direction:column;gap:8px}
 .enclosure-card{padding:6px 8px;border:1px solid var(--accent-border);border-radius:6px}
-.enclosure-title{font-size:12.5px;font-weight:700;letter-spacing:.3px;margin-bottom:3px}
+.enclosure-title{font-size:12.5px;font-weight:700;letter-spacing:.3px;margin-bottom:3px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.enclosure-tag{font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;border:1px solid var(--accent-border);opacity:.9}
 .enclosure-chain{font-size:12px;font-weight:600;margin-bottom:4px}
 .enclosure-meta{
   display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;
@@ -524,7 +532,7 @@ body.slider-default.t-win98 .l{color:#334466}
 
 
 <script type="module">
-import SwissEph from 'https://cdn.jsdelivr.net/gh/prolaxu/swisseph-wasm@0.1.0/src/swisseph.js';
+import SwissEph from './vendor/swisseph/src/swisseph.js';
 
 const SIGN_ABBR = [
   "Ari","Taur","Gem","Can","Leo","Vir",
@@ -667,7 +675,16 @@ function appendTarotRow(card) {
 }
 
 const swe = new SwissEph();
-await swe.initSwissEph();
+try {
+  await swe.initSwissEph();
+} catch (err) {
+  const hint = location.protocol === "file:"
+    ? "Open ephemeris_v1.6.6.html for direct file:// use, or serve this folder over HTTP."
+    : String(err?.message || err);
+  document.getElementById("t").textContent = "Swiss Ephemeris failed to load";
+  document.getElementById("r").innerHTML = `<tr><td colspan="4">${hint}</td></tr>`;
+  throw err;
+}
 
 const BASE_BODIES = [
   ["Sun", "☉", swe.SE_SUN],
@@ -694,6 +711,12 @@ const deg = r => (r * 180) / Math.PI;
 const n360 = d => ((d % 360) + 360) % 360;
 
 let coords = { lat: 34.1478, lon: -118.1445 };
+try {
+  const savedCoords = JSON.parse(localStorage.getItem("planets_coords") || "null");
+  if (savedCoords && typeof savedCoords.lat === "number" && typeof savedCoords.lon === "number") {
+    coords = { lat: savedCoords.lat, lon: savedCoords.lon };
+  }
+} catch (e) {}
 let viewDate = new Date();
 let calYear = viewDate.getUTCFullYear();
 let calMonth = viewDate.getUTCMonth();
@@ -1121,25 +1144,16 @@ function fmtDuration(ms) {
   return parts.join(" ");
 }
 
-/* Tight Enclosure calculation:
-   Planet (including Moon) moves between exact major aspects to boundary A and boundary B
-   within a tight window, with no intervening exact major aspect to any other body
-   (other than the enclosed body itself and the two boundaries), and close by degree. */
+/* Unified Chronological Aspect Stream for Enclosure Detection:
+   Builds the exact sequence of Ptolemaic aspects (0, 60, 90, 120, 180)
+   for each candidate body across [anchorMs - window, anchorMs + window],
+   preserving cross-sign movement (e.g. Moon changing signs between aspects). */
 function pairSepDeg(jd, idA, idB, flags) {
   const lonA = n360(swe.calc_ut(jd, idA, flags)[0]);
   const lonB = n360(swe.calc_ut(jd, idB, flags)[0]);
   let diff = Math.abs(lonA - lonB);
   if (diff > 180) diff = 360 - diff;
   return diff;
-}
-
-function minAspectOrbDeg(sep) {
-  let minOrb = 180;
-  for (const [angle] of UNDIRECTED_ASPECT_ANGLES) {
-    const orb = Math.abs(sep - angle);
-    if (orb < minOrb) minOrb = orb;
-  }
-  return minOrb;
 }
 
 function refinePairAspectMs(tA, tB, idA, idB, targetAngle, flags) {
@@ -1152,7 +1166,7 @@ function refinePairAspectMs(tA, tB, idA, idB, targetAngle, flags) {
   let fLo = errAt(lo);
   let fHi = errAt(hi);
   if ((fLo <= 0 && fHi >= 0) || (fLo >= 0 && fHi <= 0)) {
-    for (let k = 0; k < 14; k++) {
+    for (let k = 0; k < 16; k++) {
       const mid = (lo + hi) * 0.5;
       const fMid = errAt(mid);
       if ((fLo <= 0 && fMid >= 0) || (fLo >= 0 && fMid <= 0)) {
@@ -1167,118 +1181,109 @@ function refinePairAspectMs(tA, tB, idA, idB, targetAngle, flags) {
   return (lo + hi) * 0.5;
 }
 
-function findNearestPairAspect(anchorDt, idA, idB, direction, maxDays, flags) {
-  const stepMs = 30 * 60 * 1000;
-  const maxMs = maxDays * 86400 * 1000;
-  const anchorMs = anchorDt.getTime();
-  let best = null;
+function buildBodyAspectTimeline(pName, pId, anchorMs, windowDays, flags) {
+  const stepMs = pName === "Moon" ? 20 * 60 * 1000 : 60 * 60 * 1000;
+  const startMs = anchorMs - windowDays * 86400 * 1000;
+  const endMs = anchorMs + windowDays * 86400 * 1000;
+  const others = BASE_BODIES.filter(([name]) => name !== pName);
+  const events = [];
 
-  for (let dist = stepMs; dist <= maxMs; dist += stepMs) {
-    const prevDist = dist - stepMs;
-    const t0 = direction < 0 ? anchorMs - dist : anchorMs + prevDist;
-    const t1 = direction < 0 ? anchorMs - prevDist : anchorMs + dist;
-    const d0 = pairSepDeg(toJulianGMT(new Date(t0)), idA, idB, flags);
-    const d1 = pairSepDeg(toJulianGMT(new Date(t1)), idA, idB, flags);
+  let prevMs = startMs;
+  let prevJd = toJulianGMT(new Date(prevMs));
+  let prevSeps = others.map(([, , oId]) => pairSepDeg(prevJd, pId, oId, flags));
 
-    for (const [angle, aspName] of UNDIRECTED_ASPECT_ANGLES) {
-      const e0 = d0 - angle;
-      const e1 = d1 - angle;
-      if ((e0 <= 0 && e1 >= 0) || (e0 >= 0 && e1 <= 0)) {
-        const hitMs = refinePairAspectMs(t0, t1, idA, idB, angle, flags);
-        const validDir = direction < 0 ? hitMs <= anchorMs : hitMs >= anchorMs;
-        if (!validDir) continue;
-        const gap = Math.abs(hitMs - anchorMs);
-        if (!best || gap < best.gap) {
-          best = { ms: hitMs, dt: new Date(hitMs), aspectName: aspName, gap };
-        }
-      }
-    }
-    if (best) break;
-  }
-  return best;
-}
+  for (let currMs = startMs + stepMs; currMs <= endMs; currMs += stepMs) {
+    const currJd = toJulianGMT(new Date(currMs));
+    const currSeps = others.map(([, , oId]) => pairSepDeg(currJd, pId, oId, flags));
 
-function hasInterveningExactAspect(startMs, endMs, pName, pId, boundAName, boundBName, flags) {
-  const stepMs = 30 * 60 * 1000;
-  const padMs = 2 * 60 * 1000;
-  const innerStart = startMs + padMs;
-  const innerEnd = endMs - padMs;
-  if (innerEnd <= innerStart) return false;
+    for (let i = 0; i < others.length; i++) {
+      const [oName, oGlyph, oId] = others[i];
+      const d0 = prevSeps[i];
+      const d1 = currSeps[i];
 
-  const otherBodies = BASE_BODIES.filter(
-    ([name]) => name !== pName && name !== boundAName && name !== boundBName
-  );
-  if (!otherBodies.length) return false;
-
-  for (let t = innerStart; t < innerEnd; t += stepMs) {
-    const tNext = Math.min(t + stepMs, innerEnd);
-    const jd0 = toJulianGMT(new Date(t));
-    const jd1 = toJulianGMT(new Date(tNext));
-
-    for (const [, , oId] of otherBodies) {
-      const d0 = pairSepDeg(jd0, pId, oId, flags);
-      const d1 = pairSepDeg(jd1, pId, oId, flags);
-      for (const [angle] of UNDIRECTED_ASPECT_ANGLES) {
+      for (const [angle, aspName] of UNDIRECTED_ASPECT_ANGLES) {
         const e0 = d0 - angle;
         const e1 = d1 - angle;
         if ((e0 <= 0 && e1 >= 0) || (e0 >= 0 && e1 <= 0)) {
-          return true;
+          const hitMs = refinePairAspectMs(prevMs, currMs, pId, oId, angle, flags);
+          const hitJd = toJulianGMT(new Date(hitMs));
+          const pSign = splitLon(swe.calc_ut(hitJd, pId, flags)[0]).abbr;
+          events.push({
+            ms: hitMs,
+            dt: new Date(hitMs),
+            otherName: oName,
+            otherGlyph: oGlyph,
+            aspectName: aspName,
+            angle,
+            pSign
+          });
         }
       }
     }
+
+    prevMs = currMs;
+    prevSeps = currSeps;
   }
-  return false;
+
+  events.sort((a, b) => a.ms - b.ms);
+  const deduped = [];
+  for (const ev of events) {
+    const last = deduped[deduped.length - 1];
+    if (last && last.otherName === ev.otherName && last.angle === ev.angle && Math.abs(ev.ms - last.ms) < 120000) {
+      continue;
+    }
+    deduped.push(ev);
+  }
+  return deduped;
 }
 
 function computeEnclosureForPair(anchorDt, label, boundA, boundB) {
   const flags = swe.SEFLG_SWIEPH || 0;
   const candidates = BASE_BODIES.filter(([name]) => name !== boundA[0] && name !== boundB[0]);
   const anchorMs = anchorDt.getTime();
-  const anchorJd = toJulianGMT(anchorDt);
   const found = [];
 
   for (const [pName, pGlyph, pId] of candidates) {
-    const isMoon = pName === "Moon";
-    const maxWindowDays = isMoon ? 4 : 14;
-    const maxWindowMs = maxWindowDays * 86400 * 1000;
-    const closeOrbThreshold = isMoon ? 5.0 : 6.5;
+    const windowDays = pName === "Moon" ? 6 : 20;
+    const timeline = buildBodyAspectTimeline(pName, pId, anchorMs, windowDays, flags);
 
-    for (const [firstB, secondB] of [[boundA, boundB], [boundB, boundA]]) {
-      const pastHit = findNearestPairAspect(anchorDt, pId, firstB[2], -1, maxWindowDays, flags);
-      if (!pastHit) continue;
-      const nextHit = findNearestPairAspect(anchorDt, pId, secondB[2], +1, maxWindowDays, flags);
-      if (!nextHit) continue;
-
-      const span = nextHit.ms - pastHit.ms;
-      if (span <= 0 || span > maxWindowMs) continue;
-      if (!(pastHit.ms <= anchorMs && nextHit.ms >= anchorMs)) continue;
-
-      if (hasInterveningExactAspect(pastHit.ms, nextHit.ms, pName, pId, firstB[0], secondB[0], flags)) {
-        continue;
+    let prevIdx = -1;
+    for (let i = 0; i < timeline.length; i++) {
+      if (timeline[i].ms <= anchorMs) {
+        prevIdx = i;
+      } else {
+        break;
       }
+    }
+    const nextIdx = prevIdx + 1;
+    if (prevIdx < 0 || nextIdx >= timeline.length) continue;
 
-      const orb1 = minAspectOrbDeg(pairSepDeg(anchorJd, pId, firstB[2], flags));
-      const orb2 = minAspectOrbDeg(pairSepDeg(anchorJd, pId, secondB[2], flags));
-      const nearBoundaryDeg = Math.min(orb1, orb2);
-      if (nearBoundaryDeg > closeOrbThreshold) continue;
+    const prevEv = timeline[prevIdx];
+    const nextEv = timeline[nextIdx];
 
+    const matchesAB = prevEv.otherName === boundA[0] && nextEv.otherName === boundB[0];
+    const matchesBA = prevEv.otherName === boundB[0] && nextEv.otherName === boundA[0];
+
+    if (matchesAB || matchesBA) {
       found.push({
         kindLabel: label,
         planetName: pName,
         planetGlyph: pGlyph,
-        fromBound: firstB[0],
-        toBound: secondB[0],
-        fromAspect: pastHit.aspectName,
-        toAspect: nextHit.aspectName,
-        startDt: pastHit.dt,
-        endDt: nextHit.dt,
-        durationMs: span,
-        orbDeg: nearBoundaryDeg
+        fromBound: prevEv.otherName,
+        toBound: nextEv.otherName,
+        fromAspect: prevEv.aspectName,
+        toAspect: nextEv.aspectName,
+        fromSign: prevEv.pSign,
+        toSign: nextEv.pSign,
+        changedSign: prevEv.pSign !== nextEv.pSign,
+        startDt: prevEv.dt,
+        endDt: nextEv.dt,
+        durationMs: nextEv.ms - prevEv.ms
       });
     }
   }
 
-  found.sort((a, b) => a.durationMs - b.durationMs || a.orbDeg - b.orbDeg);
+  found.sort((a, b) => a.durationMs - b.durationMs);
   return found;
 }
 
@@ -1308,10 +1313,13 @@ function renderEnclosureBox() {
       );
     }
     return items.map(ev => {
+      const signTag = ev.changedSign
+        ? `<span class="enclosure-tag">${ev.fromSign} → ${ev.toSign}</span>`
+        : `<span class="enclosure-tag">${ev.fromSign}</span>`;
       const chain = `${ev.planetName} ${ev.fromAspect} ${ev.fromBound} → ${ev.toAspect} ${ev.toBound}`;
       return (
         `<div class="enclosure-card">` +
-          `<div class="enclosure-title">${ev.kindLabel} · ${ev.planetGlyph} ${ev.planetName}</div>` +
+          `<div class="enclosure-title"><span>${ev.kindLabel} · ${ev.planetGlyph} ${ev.planetName}</span>${signTag}</div>` +
           `<div class="enclosure-chain">${chain}</div>` +
           `<div class="enclosure-meta">` +
             `<span>Begins: ${fmtBriefDateTime(ev.startDt)}</span>` +
@@ -1324,8 +1332,8 @@ function renderEnclosureBox() {
   }
 
   document.getElementById("enclosureList").innerHTML =
-    renderGroup("Malefic Enclosure", maleficList, "No tight enclosure between Mars and Saturn") +
-    renderGroup("Benefic Enclosure", beneficList, "No tight enclosure between Venus and Jupiter");
+    renderGroup("Malefic Enclosure", maleficList, "No enclosure between Mars and Saturn") +
+    renderGroup("Benefic Enclosure", beneficList, "No enclosure between Venus and Jupiter");
 }
 
 function fmtTopDateHeader(dt) {
@@ -2251,6 +2259,7 @@ function resetNow() {
     navigator.geolocation.getCurrentPosition(
       p => {
         coords = { lat: p.coords.latitude, lon: p.coords.longitude };
+        try { localStorage.setItem("planets_coords", JSON.stringify(coords)); } catch (e) {}
         renderAll();
       },
       () => {},
@@ -2396,6 +2405,12 @@ try {
 
 populateYearSelects();
 resetNow();
+
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+  const registerSw = () => navigator.serviceWorker.register("./sw.js").catch(() => {});
+  if (document.readyState === "complete") registerSw();
+  else window.addEventListener("load", registerSw);
+}
 </script>
 </body>
 </html>
