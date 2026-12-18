@@ -6,3 +6,9 @@ It's kind of in response to how much work I did mentally the past year in partic
 Because it pulls swiss ephemeris data by api, it should be totally accurate rather than approximate, if it doesn't break. The app tries to pull your location.
 
 You can draw a Tarot Card by pushing the Tarot Draw button. Every card will list in a column until you press refresh. Press refresh to shuffle the deck. The 2-9 pip cards are assigned their decan signification.
+
+## License
+
+This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** — see the [LICENSE](LICENSE) file for details.
+
+This software uses the [Swiss Ephemeris](https://www.astro.com/swisseph/) library and ephemeris data developed by Astrodienst AG (loaded via [`swisseph-wasm`](https://github.com/prolaxu/swisseph-wasm)), used under the terms of the AGPL-3.0 license. See [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES) for upstream copyright and license notices.
