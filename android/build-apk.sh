@@ -36,6 +36,7 @@ mkdir -p "$GEN_DIR" "$OBJ_DIR" "$DEX_DIR" "$WWW_DIR" "$DIST_DIR"
 
 echo "[1/6] Staging offline web assets..."
 cp "$REPO_ROOT/index.html" "$WWW_DIR/"
+node "$SCRIPT_DIR/inject-widget-sync.mjs" "$WWW_DIR/index.html"
 cp "$REPO_ROOT/manifest.json" "$WWW_DIR/"
 cp "$REPO_ROOT/icon.svg" "$WWW_DIR/"
 cp "$REPO_ROOT/icon-192.png" "$WWW_DIR/"

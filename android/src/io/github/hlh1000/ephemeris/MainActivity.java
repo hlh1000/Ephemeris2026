@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.GeolocationPermissions;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -84,6 +85,7 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
+        webView.addJavascriptInterface(new WidgetBridge(), "AndroidWidgetBridge");
         webView.setWebViewClient(new LocalAssetWebViewClient(getAssets()));
         webView.setWebChromeClient(new AppWebChromeClient());
 
@@ -157,6 +159,43 @@ public class MainActivity extends Activity {
     private boolean hasLocationPermission() {
         return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                 || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private class WidgetBridge {
+        @JavascriptInterface
+        public void updateWidget(
+                String lastGlyphs,
+                String lastMeta,
+                String lastTime,
+                String heroLabel,
+                String heroGlyphs,
+                String heroAspect,
+                String heroTime,
+                String ascGlyph,
+                String ascSign,
+                String ascDeg,
+                boolean hasCoords,
+                double lat,
+                double lon
+        ) {
+            WidgetStore.saveSnapshot(
+                    MainActivity.this,
+                    lastGlyphs,
+                    lastMeta,
+                    lastTime,
+                    heroLabel,
+                    heroGlyphs,
+                    heroAspect,
+                    heroTime,
+                    ascGlyph,
+                    ascSign,
+                    ascDeg,
+                    hasCoords,
+                    lat,
+                    lon
+            );
+            runOnUiThread(() -> EphemerisWidgetProvider.refreshAll(MainActivity.this));
+        }
     }
 
     private class AppWebChromeClient extends WebChromeClient {

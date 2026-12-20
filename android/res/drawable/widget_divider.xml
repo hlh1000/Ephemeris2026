@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Subtle vertical divider that tapers at top and bottom (never touches borders) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <size android:width="1dp" />
+    <gradient
+        android:angle="270"
+        android:startColor="#0094a3b8"
+        android:centerColor="#6664748b"
+        android:endColor="#0094a3b8" />
+</shape>

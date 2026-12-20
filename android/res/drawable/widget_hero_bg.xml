@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Center Hero cell shading: luminous elevated tint so Next Moon Aspect pops -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Soft inner depth shadow underneath the hero pill -->
+    <item
+        android:top="2dp"
+        android:bottom="0dp"
+        android:left="1dp"
+        android:right="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#1f4338ca" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+    <!-- Luminous hero surface gradient with subtle indigo sheen -->
+    <item
+        android:top="0dp"
+        android:bottom="1.5dp"
+        android:left="0dp"
+        android:right="0dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:startColor="#ffffff"
+                android:centerColor="#e9eeff"
+                android:endColor="#d8e2fc" />
+            <corners android:radius="14dp" />
+            <stroke
+                android:width="1dp"
+                android:color="#b4c4f4" />
+        </shape>
+    </item>
+</layer-list>

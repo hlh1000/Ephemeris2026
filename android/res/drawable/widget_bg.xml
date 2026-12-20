@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Outer hero-row card: layered soft porcelain shading with subtle rim light -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Subtle ambient drop shadow base -->
+    <item android:top="2dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#180f172a" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <!-- Main shaded card surface -->
+    <item android:bottom="2dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#ffffff"
+                android:centerColor="#f4f6fb"
+                android:endColor="#e9eef6" />
+            <corners android:radius="20dp" />
+            <stroke
+                android:width="1dp"
+                android:color="#d3dce9" />
+        </shape>
+    </item>
+</layer-list>

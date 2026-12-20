@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_label">#64748b</color>
+    <color name="widget_hero_label">#3730a3</color>
+    <color name="widget_glyph">#18181b</color>
+    <color name="widget_hero_glyph">#0f172a</color>
+    <color name="widget_sub">#475569</color>
+    <color name="widget_hero_sub">#312e81</color>
+    <color name="widget_meta">#64748b</color>
+    <color name="widget_hero_meta">#4338ca</color>
+</resources>

@@ -12,6 +12,16 @@ This branch adds a lightweight, zero-dependency Android WebView wrapper around t
 2. Open the downloaded file and allow installing from your browser/file manager if prompted ("Install unknown apps").
 3. Launch **Ephemeris**. Location permission is optional and only used to calculate the local ASC/house data; everything else (including Swiss Ephemeris `1800–2399` and Tarot decan draw) runs completely offline.
 
+### Adding the Home Screen Widget
+
+1. Long-press an empty space on your Android home screen and open **Widgets**.
+2. Find **Ephemeris** and drag the **4×1** widget onto your screen.
+3. Open the app once to sync exact Swiss Ephemeris data for:
+   - **Left:** Last Moon aspect
+   - **Center (elevated hero shading):** Next Moon aspect (or Void of Course)
+   - **Right:** Rising sign (ASC) — automatically recalculates on widget refreshes using your cached coordinates
+4. The three sections sit in one unified row separated only by tapered vertical hairlines that do not touch the card borders, with light and dark theme support.
+
 ## Rebuilding
 
 ```bash
@@ -19,4 +29,4 @@ chmod +x android/build-apk.sh
 ./android/build-apk.sh
 ```
 
-The script automatically copies `index.html`, `manifest.json`, icons, and `vendor/swisseph/` into the APK's `assets/www/` directory and serves them locally from `https://appassets.androidplatform.net/` inside Android `WebView` with proper MIME types (`application/wasm`, `application/javascript`, etc.).
+The script automatically copies `index.html`, `manifest.json`, icons, and `vendor/swisseph/` into the APK's `assets/www/` directory (injecting the `AndroidWidgetBridge` sync hook into the staged copy without modifying the repo's `index.html`) and serves them locally from `https://appassets.androidplatform.net/` inside Android `WebView` with proper MIME types (`application/wasm`, `application/javascript`, etc.).
