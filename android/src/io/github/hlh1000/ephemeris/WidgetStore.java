@@ -7,16 +7,21 @@ public final class WidgetStore {
 
     private static final String PREFS_NAME = "ephemeris_widget_prefs";
 
-    public static final String KEY_LAST_GLYPHS = "last_glyphs";
-    public static final String KEY_LAST_META = "last_meta";
+    public static final String KEY_LAST_PLANET = "last_planet";
+    public static final String KEY_LAST_ASPECT = "last_aspect";
+    public static final String KEY_LAST_MOON_SIGN = "last_moon_sign";
+    public static final String KEY_LAST_PLANET_SIGN = "last_planet_sign";
     public static final String KEY_LAST_TIME = "last_time";
 
     public static final String KEY_HERO_LABEL = "hero_label";
-    public static final String KEY_HERO_GLYPHS = "hero_glyphs";
+    public static final String KEY_HERO_IS_VOC = "hero_is_voc";
+    public static final String KEY_HERO_PLANET = "hero_planet";
     public static final String KEY_HERO_ASPECT = "hero_aspect";
+    public static final String KEY_HERO_MOON_SIGN = "hero_moon_sign";
+    public static final String KEY_HERO_PLANET_SIGN = "hero_planet_sign";
+    public static final String KEY_HERO_NEXT_SIGN = "hero_next_sign";
     public static final String KEY_HERO_TIME = "hero_time";
 
-    public static final String KEY_ASC_GLYPH = "asc_glyph";
     public static final String KEY_ASC_SIGN = "asc_sign";
     public static final String KEY_ASC_DEG = "asc_deg";
 
@@ -33,14 +38,19 @@ public final class WidgetStore {
 
     public static void saveSnapshot(
             Context context,
-            String lastGlyphs,
-            String lastMeta,
+            String lastPlanet,
+            String lastAspect,
+            String lastMoonSign,
+            String lastPlanetSign,
             String lastTime,
             String heroLabel,
-            String heroGlyphs,
+            boolean heroIsVoc,
+            String heroPlanet,
             String heroAspect,
+            String heroMoonSign,
+            String heroPlanetSign,
+            String heroNextSign,
             String heroTime,
-            String ascGlyph,
             String ascSign,
             String ascDeg,
             boolean hasCoords,
@@ -48,18 +58,23 @@ public final class WidgetStore {
             double lon
     ) {
         SharedPreferences.Editor editor = prefs(context).edit();
-        editor.putString(KEY_LAST_GLYPHS, safe(lastGlyphs, "☽ —"));
-        editor.putString(KEY_LAST_META, safe(lastMeta, "—"));
-        editor.putString(KEY_LAST_TIME, safe(lastTime, ""));
+        editor.putString(KEY_LAST_PLANET, safe(lastPlanet, ""));
+        editor.putString(KEY_LAST_ASPECT, safe(lastAspect, ""));
+        editor.putString(KEY_LAST_MOON_SIGN, safe(lastMoonSign, ""));
+        editor.putString(KEY_LAST_PLANET_SIGN, safe(lastPlanetSign, ""));
+        editor.putString(KEY_LAST_TIME, safe(lastTime, "—"));
 
         editor.putString(KEY_HERO_LABEL, safe(heroLabel, "NEXT MOON"));
-        editor.putString(KEY_HERO_GLYPHS, safe(heroGlyphs, "☽ —"));
-        editor.putString(KEY_HERO_ASPECT, safe(heroAspect, "Open to sync"));
-        editor.putString(KEY_HERO_TIME, safe(heroTime, ""));
+        editor.putBoolean(KEY_HERO_IS_VOC, heroIsVoc);
+        editor.putString(KEY_HERO_PLANET, safe(heroPlanet, ""));
+        editor.putString(KEY_HERO_ASPECT, safe(heroAspect, ""));
+        editor.putString(KEY_HERO_MOON_SIGN, safe(heroMoonSign, ""));
+        editor.putString(KEY_HERO_PLANET_SIGN, safe(heroPlanetSign, ""));
+        editor.putString(KEY_HERO_NEXT_SIGN, safe(heroNextSign, ""));
+        editor.putString(KEY_HERO_TIME, safe(heroTime, "Tap to sync"));
 
-        editor.putString(KEY_ASC_GLYPH, safe(ascGlyph, "ASC"));
-        editor.putString(KEY_ASC_SIGN, safe(ascSign, "—"));
-        editor.putString(KEY_ASC_DEG, safe(ascDeg, ""));
+        editor.putString(KEY_ASC_SIGN, safe(ascSign, "Ari"));
+        editor.putString(KEY_ASC_DEG, safe(ascDeg, "—"));
 
         editor.putBoolean(KEY_HAS_COORDS, hasCoords);
         if (hasCoords) {

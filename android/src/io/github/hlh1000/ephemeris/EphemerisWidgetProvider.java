@@ -8,15 +8,26 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import java.util.Locale;
 
 public class EphemerisWidgetProvider extends AppWidgetProvider {
 
-    private static final String[] SIGN_GLYPHS = {
-            "♈", "♉", "♊", "♋", "♌", "♍",
-            "♎", "♏", "♐", "♑", "♒", "♓"
+    private static final int[] SIGN_DRAWABLES = {
+            R.drawable.glyph_sign_ari,
+            R.drawable.glyph_sign_taur,
+            R.drawable.glyph_sign_gem,
+            R.drawable.glyph_sign_can,
+            R.drawable.glyph_sign_leo,
+            R.drawable.glyph_sign_vir,
+            R.drawable.glyph_sign_lib,
+            R.drawable.glyph_sign_sco,
+            R.drawable.glyph_sign_sag,
+            R.drawable.glyph_sign_cap,
+            R.drawable.glyph_sign_aqu,
+            R.drawable.glyph_sign_pisc
     };
 
     private static final String[] SIGN_ABBR = {
@@ -44,18 +55,46 @@ public class EphemerisWidgetProvider extends AppWidgetProvider {
         SharedPreferences p = WidgetStore.prefs(context);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.ephemeris_widget);
 
-        // Left: Last Moon Aspect
-        views.setTextViewText(R.id.widget_last_glyphs, p.getString(WidgetStore.KEY_LAST_GLYPHS, "☽ —"));
-        views.setTextViewText(R.id.widget_last_meta, p.getString(WidgetStore.KEY_LAST_META, "—"));
-        views.setTextViewText(R.id.widget_last_time, p.getString(WidgetStore.KEY_LAST_TIME, ""));
+        // Left: Last Moon Aspect -> [Moon] [Aspect shape] [Planet] + [sign] time [sign]
+        int lastPlanetRes = planetDrawable(p.getString(WidgetStore.KEY_LAST_PLANET, ""));
+        int lastAspectRes = aspectDrawable(p.getString(WidgetStore.KEY_LAST_ASPECT, ""));
+        int lastMoonSignRes = signDrawable(p.getString(WidgetStore.KEY_LAST_MOON_SIGN, ""));
+        int lastPlanetSignRes = signDrawable(p.getString(WidgetStore.KEY_LAST_PLANET_SIGN, ""));
+
+        views.setImageViewResource(R.id.widget_last_moon_img, R.drawable.glyph_planet_moon);
+        setOptionalImage(views, R.id.widget_last_aspect_img, lastAspectRes);
+        setOptionalImage(views, R.id.widget_last_planet_img, lastPlanetRes);
+        setOptionalImage(views, R.id.widget_last_moon_sign_img, lastMoonSignRes);
+        setOptionalImage(views, R.id.widget_last_planet_sign_img, lastPlanetSignRes);
+        views.setTextViewText(R.id.widget_last_time, p.getString(WidgetStore.KEY_LAST_TIME, "—"));
 
         // Center: Next Moon Aspect Hero (or Void of Course)
-        views.setTextViewText(R.id.widget_hero_label, p.getString(WidgetStore.KEY_HERO_LABEL, "NEXT MOON"));
-        views.setTextViewText(R.id.widget_hero_glyphs, p.getString(WidgetStore.KEY_HERO_GLYPHS, "☽ —"));
-        views.setTextViewText(R.id.widget_hero_aspect, p.getString(WidgetStore.KEY_HERO_ASPECT, "Tap to sync"));
-        views.setTextViewText(R.id.widget_hero_time, p.getString(WidgetStore.KEY_HERO_TIME, ""));
+        String heroLabel = p.getString(WidgetStore.KEY_HERO_LABEL, "NEXT MOON");
+        boolean isVoc = p.getBoolean(WidgetStore.KEY_HERO_IS_VOC, false);
+        views.setTextViewText(R.id.widget_hero_label, heroLabel);
+        views.setImageViewResource(R.id.widget_hero_moon_img, R.drawable.glyph_planet_moon);
 
-        // Right: Rising Sign (recomputed live from cached coordinates when available)
+        if (isVoc) {
+            int nextSignRes = signDrawable(p.getString(WidgetStore.KEY_HERO_NEXT_SIGN, ""));
+            int heroMoonSignRes = signDrawable(p.getString(WidgetStore.KEY_HERO_MOON_SIGN, ""));
+            views.setImageViewResource(R.id.widget_hero_aspect_img, R.drawable.glyph_arrow_right);
+            views.setViewVisibility(R.id.widget_hero_aspect_img, View.VISIBLE);
+            setOptionalImage(views, R.id.widget_hero_planet_img, nextSignRes);
+            setOptionalImage(views, R.id.widget_hero_moon_sign_img, heroMoonSignRes);
+            views.setViewVisibility(R.id.widget_hero_planet_sign_img, View.GONE);
+        } else {
+            int heroPlanetRes = planetDrawable(p.getString(WidgetStore.KEY_HERO_PLANET, ""));
+            int heroAspectRes = aspectDrawable(p.getString(WidgetStore.KEY_HERO_ASPECT, ""));
+            int heroMoonSignRes = signDrawable(p.getString(WidgetStore.KEY_HERO_MOON_SIGN, ""));
+            int heroPlanetSignRes = signDrawable(p.getString(WidgetStore.KEY_HERO_PLANET_SIGN, ""));
+            setOptionalImage(views, R.id.widget_hero_aspect_img, heroAspectRes);
+            setOptionalImage(views, R.id.widget_hero_planet_img, heroPlanetRes);
+            setOptionalImage(views, R.id.widget_hero_moon_sign_img, heroMoonSignRes);
+            setOptionalImage(views, R.id.widget_hero_planet_sign_img, heroPlanetSignRes);
+        }
+        views.setTextViewText(R.id.widget_hero_time, p.getString(WidgetStore.KEY_HERO_TIME, "Tap to sync"));
+
+        // Right: Rising Sign (AstroChart zodiac glyph + deg°min′)
         if (p.getBoolean(WidgetStore.KEY_HAS_COORDS, false)) {
             double lat = p.getFloat(WidgetStore.KEY_LAT, 0f);
             double lon = p.getFloat(WidgetStore.KEY_LON, 0f);
@@ -66,13 +105,12 @@ public class EphemerisWidgetProvider extends AppWidgetProvider {
             int d = (int) Math.floor(within);
             int m = (int) Math.floor((within - d) * 60.0);
 
-            views.setTextViewText(R.id.widget_asc_glyph, SIGN_GLYPHS[idx]);
-            views.setTextViewText(R.id.widget_asc_detail, SIGN_ABBR[idx]);
+            views.setImageViewResource(R.id.widget_asc_glyph_img, SIGN_DRAWABLES[idx]);
             views.setTextViewText(R.id.widget_asc_deg, String.format(Locale.US, "%d°%02d′", d, m));
         } else {
-            views.setTextViewText(R.id.widget_asc_glyph, p.getString(WidgetStore.KEY_ASC_GLYPH, "ASC"));
-            views.setTextViewText(R.id.widget_asc_detail, p.getString(WidgetStore.KEY_ASC_SIGN, "—"));
-            views.setTextViewText(R.id.widget_asc_deg, p.getString(WidgetStore.KEY_ASC_DEG, ""));
+            int ascSignRes = signDrawable(p.getString(WidgetStore.KEY_ASC_SIGN, "Ari"));
+            setOptionalImage(views, R.id.widget_asc_glyph_img, ascSignRes != 0 ? ascSignRes : R.drawable.glyph_sign_ari);
+            views.setTextViewText(R.id.widget_asc_deg, p.getString(WidgetStore.KEY_ASC_DEG, "—"));
         }
 
         // Tapping anywhere on the widget opens Ephemeris
@@ -86,6 +124,67 @@ public class EphemerisWidgetProvider extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.widget_root, pendingIntent);
 
         manager.updateAppWidget(appWidgetId, views);
+    }
+
+    private static void setOptionalImage(RemoteViews views, int viewId, int resId) {
+        if (resId != 0) {
+            views.setImageViewResource(viewId, resId);
+            views.setViewVisibility(viewId, View.VISIBLE);
+        } else {
+            views.setViewVisibility(viewId, View.GONE);
+        }
+    }
+
+    private static int planetDrawable(String name) {
+        if (name == null) return 0;
+        switch (name.trim().toLowerCase(Locale.US)) {
+            case "sun": return R.drawable.glyph_planet_sun;
+            case "moon": return R.drawable.glyph_planet_moon;
+            case "mercury": return R.drawable.glyph_planet_mercury;
+            case "venus": return R.drawable.glyph_planet_venus;
+            case "mars": return R.drawable.glyph_planet_mars;
+            case "jupiter": return R.drawable.glyph_planet_jupiter;
+            case "saturn": return R.drawable.glyph_planet_saturn;
+            case "uranus": return R.drawable.glyph_planet_uranus;
+            case "neptune": return R.drawable.glyph_planet_neptune;
+            case "pluto": return R.drawable.glyph_planet_pluto;
+            default: return 0;
+        }
+    }
+
+    private static int aspectDrawable(String name) {
+        if (name == null) return 0;
+        String lower = name.trim().toLowerCase(Locale.US);
+        if (lower.startsWith("conj")) return R.drawable.glyph_aspect_conjunct;
+        if (lower.startsWith("sext")) return R.drawable.glyph_aspect_sextile;
+        if (lower.startsWith("sq")) return R.drawable.glyph_aspect_square;
+        if (lower.startsWith("tr")) return R.drawable.glyph_aspect_trine;
+        if (lower.startsWith("opp")) return R.drawable.glyph_aspect_opposition;
+        return 0;
+    }
+
+    private static int signDrawable(String abbr) {
+        if (abbr == null) return 0;
+        String trimmed = abbr.trim();
+        for (int i = 0; i < SIGN_ABBR.length; i++) {
+            if (SIGN_ABBR[i].equalsIgnoreCase(trimmed)) {
+                return SIGN_DRAWABLES[i];
+            }
+        }
+        String lower = trimmed.toLowerCase(Locale.US);
+        if (lower.startsWith("ari")) return R.drawable.glyph_sign_ari;
+        if (lower.startsWith("tau")) return R.drawable.glyph_sign_taur;
+        if (lower.startsWith("gem")) return R.drawable.glyph_sign_gem;
+        if (lower.startsWith("can")) return R.drawable.glyph_sign_can;
+        if (lower.startsWith("leo")) return R.drawable.glyph_sign_leo;
+        if (lower.startsWith("vir")) return R.drawable.glyph_sign_vir;
+        if (lower.startsWith("lib")) return R.drawable.glyph_sign_lib;
+        if (lower.startsWith("sco")) return R.drawable.glyph_sign_sco;
+        if (lower.startsWith("sag")) return R.drawable.glyph_sign_sag;
+        if (lower.startsWith("cap")) return R.drawable.glyph_sign_cap;
+        if (lower.startsWith("aqu")) return R.drawable.glyph_sign_aqu;
+        if (lower.startsWith("pis")) return R.drawable.glyph_sign_pisc;
+        return 0;
     }
 
     private static double n360(double deg) {

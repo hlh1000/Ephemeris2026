@@ -20,7 +20,6 @@ if (!html.includes(needle)) {
 }
 
 const syncHelper = `
-const __WIDGET_SIGN_GLYPHS = ["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"];
 function __syncAndroidWidget() {
   try {
     if (!window.AndroidWidgetBridge || typeof window.AndroidWidgetBridge.updateWidget !== "function") return;
@@ -30,24 +29,35 @@ function __syncAndroidWidget() {
     const prevAnchor = first ? (first.kind === "voc" ? nowDt : first.dt) : nowDt;
     const prevEv = findMostRecentAspectBefore(prevAnchor);
 
-    const lastGlyphs = prevEv ? \`☽\${prevEv.moonSign} \${prevEv.planetGlyph}\${prevEv.planetSign}\` : "☽ —";
-    const lastMeta = prevEv ? prevEv.aspectName : "—";
-    const lastTime = prevEv ? fmtBriefDateTime(prevEv.dt) : "";
+    const lastPlanet = prevEv ? (prevEv.planetName || "") : "";
+    const lastAspect = prevEv ? (prevEv.aspectName || "") : "";
+    const lastMoonSign = prevEv ? (prevEv.moonSign || "") : "";
+    const lastPlanetSign = prevEv ? (prevEv.planetSign || "") : "";
+    const lastTime = prevEv ? fmtBriefDateTime(prevEv.dt) : "—";
 
     let heroLabel = "NEXT MOON";
-    let heroGlyphs = "☽ —";
-    let heroAspect = "None in 30d";
-    let heroTime = "";
+    let heroIsVoc = false;
+    let heroPlanet = "";
+    let heroAspect = "";
+    let heroMoonSign = "";
+    let heroPlanetSign = "";
+    let heroNextSign = "";
+    let heroTime = "None in 30d";
+
     if (first) {
       if (first.kind === "voc") {
         heroLabel = "VOID OF COURSE";
-        heroGlyphs = \`☽ \${first.moonSign} → \${first.nextSignAbbr}\`;
-        heroAspect = "Ingress";
+        heroIsVoc = true;
+        heroMoonSign = first.moonSign || "";
+        heroNextSign = first.nextSignAbbr || "";
         heroTime = fmtBriefDateTime(first.dt);
       } else {
         heroLabel = "NEXT MOON";
-        heroGlyphs = \`☽\${first.moonSign}  \${first.planetGlyph}\${first.planetSign}\`;
-        heroAspect = first.aspectName;
+        heroIsVoc = false;
+        heroPlanet = first.planetName || "";
+        heroAspect = first.aspectName || "";
+        heroMoonSign = first.moonSign || "";
+        heroPlanetSign = first.planetSign || "";
         heroTime = fmtBriefDateTime(first.dt);
       }
     }
@@ -55,19 +65,23 @@ function __syncAndroidWidget() {
     const hasCoords = Boolean(coords && typeof coords.lat === "number" && typeof coords.lon === "number");
     const ascLon = hasCoords ? ascendantGMT(nowDt, coords.lat, coords.lon) : 0;
     const ascSplit = splitLon(ascLon);
-    const ascGlyph = __WIDGET_SIGN_GLYPHS[ascSplit.signIdx] || "ASC";
-    const ascSign = ascSplit.abbr || "—";
+    const ascSign = ascSplit.abbr || "Ari";
     const ascDeg = \`\${ascSplit.degInSign}°\${String(ascSplit.arcmin).padStart(2, "0")}′\`;
 
     window.AndroidWidgetBridge.updateWidget(
-      lastGlyphs,
-      lastMeta,
+      lastPlanet,
+      lastAspect,
+      lastMoonSign,
+      lastPlanetSign,
       lastTime,
       heroLabel,
-      heroGlyphs,
+      heroIsVoc,
+      heroPlanet,
       heroAspect,
+      heroMoonSign,
+      heroPlanetSign,
+      heroNextSign,
       heroTime,
-      ascGlyph,
       ascSign,
       ascDeg,
       hasCoords,
