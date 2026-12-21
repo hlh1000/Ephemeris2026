@@ -1349,17 +1349,38 @@ function fmtTopDateHeader(dt) {
 
 function findNextMoonSignChangeFrom(fromDt) {
   const flags = swe.SEFLG_SWIEPH || 0;
+  const startMs = fromDt.getTime();
   const startLon = n360(swe.calc_ut(toJulianGMT(fromDt), swe.SE_MOON, flags)[0]);
   const startSign = splitLon(startLon).signIdx;
   const stepMs = 15 * 60 * 1000;
   const maxMs = 4 * 86400 * 1000;
 
   for (let ms = stepMs; ms <= maxMs; ms += stepMs) {
-    const dt = new Date(fromDt.getTime() + ms);
+    const dt = new Date(startMs + ms);
     const lon = n360(swe.calc_ut(toJulianGMT(dt), swe.SE_MOON, flags)[0]);
     const info = splitLon(lon);
     if (info.signIdx !== startSign) {
-      return { msFromOrigin: ms, dt, lon, nextSignAbbr: info.abbr };
+      // Binary-search exact ingress between (ms - stepMs) and ms
+      let lo = startMs + ms - stepMs;
+      let hi = startMs + ms;
+      while (hi - lo > 1000) {
+        const mid = Math.floor((lo + hi) / 2);
+        const midLon = n360(swe.calc_ut(toJulianGMT(new Date(mid)), swe.SE_MOON, flags)[0]);
+        if (splitLon(midLon).signIdx === startSign) {
+          lo = mid;
+        } else {
+          hi = mid;
+        }
+      }
+      const exactDt = new Date(hi);
+      const exactLon = n360(swe.calc_ut(toJulianGMT(exactDt), swe.SE_MOON, flags)[0]);
+      const exactInfo = splitLon(exactLon);
+      return {
+        msFromOrigin: hi - startMs,
+        dt: exactDt,
+        lon: exactLon,
+        nextSignAbbr: exactInfo.abbr
+      };
     }
   }
   return null;
@@ -1536,11 +1557,15 @@ function computeLunarSchedule(startDt, count = 6) {
   }
 
   const initialSignExit = findNextMoonSignChangeFrom(startDt);
-  const firstAspectMs = events.length ? events[0].msFromStart : Infinity;
+  const startMoonSign = splitLon(swe.calc_ut(toJulianGMT(startDt), swe.SE_MOON, flags)[0]).abbr;
+  const firstAspect = events.length ? events[0] : null;
+  const noAspectLeftInSign =
+    !firstAspect ||
+    firstAspect.moonSign !== startMoonSign ||
+    (initialSignExit && firstAspect.msFromStart >= initialSignExit.msFromOrigin);
   const result = [];
 
-  if (initialSignExit && firstAspectMs > initialSignExit.msFromOrigin) {
-    const startMoonSign = splitLon(swe.calc_ut(toJulianGMT(startDt), swe.SE_MOON, flags)[0]).abbr;
+  if (initialSignExit && noAspectLeftInSign) {
     result.push({
       kind: "voc",
       msFromStart: 0,

@@ -43,6 +43,7 @@ function __syncAndroidWidget() {
     let heroPlanetSign = "";
     let heroNextSign = "";
     let heroTime = "None in 30d";
+    let heroVocUntilMs = 0;
 
     if (first) {
       if (first.kind === "voc") {
@@ -51,6 +52,7 @@ function __syncAndroidWidget() {
         heroMoonSign = first.moonSign || "";
         heroNextSign = first.nextSignAbbr || "";
         heroTime = fmtBriefDateTime(first.dt);
+        heroVocUntilMs = first.dt ? first.dt.getTime() : 0;
       } else {
         heroLabel = "NEXT MOON";
         heroIsVoc = false;
@@ -59,6 +61,7 @@ function __syncAndroidWidget() {
         heroMoonSign = first.moonSign || "";
         heroPlanetSign = first.planetSign || "";
         heroTime = fmtBriefDateTime(first.dt);
+        heroVocUntilMs = 0;
       }
     }
 
@@ -82,6 +85,7 @@ function __syncAndroidWidget() {
       heroPlanetSign,
       heroNextSign,
       heroTime,
+      heroVocUntilMs,
       ascSign,
       ascDeg,
       hasCoords,

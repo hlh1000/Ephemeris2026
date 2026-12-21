@@ -71,18 +71,32 @@ public class EphemerisWidgetProvider extends AppWidgetProvider {
         // Center: Next Moon Aspect Hero (or Void of Course)
         String heroLabel = p.getString(WidgetStore.KEY_HERO_LABEL, "NEXT MOON");
         boolean isVoc = p.getBoolean(WidgetStore.KEY_HERO_IS_VOC, false);
-        views.setTextViewText(R.id.widget_hero_label, heroLabel);
+        long vocUntilMs = p.getLong(WidgetStore.KEY_HERO_VOC_UNTIL_MS, 0L);
+        long nowMs = System.currentTimeMillis();
         views.setImageViewResource(R.id.widget_hero_moon_img, R.drawable.glyph_planet_moon);
 
         if (isVoc) {
             int nextSignRes = signDrawable(p.getString(WidgetStore.KEY_HERO_NEXT_SIGN, ""));
             int heroMoonSignRes = signDrawable(p.getString(WidgetStore.KEY_HERO_MOON_SIGN, ""));
-            views.setImageViewResource(R.id.widget_hero_aspect_img, R.drawable.glyph_arrow_right);
-            views.setViewVisibility(R.id.widget_hero_aspect_img, View.VISIBLE);
-            setOptionalImage(views, R.id.widget_hero_planet_img, nextSignRes);
-            setOptionalImage(views, R.id.widget_hero_moon_sign_img, heroMoonSignRes);
-            views.setViewVisibility(R.id.widget_hero_planet_sign_img, View.GONE);
+            if (vocUntilMs > 0L && nowMs >= vocUntilMs) {
+                // Moon has already entered the next sign since last sync
+                views.setTextViewText(R.id.widget_hero_label, "NEXT MOON");
+                views.setViewVisibility(R.id.widget_hero_aspect_img, View.GONE);
+                setOptionalImage(views, R.id.widget_hero_planet_img, nextSignRes);
+                setOptionalImage(views, R.id.widget_hero_moon_sign_img, nextSignRes);
+                views.setViewVisibility(R.id.widget_hero_planet_sign_img, View.GONE);
+                views.setTextViewText(R.id.widget_hero_time, "Tap to sync");
+            } else {
+                views.setTextViewText(R.id.widget_hero_label, "VOID OF COURSE");
+                views.setImageViewResource(R.id.widget_hero_aspect_img, R.drawable.glyph_arrow_right);
+                views.setViewVisibility(R.id.widget_hero_aspect_img, View.VISIBLE);
+                setOptionalImage(views, R.id.widget_hero_planet_img, nextSignRes);
+                setOptionalImage(views, R.id.widget_hero_moon_sign_img, heroMoonSignRes);
+                views.setViewVisibility(R.id.widget_hero_planet_sign_img, View.GONE);
+                views.setTextViewText(R.id.widget_hero_time, p.getString(WidgetStore.KEY_HERO_TIME, "Tap to sync"));
+            }
         } else {
+            views.setTextViewText(R.id.widget_hero_label, heroLabel);
             int heroPlanetRes = planetDrawable(p.getString(WidgetStore.KEY_HERO_PLANET, ""));
             int heroAspectRes = aspectDrawable(p.getString(WidgetStore.KEY_HERO_ASPECT, ""));
             int heroMoonSignRes = signDrawable(p.getString(WidgetStore.KEY_HERO_MOON_SIGN, ""));
@@ -91,8 +105,8 @@ public class EphemerisWidgetProvider extends AppWidgetProvider {
             setOptionalImage(views, R.id.widget_hero_planet_img, heroPlanetRes);
             setOptionalImage(views, R.id.widget_hero_moon_sign_img, heroMoonSignRes);
             setOptionalImage(views, R.id.widget_hero_planet_sign_img, heroPlanetSignRes);
+            views.setTextViewText(R.id.widget_hero_time, p.getString(WidgetStore.KEY_HERO_TIME, "Tap to sync"));
         }
-        views.setTextViewText(R.id.widget_hero_time, p.getString(WidgetStore.KEY_HERO_TIME, "Tap to sync"));
 
         // Right: Rising Sign (AstroChart zodiac glyph + deg°min′)
         if (p.getBoolean(WidgetStore.KEY_HAS_COORDS, false)) {

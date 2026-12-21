@@ -21,6 +21,7 @@ public final class WidgetStore {
     public static final String KEY_HERO_PLANET_SIGN = "hero_planet_sign";
     public static final String KEY_HERO_NEXT_SIGN = "hero_next_sign";
     public static final String KEY_HERO_TIME = "hero_time";
+    public static final String KEY_HERO_VOC_UNTIL_MS = "hero_voc_until_ms";
 
     public static final String KEY_ASC_SIGN = "asc_sign";
     public static final String KEY_ASC_DEG = "asc_deg";
@@ -51,6 +52,7 @@ public final class WidgetStore {
             String heroPlanetSign,
             String heroNextSign,
             String heroTime,
+            long heroVocUntilMs,
             String ascSign,
             String ascDeg,
             boolean hasCoords,
@@ -72,6 +74,7 @@ public final class WidgetStore {
         editor.putString(KEY_HERO_PLANET_SIGN, safe(heroPlanetSign, ""));
         editor.putString(KEY_HERO_NEXT_SIGN, safe(heroNextSign, ""));
         editor.putString(KEY_HERO_TIME, safe(heroTime, "Tap to sync"));
+        editor.putLong(KEY_HERO_VOC_UNTIL_MS, heroVocUntilMs);
 
         editor.putString(KEY_ASC_SIGN, safe(ascSign, "Ari"));
         editor.putString(KEY_ASC_DEG, safe(ascDeg, "—"));
