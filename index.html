@@ -1148,25 +1148,30 @@ function fmtDuration(ms) {
    Builds the exact sequence of Ptolemaic aspects (0, 60, 90, 120, 180)
    for each candidate body across [anchorMs - window, anchorMs + window],
    preserving cross-sign movement (e.g. Moon changing signs between aspects). */
-function pairSepDeg(jd, idA, idB, flags) {
+function signedShortestDelta(fromDeg, toDeg) {
+  let d = toDeg - fromDeg;
+  while (d > 180) d -= 360;
+  while (d <= -180) d += 360;
+  return d;
+}
+
+function pairSignedArcDeg(jd, idA, idB, flags) {
   const lonA = n360(swe.calc_ut(jd, idA, flags)[0]);
   const lonB = n360(swe.calc_ut(jd, idB, flags)[0]);
-  let diff = Math.abs(lonA - lonB);
-  if (diff > 180) diff = 360 - diff;
-  return diff;
+  return n360(lonB - lonA);
 }
 
 function refinePairAspectMs(tA, tB, idA, idB, targetAngle, flags) {
   let lo = Math.min(tA, tB);
   let hi = Math.max(tA, tB);
   function errAt(msVal) {
-    const d = pairSepDeg(toJulianGMT(new Date(msVal)), idA, idB, flags);
-    return d - targetAngle;
+    const arc = pairSignedArcDeg(toJulianGMT(new Date(msVal)), idA, idB, flags);
+    return signedShortestDelta(targetAngle, arc);
   }
   let fLo = errAt(lo);
   let fHi = errAt(hi);
-  if ((fLo <= 0 && fHi >= 0) || (fLo >= 0 && fHi <= 0)) {
-    for (let k = 0; k < 16; k++) {
+  if (Math.abs(fLo) < 90 && Math.abs(fHi) < 90 && ((fLo <= 0 && fHi >= 0) || (fLo >= 0 && fHi <= 0))) {
+    for (let k = 0; k < 20; k++) {
       const mid = (lo + hi) * 0.5;
       const fMid = errAt(mid);
       if ((fLo <= 0 && fMid >= 0) || (fLo >= 0 && fMid <= 0)) {
@@ -1190,21 +1195,22 @@ function buildBodyAspectTimeline(pName, pId, anchorMs, windowDays, flags) {
 
   let prevMs = startMs;
   let prevJd = toJulianGMT(new Date(prevMs));
-  let prevSeps = others.map(([, , oId]) => pairSepDeg(prevJd, pId, oId, flags));
+  let prevArcs = others.map(([, , oId]) => pairSignedArcDeg(prevJd, pId, oId, flags));
 
   for (let currMs = startMs + stepMs; currMs <= endMs; currMs += stepMs) {
     const currJd = toJulianGMT(new Date(currMs));
-    const currSeps = others.map(([, , oId]) => pairSepDeg(currJd, pId, oId, flags));
+    const currArcs = others.map(([, , oId]) => pairSignedArcDeg(currJd, pId, oId, flags));
 
     for (let i = 0; i < others.length; i++) {
       const [oName, oGlyph, oId] = others[i];
-      const d0 = prevSeps[i];
-      const d1 = currSeps[i];
+      const a0 = prevArcs[i];
+      const a1 = currArcs[i];
+      const dStep = signedShortestDelta(a0, a1);
 
-      for (const [angle, aspName] of UNDIRECTED_ASPECT_ANGLES) {
-        const e0 = d0 - angle;
-        const e1 = d1 - angle;
-        if ((e0 <= 0 && e1 >= 0) || (e0 >= 0 && e1 <= 0)) {
+      for (const [angle, aspName] of FORWARD_ASPECT_TARGETS) {
+        const e0 = signedShortestDelta(angle, a0);
+        const e1 = e0 + dStep;
+        if (Math.abs(e0) < 90 && Math.abs(e1) < 90 && ((e0 <= 0 && e1 >= 0) || (e0 >= 0 && e1 <= 0))) {
           const hitMs = refinePairAspectMs(prevMs, currMs, pId, oId, angle, flags);
           const hitJd = toJulianGMT(new Date(hitMs));
           const pSign = splitLon(swe.calc_ut(hitJd, pId, flags)[0]).abbr;
@@ -1222,17 +1228,22 @@ function buildBodyAspectTimeline(pName, pId, anchorMs, windowDays, flags) {
     }
 
     prevMs = currMs;
-    prevSeps = currSeps;
+    prevArcs = currArcs;
   }
 
   events.sort((a, b) => a.ms - b.ms);
   const deduped = [];
   for (const ev of events) {
-    const last = deduped[deduped.length - 1];
-    if (last && last.otherName === ev.otherName && last.angle === ev.angle && Math.abs(ev.ms - last.ms) < 120000) {
-      continue;
+    let isDup = false;
+    for (let k = deduped.length - 1; k >= 0; k--) {
+      const prev = deduped[k];
+      if (Math.abs(ev.ms - prev.ms) >= 120000) break;
+      if (prev.otherName === ev.otherName && prev.angle === ev.angle) {
+        isDup = true;
+        break;
+      }
     }
-    deduped.push(ev);
+    if (!isDup) deduped.push(ev);
   }
   return deduped;
 }
@@ -1241,49 +1252,59 @@ function computeEnclosureForPair(anchorDt, label, boundA, boundB) {
   const flags = swe.SEFLG_SWIEPH || 0;
   const candidates = BASE_BODIES.filter(([name]) => name !== boundA[0] && name !== boundB[0]);
   const anchorMs = anchorDt.getTime();
+  const dayStartMs = new Date(
+    anchorDt.getFullYear(), anchorDt.getMonth(), anchorDt.getDate(), 0, 0, 0, 0
+  ).getTime();
+  const dayEndMs = new Date(
+    anchorDt.getFullYear(), anchorDt.getMonth(), anchorDt.getDate(), 23, 59, 59, 999
+  ).getTime();
   const found = [];
 
   for (const [pName, pGlyph, pId] of candidates) {
-    const windowDays = pName === "Moon" ? 6 : 20;
+    const windowDays = pName === "Moon" ? 10 : 20;
     const timeline = buildBodyAspectTimeline(pName, pId, anchorMs, windowDays, flags);
 
-    let prevIdx = -1;
-    for (let i = 0; i < timeline.length; i++) {
-      if (timeline[i].ms <= anchorMs) {
-        prevIdx = i;
-      } else {
-        break;
+    for (let i = 0; i < timeline.length - 1; i++) {
+      const prevEv = timeline[i];
+      const nextEv = timeline[i + 1];
+
+      // Include any enclosure active at any point during the viewed day
+      if (nextEv.ms < dayStartMs || prevEv.ms > dayEndMs) continue;
+
+      const matchesAB = prevEv.otherName === boundA[0] && nextEv.otherName === boundB[0];
+      const matchesBA = prevEv.otherName === boundB[0] && nextEv.otherName === boundA[0];
+
+      if (matchesAB || matchesBA) {
+        const status =
+          prevEv.ms <= anchorMs && anchorMs <= nextEv.ms
+            ? "active"
+            : prevEv.ms > anchorMs
+              ? "upcoming"
+              : "past";
+        found.push({
+          kindLabel: label,
+          planetName: pName,
+          planetGlyph: pGlyph,
+          fromBound: prevEv.otherName,
+          toBound: nextEv.otherName,
+          fromAspect: prevEv.aspectName,
+          toAspect: nextEv.aspectName,
+          fromSign: prevEv.pSign,
+          toSign: nextEv.pSign,
+          changedSign: prevEv.pSign !== nextEv.pSign,
+          startDt: prevEv.dt,
+          endDt: nextEv.dt,
+          durationMs: nextEv.ms - prevEv.ms,
+          status
+        });
       }
-    }
-    const nextIdx = prevIdx + 1;
-    if (prevIdx < 0 || nextIdx >= timeline.length) continue;
-
-    const prevEv = timeline[prevIdx];
-    const nextEv = timeline[nextIdx];
-
-    const matchesAB = prevEv.otherName === boundA[0] && nextEv.otherName === boundB[0];
-    const matchesBA = prevEv.otherName === boundB[0] && nextEv.otherName === boundA[0];
-
-    if (matchesAB || matchesBA) {
-      found.push({
-        kindLabel: label,
-        planetName: pName,
-        planetGlyph: pGlyph,
-        fromBound: prevEv.otherName,
-        toBound: nextEv.otherName,
-        fromAspect: prevEv.aspectName,
-        toAspect: nextEv.aspectName,
-        fromSign: prevEv.pSign,
-        toSign: nextEv.pSign,
-        changedSign: prevEv.pSign !== nextEv.pSign,
-        startDt: prevEv.dt,
-        endDt: nextEv.dt,
-        durationMs: nextEv.ms - prevEv.ms
-      });
     }
   }
 
-  found.sort((a, b) => a.durationMs - b.durationMs);
+  const order = { active: 0, upcoming: 1, past: 2 };
+  found.sort((a, b) =>
+    order[a.status] - order[b.status] || a.startDt.getTime() - b.startDt.getTime()
+  );
   return found;
 }
 
@@ -1313,13 +1334,13 @@ function renderEnclosureBox() {
       );
     }
     return items.map(ev => {
-      const signTag = ev.changedSign
-        ? `<span class="enclosure-tag">${ev.fromSign} → ${ev.toSign}</span>`
-        : `<span class="enclosure-tag">${ev.fromSign}</span>`;
+      const signText = ev.changedSign ? `${ev.fromSign} → ${ev.toSign}` : ev.fromSign;
+      const statusLabel = ev.status === "active" ? "Active" : ev.status === "upcoming" ? "Later" : "Earlier";
+      const tags = `<span style="display:flex;gap:4px;align-items:center"><span class="enclosure-tag">${statusLabel}</span><span class="enclosure-tag">${signText}</span></span>`;
       const chain = `${ev.planetName} ${ev.fromAspect} ${ev.fromBound} → ${ev.toAspect} ${ev.toBound}`;
       return (
         `<div class="enclosure-card">` +
-          `<div class="enclosure-title"><span>${ev.kindLabel} · ${ev.planetGlyph} ${ev.planetName}</span>${signTag}</div>` +
+          `<div class="enclosure-title"><span>${ev.kindLabel} · ${ev.planetGlyph} ${ev.planetName}</span>${tags}</div>` +
           `<div class="enclosure-chain">${chain}</div>` +
           `<div class="enclosure-meta">` +
             `<span>Begins: ${fmtBriefDateTime(ev.startDt)}</span>` +
@@ -1332,8 +1353,8 @@ function renderEnclosureBox() {
   }
 
   document.getElementById("enclosureList").innerHTML =
-    renderGroup("Malefic Enclosure", maleficList, "No enclosure between Mars and Saturn") +
-    renderGroup("Benefic Enclosure", beneficList, "No enclosure between Venus and Jupiter");
+    renderGroup("Malefic Enclosure", maleficList, "No enclosure between Mars and Saturn today") +
+    renderGroup("Benefic Enclosure", beneficList, "No enclosure between Venus and Jupiter today");
 }
 
 function fmtTopDateHeader(dt) {
@@ -1349,17 +1370,38 @@ function fmtTopDateHeader(dt) {
 
 function findNextMoonSignChangeFrom(fromDt) {
   const flags = swe.SEFLG_SWIEPH || 0;
+  const startMs = fromDt.getTime();
   const startLon = n360(swe.calc_ut(toJulianGMT(fromDt), swe.SE_MOON, flags)[0]);
   const startSign = splitLon(startLon).signIdx;
   const stepMs = 15 * 60 * 1000;
   const maxMs = 4 * 86400 * 1000;
 
   for (let ms = stepMs; ms <= maxMs; ms += stepMs) {
-    const dt = new Date(fromDt.getTime() + ms);
+    const dt = new Date(startMs + ms);
     const lon = n360(swe.calc_ut(toJulianGMT(dt), swe.SE_MOON, flags)[0]);
     const info = splitLon(lon);
     if (info.signIdx !== startSign) {
-      return { msFromOrigin: ms, dt, lon, nextSignAbbr: info.abbr };
+      // Binary-search exact ingress between (ms - stepMs) and ms
+      let lo = startMs + ms - stepMs;
+      let hi = startMs + ms;
+      while (hi - lo > 1000) {
+        const mid = Math.floor((lo + hi) / 2);
+        const midLon = n360(swe.calc_ut(toJulianGMT(new Date(mid)), swe.SE_MOON, flags)[0]);
+        if (splitLon(midLon).signIdx === startSign) {
+          lo = mid;
+        } else {
+          hi = mid;
+        }
+      }
+      const exactDt = new Date(hi);
+      const exactLon = n360(swe.calc_ut(toJulianGMT(exactDt), swe.SE_MOON, flags)[0]);
+      const exactInfo = splitLon(exactLon);
+      return {
+        msFromOrigin: hi - startMs,
+        dt: exactDt,
+        lon: exactLon,
+        nextSignAbbr: exactInfo.abbr
+      };
     }
   }
   return null;
@@ -1536,11 +1578,15 @@ function computeLunarSchedule(startDt, count = 6) {
   }
 
   const initialSignExit = findNextMoonSignChangeFrom(startDt);
-  const firstAspectMs = events.length ? events[0].msFromStart : Infinity;
+  const startMoonSign = splitLon(swe.calc_ut(toJulianGMT(startDt), swe.SE_MOON, flags)[0]).abbr;
+  const firstAspect = events.length ? events[0] : null;
+  const noAspectLeftInSign =
+    !firstAspect ||
+    firstAspect.moonSign !== startMoonSign ||
+    (initialSignExit && firstAspect.msFromStart >= initialSignExit.msFromOrigin);
   const result = [];
 
-  if (initialSignExit && firstAspectMs > initialSignExit.msFromOrigin) {
-    const startMoonSign = splitLon(swe.calc_ut(toJulianGMT(startDt), swe.SE_MOON, flags)[0]).abbr;
+  if (initialSignExit && noAspectLeftInSign) {
     result.push({
       kind: "voc",
       msFromStart: 0,
