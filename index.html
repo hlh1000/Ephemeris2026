@@ -1148,25 +1148,30 @@ function fmtDuration(ms) {
    Builds the exact sequence of Ptolemaic aspects (0, 60, 90, 120, 180)
    for each candidate body across [anchorMs - window, anchorMs + window],
    preserving cross-sign movement (e.g. Moon changing signs between aspects). */
-function pairSepDeg(jd, idA, idB, flags) {
+function signedShortestDelta(fromDeg, toDeg) {
+  let d = toDeg - fromDeg;
+  while (d > 180) d -= 360;
+  while (d <= -180) d += 360;
+  return d;
+}
+
+function pairSignedArcDeg(jd, idA, idB, flags) {
   const lonA = n360(swe.calc_ut(jd, idA, flags)[0]);
   const lonB = n360(swe.calc_ut(jd, idB, flags)[0]);
-  let diff = Math.abs(lonA - lonB);
-  if (diff > 180) diff = 360 - diff;
-  return diff;
+  return n360(lonB - lonA);
 }
 
 function refinePairAspectMs(tA, tB, idA, idB, targetAngle, flags) {
   let lo = Math.min(tA, tB);
   let hi = Math.max(tA, tB);
   function errAt(msVal) {
-    const d = pairSepDeg(toJulianGMT(new Date(msVal)), idA, idB, flags);
-    return d - targetAngle;
+    const arc = pairSignedArcDeg(toJulianGMT(new Date(msVal)), idA, idB, flags);
+    return signedShortestDelta(targetAngle, arc);
   }
   let fLo = errAt(lo);
   let fHi = errAt(hi);
-  if ((fLo <= 0 && fHi >= 0) || (fLo >= 0 && fHi <= 0)) {
-    for (let k = 0; k < 16; k++) {
+  if (Math.abs(fLo) < 90 && Math.abs(fHi) < 90 && ((fLo <= 0 && fHi >= 0) || (fLo >= 0 && fHi <= 0))) {
+    for (let k = 0; k < 20; k++) {
       const mid = (lo + hi) * 0.5;
       const fMid = errAt(mid);
       if ((fLo <= 0 && fMid >= 0) || (fLo >= 0 && fMid <= 0)) {
@@ -1190,21 +1195,22 @@ function buildBodyAspectTimeline(pName, pId, anchorMs, windowDays, flags) {
 
   let prevMs = startMs;
   let prevJd = toJulianGMT(new Date(prevMs));
-  let prevSeps = others.map(([, , oId]) => pairSepDeg(prevJd, pId, oId, flags));
+  let prevArcs = others.map(([, , oId]) => pairSignedArcDeg(prevJd, pId, oId, flags));
 
   for (let currMs = startMs + stepMs; currMs <= endMs; currMs += stepMs) {
     const currJd = toJulianGMT(new Date(currMs));
-    const currSeps = others.map(([, , oId]) => pairSepDeg(currJd, pId, oId, flags));
+    const currArcs = others.map(([, , oId]) => pairSignedArcDeg(currJd, pId, oId, flags));
 
     for (let i = 0; i < others.length; i++) {
       const [oName, oGlyph, oId] = others[i];
-      const d0 = prevSeps[i];
-      const d1 = currSeps[i];
+      const a0 = prevArcs[i];
+      const a1 = currArcs[i];
+      const dStep = signedShortestDelta(a0, a1);
 
-      for (const [angle, aspName] of UNDIRECTED_ASPECT_ANGLES) {
-        const e0 = d0 - angle;
-        const e1 = d1 - angle;
-        if ((e0 <= 0 && e1 >= 0) || (e0 >= 0 && e1 <= 0)) {
+      for (const [angle, aspName] of FORWARD_ASPECT_TARGETS) {
+        const e0 = signedShortestDelta(angle, a0);
+        const e1 = e0 + dStep;
+        if (Math.abs(e0) < 90 && Math.abs(e1) < 90 && ((e0 <= 0 && e1 >= 0) || (e0 >= 0 && e1 <= 0))) {
           const hitMs = refinePairAspectMs(prevMs, currMs, pId, oId, angle, flags);
           const hitJd = toJulianGMT(new Date(hitMs));
           const pSign = splitLon(swe.calc_ut(hitJd, pId, flags)[0]).abbr;
@@ -1222,17 +1228,22 @@ function buildBodyAspectTimeline(pName, pId, anchorMs, windowDays, flags) {
     }
 
     prevMs = currMs;
-    prevSeps = currSeps;
+    prevArcs = currArcs;
   }
 
   events.sort((a, b) => a.ms - b.ms);
   const deduped = [];
   for (const ev of events) {
-    const last = deduped[deduped.length - 1];
-    if (last && last.otherName === ev.otherName && last.angle === ev.angle && Math.abs(ev.ms - last.ms) < 120000) {
-      continue;
+    let isDup = false;
+    for (let k = deduped.length - 1; k >= 0; k--) {
+      const prev = deduped[k];
+      if (Math.abs(ev.ms - prev.ms) >= 120000) break;
+      if (prev.otherName === ev.otherName && prev.angle === ev.angle) {
+        isDup = true;
+        break;
+      }
     }
-    deduped.push(ev);
+    if (!isDup) deduped.push(ev);
   }
   return deduped;
 }
@@ -1244,7 +1255,7 @@ function computeEnclosureForPair(anchorDt, label, boundA, boundB) {
   const found = [];
 
   for (const [pName, pGlyph, pId] of candidates) {
-    const windowDays = pName === "Moon" ? 6 : 20;
+    const windowDays = pName === "Moon" ? 10 : 20;
     const timeline = buildBodyAspectTimeline(pName, pId, anchorMs, windowDays, flags);
 
     let prevIdx = -1;
