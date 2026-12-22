@@ -1,4 +1,4 @@
-const CACHE_NAME = "ephemeris-offline-v1";
+const CACHE_NAME = "ephemeris-offline-v2";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",

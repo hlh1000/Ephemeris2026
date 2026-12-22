@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ephemeris</title>
-<meta name="theme-color" content="#f6f7f9">
+<meta id="themeColorMeta" name="theme-color" content="#f6f7f9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ephemeris">
@@ -26,9 +26,31 @@
   --glow:hsla(var(--hue),90%,62%,0.28);
   --today-bg:hsla(var(--hue),72%,68%,0.24);
   --today-border:hsla(var(--hue),70%,56%,0.42);
+  --page-bg:#f6f7f9;
 }
-*{box-sizing:border-box}
-body{margin:0;padding:10px;min-height:100vh;position:relative;transition:background .25s ease,color .2s ease}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{
+  margin:0;padding:0;min-height:100%;
+  background:var(--page-bg);
+  overscroll-behavior:none;
+}
+button,select,input,tr,a,.mode-toggle{
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+button:focus,select:focus,input:focus{outline:none}
+button:focus-visible,select:focus-visible,input:focus-visible,.mode-toggle:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:1px;
+}
+body{
+  margin:0;
+  padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  min-height:100vh;min-height:100dvh;
+  background-color:var(--page-bg);
+  position:relative;
+  transition:background .25s ease,color .2s ease;
+}
 body::before{
   content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background-image:var(--tex-img);
@@ -38,7 +60,7 @@ body::before{
   mix-blend-mode:var(--tex-blend);
   opacity:var(--tex-opacity);
 }
-.stack{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;position:relative;z-index:1}
+.stack{width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;position:relative;z-index:1}
 .win{
   width:100%;position:relative;overflow:hidden;
   opacity:calc(1 - var(--transp) * 0.0045);
@@ -166,7 +188,7 @@ body::before{
 .m-pills{display:flex;flex-wrap:wrap;gap:4px;padding:4px 7px 7px;margin-top:3px}
 .m-btn{font-size:11px;padding:3px 6px}
 .box{margin:6px}
-.box-grid{margin:6px;overflow-x:auto}
+.box-grid{margin:6px;overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse}
 th,td{padding:5px 6px}
 
@@ -179,10 +201,23 @@ th,td{padding:5px 6px}
 
 /* Compact second table so all planets (+ Node when toggled) fit without horizontal scroll */
 .grid-tbl{table-layout:fixed;width:100%}
+.grid-tbl.grid-wide{table-layout:auto;min-width:440px}
 .grid-tbl th,.grid-tbl td{padding:4px 1.5px}
+.grid-tbl.grid-wide th,.grid-tbl.grid-wide td{padding:4px 3px}
 .grid-tbl th{text-align:left}
 .grid-tbl tbody tr{cursor:pointer}
 .day-col{width:25px;font-family:monospace;font-weight:bold;font-size:10.5px;text-align:left;white-space:nowrap}
+.grid-tbl.grid-wide .day-col{position:sticky;left:0;z-index:2;padding-left:4px;padding-right:4px}
+body.t-minimal .grid-tbl.grid-wide .day-col{background:#fff}
+body.t-ethereal .grid-tbl.grid-wide .day-col{background:hsl(var(--hue),46%,11%)}
+body.slider-default.t-ethereal .grid-tbl.grid-wide .day-col{background:#110d22}
+body.t-win98 .grid-tbl.grid-wide .day-col{background:#fff}
+body.t-minimal .grid-tbl.grid-wide th.day-col{background:hsla(var(--hue),55%,96%,.98)}
+body.slider-default.t-minimal .grid-tbl.grid-wide th.day-col{background:#fafafa}
+body.t-ethereal .grid-tbl.grid-wide th.day-col{background:hsl(var(--hue),48%,22%)}
+body.slider-default.t-ethereal .grid-tbl.grid-wide th.day-col{background:#2d2552}
+body.t-win98 .grid-tbl.grid-wide th.day-col{background:hsl(var(--hue),88%,26%)}
+body.slider-default.t-win98 .grid-tbl.grid-wide th.day-col{background:#000080}
 .cell-val{font-family:Georgia,"Times New Roman",serif;white-space:nowrap;text-align:left;font-size:10.5px;letter-spacing:-0.25px}
 .sgn{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
@@ -267,7 +302,7 @@ body.t-minimal .top,.m-bar{padding:7px 9px}
 body.t-minimal .foot{padding:7px 9px;border-top:1px solid var(--accent-soft);font-size:12px;color:#52525b}
 body.t-minimal button,body.t-minimal select{font:500 12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#fff;color:#18181b;border:1px solid #d4d4d8;padding:4px 8px}
 body.t-minimal button:hover,body.t-minimal select:hover{background:var(--accent-soft);border-color:var(--accent-border)}
-body.t-minimal .m-btn.active,body.t-minimal .cal-m.active,body.t-minimal .cal-d.active,body.t-minimal .eclipse-btn.active,body.t-minimal .zoom-btn.active,body.t-minimal .lunar-btn.active,body.t-minimal .p2p-btn.active,body.t-minimal .enclosure-btn.active,body.t-minimal .theme-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px var(--glow)}
+body.t-minimal .m-btn.active,body.t-minimal .cal-m.active,body.t-minimal .cal-d.active,body.t-minimal .eclipse-btn.active,body.t-minimal .outer-btn.active,body.t-minimal .zoom-btn.active,body.t-minimal .lunar-btn.active,body.t-minimal .p2p-btn.active,body.t-minimal .enclosure-btn.active,body.t-minimal .theme-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px var(--glow)}
 body.t-minimal .cal-pop{background:hsla(var(--hue),45%,98%,.95);border:1px solid var(--accent-border)}
 body.t-minimal .box,body.t-minimal .box-grid{border:1px solid var(--accent-border)}
 body.t-minimal th{background:hsla(var(--hue),55%,96%,.9);color:var(--accent-deep);text-align:left;font-size:11.5px;letter-spacing:.3px;border-bottom:1px solid var(--accent-border)}
@@ -300,7 +335,7 @@ body.t-ethereal .top,.m-bar{padding:8px 9px}
 body.t-ethereal .foot{padding:7px 9px;border-top:1px solid hsla(var(--hue),80%,74%,.2);font-size:12px;color:hsl(var(--hue),75%,80%)}
 body.t-ethereal button,body.t-ethereal select{font:12px Georgia,serif;background:hsla(var(--hue),46%,26%,.6);color:hsl(var(--hue),90%,94%);border:1px solid hsla(var(--hue),80%,74%,.38);padding:4px 8px}
 body.t-ethereal button:hover,body.t-ethereal select:hover{background:hsla(var(--hue),58%,36%,.75);box-shadow:0 0 10px var(--glow)}
-body.t-ethereal .m-btn.active,body.t-ethereal .cal-m.active,body.t-ethereal .cal-d.active,body.t-ethereal .eclipse-btn.active,body.t-ethereal .zoom-btn.active,body.t-ethereal .lunar-btn.active,body.t-ethereal .p2p-btn.active,body.t-ethereal .enclosure-btn.active,body.t-ethereal .theme-btn.active{background:hsla(var(--hue),85%,62%,.34);border-color:hsl(calc(var(--hue) + 38),95%,78%);color:hsl(calc(var(--hue) + 38),95%,82%);box-shadow:0 0 12px var(--glow)}
+body.t-ethereal .m-btn.active,body.t-ethereal .cal-m.active,body.t-ethereal .cal-d.active,body.t-ethereal .eclipse-btn.active,body.t-ethereal .outer-btn.active,body.t-ethereal .zoom-btn.active,body.t-ethereal .lunar-btn.active,body.t-ethereal .p2p-btn.active,body.t-ethereal .enclosure-btn.active,body.t-ethereal .theme-btn.active{background:hsla(var(--hue),85%,62%,.34);border-color:hsl(calc(var(--hue) + 38),95%,78%);color:hsl(calc(var(--hue) + 38),95%,82%);box-shadow:0 0 12px var(--glow)}
 body.t-ethereal select option{background:hsl(var(--hue),45%,15%);color:#f3e8ff}
 body.t-ethereal .cal-pop{background:hsla(var(--hue),45%,11%,.88);border:1px solid hsla(var(--hue),80%,74%,.3)}
 body.t-ethereal .box,body.t-ethereal .box-grid{background:hsla(var(--hue),46%,9%,.64);border:1px solid hsla(var(--hue),80%,74%,.26)}
@@ -324,7 +359,7 @@ body.t-win98 .top,.m-bar{border-bottom:1px solid #808080}
 body.t-win98 .foot{border-top:1px solid #808080;font-size:12px}
 body.t-win98 button,body.t-win98 select{font:bold 12px Tahoma,Arial,sans-serif;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #000 #000 #fff;padding:3px 7px}
 body.t-win98 .m-btn,body.t-win98 .cal-m,body.t-win98 .cal-d{font-weight:normal}
-body.t-win98 .m-btn.active,body.t-win98 .cal-m.active,body.t-win98 .cal-d.active,body.t-win98 .eclipse-btn.active,body.t-win98 .zoom-btn.active,body.t-win98 .lunar-btn.active,body.t-win98 .p2p-btn.active,body.t-win98 .enclosure-btn.active,body.t-win98 .theme-btn.active{background:hsl(var(--hue),88%,26%);color:#fff;border-color:#000 #fff #fff #000}
+body.t-win98 .m-btn.active,body.t-win98 .cal-m.active,body.t-win98 .cal-d.active,body.t-win98 .eclipse-btn.active,body.t-win98 .outer-btn.active,body.t-win98 .zoom-btn.active,body.t-win98 .lunar-btn.active,body.t-win98 .p2p-btn.active,body.t-win98 .enclosure-btn.active,body.t-win98 .theme-btn.active{background:hsl(var(--hue),88%,26%);color:#fff;border-color:#000 #fff #fff #000}
 body.t-win98 select{background:#fff;border-color:#808080 #fff #fff #808080;font-weight:normal;padding:3px 4px}
 body.t-win98 button:active{border-color:#000 #fff #fff #000}
 body.t-win98 .cal-pop{background:#c0c0c0;border:2px solid;border-color:#808080 #fff #fff #808080}
@@ -347,7 +382,7 @@ body.slider-default.t-minimal .bar{color:#18181b;border-bottom:1px solid #f0f0f2
 body.slider-default.t-minimal .tarot-row,body.slider-default.t-minimal .eclipse-banner,body.slider-default.t-minimal .lunar-box,body.slider-default.t-minimal .p2p-box,body.slider-default.t-minimal .witness-box,body.slider-default.t-minimal .enclosure-box{background:#fafafa;border:1px solid #e4e4e7;color:#18181b}
 body.slider-default.t-minimal .foot{border-top:1px solid #f0f0f2;color:#71717a}
 body.slider-default.t-minimal button:hover,body.slider-default.t-minimal select:hover{background:#f4f4f5;border-color:#d4d4d8}
-body.slider-default.t-minimal .m-btn.active,body.slider-default.t-minimal .cal-m.active,body.slider-default.t-minimal .cal-d.active,body.slider-default.t-minimal .eclipse-btn.active,body.slider-default.t-minimal .zoom-btn.active,body.slider-default.t-minimal .lunar-btn.active,body.slider-default.t-minimal .p2p-btn.active,body.slider-default.t-minimal .enclosure-btn.active,body.slider-default.t-minimal .theme-btn.active{background:#18181b;border-color:#18181b;box-shadow:none}
+body.slider-default.t-minimal .m-btn.active,body.slider-default.t-minimal .cal-m.active,body.slider-default.t-minimal .cal-d.active,body.slider-default.t-minimal .eclipse-btn.active,body.slider-default.t-minimal .outer-btn.active,body.slider-default.t-minimal .zoom-btn.active,body.slider-default.t-minimal .lunar-btn.active,body.slider-default.t-minimal .p2p-btn.active,body.slider-default.t-minimal .enclosure-btn.active,body.slider-default.t-minimal .theme-btn.active{background:#18181b;border-color:#18181b;box-shadow:none}
 body.slider-default.t-minimal .cal-pop{background:#fafafa;border:1px solid #e4e4e7}
 body.slider-default.t-minimal .box,body.slider-default.t-minimal .box-grid{border:1px solid #e4e4e7}
 body.slider-default.t-minimal th{background:#fafafa;color:#52525b;border-bottom:1px solid #e4e4e7}
@@ -367,7 +402,7 @@ body.slider-default.t-ethereal .tarot-row,body.slider-default.t-ethereal .eclips
 body.slider-default.t-ethereal .foot{border-top:1px solid rgba(196,181,253,.18);color:#c4b5fd}
 body.slider-default.t-ethereal button,body.slider-default.t-ethereal select{background:rgba(67,56,118,.55);color:#f3e8ff;border:1px solid rgba(196,181,253,.38)}
 body.slider-default.t-ethereal button:hover,body.slider-default.t-ethereal select:hover{background:rgba(67,56,118,.75);box-shadow:none}
-body.slider-default.t-ethereal .m-btn.active,body.slider-default.t-ethereal .cal-m.active,body.slider-default.t-ethereal .cal-d.active,body.slider-default.t-ethereal .eclipse-btn.active,body.slider-default.t-ethereal .zoom-btn.active,body.slider-default.t-ethereal .lunar-btn.active,body.slider-default.t-ethereal .p2p-btn.active,body.slider-default.t-ethereal .enclosure-btn.active,body.slider-default.t-ethereal .theme-btn.active{background:rgba(167,139,250,.35);border-color:#fde68a;color:#fde68a;box-shadow:none}
+body.slider-default.t-ethereal .m-btn.active,body.slider-default.t-ethereal .cal-m.active,body.slider-default.t-ethereal .cal-d.active,body.slider-default.t-ethereal .eclipse-btn.active,body.slider-default.t-ethereal .outer-btn.active,body.slider-default.t-ethereal .zoom-btn.active,body.slider-default.t-ethereal .lunar-btn.active,body.slider-default.t-ethereal .p2p-btn.active,body.slider-default.t-ethereal .enclosure-btn.active,body.slider-default.t-ethereal .theme-btn.active{background:rgba(167,139,250,.35);border-color:#fde68a;color:#fde68a;box-shadow:none}
 body.slider-default.t-ethereal select option{background:#1c1638;color:#f3e8ff}
 body.slider-default.t-ethereal .cal-pop{background:rgba(20,16,40,.88);border:1px solid rgba(196,181,253,.28)}
 body.slider-default.t-ethereal .box,body.slider-default.t-ethereal .box-grid{background:rgba(17,13,34,.6);border:1px solid rgba(196,181,253,.24)}
@@ -383,7 +418,7 @@ body.slider-default.t-ethereal .l{color:#a5b4fc}
 
 body.slider-default.t-win98{background:#3a6ea5;color:#000}
 body.slider-default.t-win98 .bar{background:linear-gradient(90deg,#000080,#1084d0)}
-body.slider-default.t-win98 .m-btn.active,body.slider-default.t-win98 .cal-m.active,body.slider-default.t-win98 .cal-d.active,body.slider-default.t-win98 .eclipse-btn.active,body.slider-default.t-win98 .zoom-btn.active,body.slider-default.t-win98 .lunar-btn.active,body.slider-default.t-win98 .p2p-btn.active,body.slider-default.t-win98 .enclosure-btn.active,body.slider-default.t-win98 .theme-btn.active{background:#000080;border-color:#000 #fff #fff #000}
+body.slider-default.t-win98 .m-btn.active,body.slider-default.t-win98 .cal-m.active,body.slider-default.t-win98 .cal-d.active,body.slider-default.t-win98 .eclipse-btn.active,body.slider-default.t-win98 .outer-btn.active,body.slider-default.t-win98 .zoom-btn.active,body.slider-default.t-win98 .lunar-btn.active,body.slider-default.t-win98 .p2p-btn.active,body.slider-default.t-win98 .enclosure-btn.active,body.slider-default.t-win98 .theme-btn.active{background:#000080;border-color:#000 #fff #fff #000}
 body.slider-default.t-win98 th{background:#000080;border:1px solid #003399}
 body.slider-default.t-win98 td{border:1px solid #003399}
 body.slider-default.t-win98 tr:nth-child(even) td{background:#eef4ff}
@@ -403,6 +438,45 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
 .cond-grid{display:flex;flex-wrap:wrap;gap:3px 16px;align-items:baseline;max-width:90%}
 .cond-chip{display:inline;padding:0;border:none;background:none;font-family:monospace;font-size:10.5px;font-weight:400;white-space:normal;overflow-wrap:break-word;color:inherit}
 .cond-note{width:100%;margin-top:4px;font-size:10.5px;opacity:.7}
+
+/* Responsive phone & landscape layouts */
+@media (max-width:400px){
+  body{padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+  .stack{gap:9px}
+  .cell-val{font-size:9.8px;letter-spacing:-0.35px}
+  .day-col{width:22px;font-size:9.8px}
+  .top,.m-bar,.foot{gap:4px}
+}
+@media (orientation:landscape) and (min-width:600px){
+  .stack{
+    max-width:min(1160px,100%);
+    display:grid;
+    grid-template-columns:minmax(310px,420px) minmax(360px,1fr);
+    align-items:start;
+    gap:12px;
+  }
+  .grid-tbl.grid-wide{min-width:0;table-layout:fixed}
+  .grid-tbl.grid-wide th,.grid-tbl.grid-wide td{padding:4px 2px}
+  .grid-tbl.grid-wide .day-col{position:static}
+}
+@media (orientation:landscape) and (min-width:600px) and (max-width:860px){
+  .stack{grid-template-columns:1fr}
+  .grid-tbl.grid-wide{min-width:0;table-layout:auto}
+  .grid-tbl.grid-wide .day-col{position:static}
+  .cell-val{font-size:11px;letter-spacing:0}
+  .grid-tbl th,.grid-tbl td{padding:4px 3px}
+}
+@media (min-width:861px){
+  .stack{
+    max-width:1160px;
+    display:grid;
+    grid-template-columns:minmax(360px,440px) minmax(420px,1fr);
+    align-items:start;
+    gap:14px;
+  }
+  .grid-tbl.grid-wide{min-width:0;table-layout:fixed}
+  .grid-tbl.grid-wide .day-col{position:static}
+}
 </style>
 </head>
 
@@ -524,6 +598,7 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
       <div class="nav">
         <select id="gridYearSel" aria-label="Select grid year (1900–2200)"></select>
         <button id="eclipseBtn" class="eclipse-btn" type="button" title="Toggle Eclipse & North Node View" aria-pressed="false">🌔</button>
+        <button id="outerPlanetsBtn" class="outer-btn" type="button" title="Toggle Outer Planets (Uranus, Neptune, Pluto)" aria-pressed="false">♅</button>
         <button id="gridRefreshBtn" type="button" title="Return to Current Month on First Table">Refresh</button>
       </div>
     </div>
@@ -2642,6 +2717,12 @@ const BASE_BODIES = [
   ["Jupiter", "♃", swe.SE_JUPITER],
   ["Saturn", "♄", swe.SE_SATURN]
 ];
+const OUTER_BODIES = [
+  ["Uranus", "♅", swe.SE_URANUS],
+  ["Neptune", "♆", swe.SE_NEPTUNE],
+  ["Pluto", "♇", swe.SE_PLUTO]
+];
+const OUTER_NAMES = new Set(OUTER_BODIES.map(([name]) => name));
 const ASPECT_PLANETS = BASE_BODIES.filter(([name]) => name !== "Moon");
 const P2P_BODIES = BASE_BODIES.filter(([name]) => name !== "Moon");
 const NODE_ID = swe.SE_TRUE_NODE ?? swe.SE_MEAN_NODE ?? 11;
@@ -2675,6 +2756,7 @@ let lastTexTapTime = 0;
 let tappedDay = null;
 let zoomMode = false;
 let eclipseMode = false;
+let outerPlanetsMode = false;
 let lunarAspectOpen = false;
 let p2pAspectOpen = false;
 let enclosureOpen = false;
@@ -2941,17 +3023,39 @@ function setTexture(val) {
   try { localStorage.setItem("planets_texture", String(currentTextureVal)); } catch (e) {}
 }
 
+function activePrimaryBodies() {
+  return outerPlanetsMode ? [...BASE_BODIES, ...OUTER_BODIES] : BASE_BODIES;
+}
+
 function activeGridBodies() {
-  return eclipseMode ? [...BASE_BODIES, NODE_BODY] : BASE_BODIES;
+  const list = activePrimaryBodies();
+  return eclipseMode ? [...list, NODE_BODY] : list;
 }
 
 function clampYear(y) {
   return Math.max(MIN_YEAR, Math.min(MAX_YEAR, Number(y) || new Date().getUTCFullYear()));
 }
 
+function getThemePageBg() {
+  const hueVal = Number(document.getElementById("hueSlider").value) || 0;
+  const isDefault = hueVal === 0;
+  const effectiveHue = isDefault ? 220 : hueVal;
+  if (currentTheme === "t-ethereal") {
+    return isDefault ? "#0a0814" : "#07060f";
+  }
+  if (currentTheme === "t-win98") {
+    return isDefault ? "#3a6ea5" : `hsl(${effectiveHue}, 42%, 38%)`;
+  }
+  return "#f6f7f9";
+}
+
 function applyClasses() {
   const isDefault = Number(document.getElementById("hueSlider").value) === 0;
   document.body.className = `${currentTheme}${isDefault ? " slider-default" : ""}`;
+  const pageBg = getThemePageBg();
+  document.documentElement.style.setProperty("--page-bg", pageBg);
+  const meta = document.getElementById("themeColorMeta");
+  if (meta) meta.setAttribute("content", pageBg);
 }
 
 function setTheme(cls) {
@@ -4205,61 +4309,68 @@ function computePlanetConditions(name, bodyId, lon, speed, dt, sunLon, ascLon, w
   if (encMal.length) add("Enclosed (Malefic)", "cond-bad");
   if (encBen.length) add("Enclosed (Benefic)", "cond-good");
 
-  // 4. Essential Dignities & Debilities
-  const inExalt = SIGN_EXALTATION[signIdx] === name;
-  const inDetr = SIGN_DETRIMENT[signIdx] === name;
-  const inFall = SIGN_FALL[signIdx] === name;
-  if (inDomicile) add("Domicile", "cond-good");
-  if (inExalt) add("Exaltation", "cond-good");
-  if (inDetr) add("Detriment", "cond-bad");
-  if (inFall) add("Fall", "cond-bad");
+  // 4. Essential Dignities & Debilities (traditional seven only)
+  const isOuter = OUTER_NAMES.has(name);
+  if (!isOuter) {
+    const inExalt = SIGN_EXALTATION[signIdx] === name;
+    const inDetr = SIGN_DETRIMENT[signIdx] === name;
+    const inFall = SIGN_FALL[signIdx] === name;
+    if (inDomicile) add("Domicile", "cond-good");
+    if (inExalt) add("Exaltation", "cond-good");
+    if (inDetr) add("Detriment", "cond-bad");
+    if (inFall) add("Fall", "cond-bad");
 
-  const tripRulers = ELEMENT_TRIPLICITY[elemIdx] || [];
-  const isTripRuler = tripRulers.includes(name);
-  if (isTripRuler) {
-    const role = tripRulers[0] === name ? "Day" : tripRulers[1] === name ? "Night" : "Part.";
-    add(`Triplicity (${role})`, "cond-good");
-  }
+    const tripRulers = ELEMENT_TRIPLICITY[elemIdx] || [];
+    const isTripRuler = tripRulers.includes(name);
+    if (isTripRuler) {
+      const role = tripRulers[0] === name ? "Day" : tripRulers[1] === name ? "Night" : "Part.";
+      add(`Triplicity (${role})`, "cond-good");
+    }
 
-  const faceIdx = (signIdx * 3 + Math.floor(degInSign / 10)) % 7;
-  const faceRuler = CHALDEAN_ORDER[faceIdx];
-  const inOwnDecan = faceRuler === name;
-  if (inOwnDecan) {
-    add("Bound", "cond-good");
-  }
+    const faceIdx = (signIdx * 3 + Math.floor(degInSign / 10)) % 7;
+    const faceRuler = CHALDEAN_ORDER[faceIdx];
+    const inOwnDecan = faceRuler === name;
+    if (inOwnDecan) {
+      add("Bound", "cond-good");
+    }
 
-  // Peregrine: lacks essential dignity (domicile, exaltation, triplicity, or decan/bound).
-  // Detriment and Fall do NOT prevent a planet from being peregrine.
-  if (!inDomicile && !inExalt && !isTripRuler && !inOwnDecan) {
-    add("Peregrine", "cond-warn");
+    // Peregrine: lacks essential dignity (domicile, exaltation, triplicity, or decan/bound).
+    // Detriment and Fall do NOT prevent a planet from being peregrine.
+    if (!inDomicile && !inExalt && !isTripRuler && !inOwnDecan) {
+      add("Peregrine", "cond-warn");
+    }
   }
 
   // 5. Feral (no whole-sign witnesses)
-  const wList = witnessMap ? (witnessMap.get(name) || []) : [];
-  if (wList.length === 0) {
-    add("Feral", "cond-warn");
+  if (!isOuter) {
+    const wList = witnessMap ? (witnessMap.get(name) || []) : [];
+    if (wList.length === 0) {
+      add("Feral", "cond-warn");
+    }
   }
 
-  // 6. Sect & Hayz
-  const isDayChart = isAboveHorizon(sunLon, ascLon);
-  const planetAbove = isAboveHorizon(lon, ascLon);
-  let planetSect = null; // "day" | "night"
-  if (name === "Sun" || name === "Jupiter" || name === "Saturn") planetSect = "day";
-  else if (name === "Moon" || name === "Venus" || name === "Mars") planetSect = "night";
-  else if (name === "Mercury") {
-    // Morning star (rises before Sun) = diurnal; evening star = nocturnal
-    const diffFromSun = n360(lon - sunLon);
-    planetSect = diffFromSun > 180 ? "day" : "night";
-  }
-  const inSect = (planetSect === "day" && isDayChart) || (planetSect === "night" && !isDayChart);
-  add(inSect ? "Of Sect" : "Out of Sect", inSect ? "cond-good" : "");
+  // 6. Sect & Hayz (traditional seven only)
+  if (!isOuter) {
+    const isDayChart = isAboveHorizon(sunLon, ascLon);
+    const planetAbove = isAboveHorizon(lon, ascLon);
+    let planetSect = null; // "day" | "night"
+    if (name === "Sun" || name === "Jupiter" || name === "Saturn") planetSect = "day";
+    else if (name === "Moon" || name === "Venus" || name === "Mars") planetSect = "night";
+    else if (name === "Mercury") {
+      // Morning star (rises before Sun) = diurnal; evening star = nocturnal
+      const diffFromSun = n360(lon - sunLon);
+      planetSect = diffFromSun > 180 ? "day" : "night";
+    }
+    const inSect = (planetSect === "day" && isDayChart) || (planetSect === "night" && !isDayChart);
+    add(inSect ? "Of Sect" : "Out of Sect", inSect ? "cond-good" : "");
 
-  // Strict Hayz: diurnal planet by day above the horizon in a masculine sign,
-  // or nocturnal planet by night above the horizon in a feminine sign.
-  const isHayz =
-    (planetSect === "day" && isDayChart && planetAbove && isMascSign) ||
-    (planetSect === "night" && !isDayChart && planetAbove && !isMascSign);
-  if (isHayz) add("Hayz", "cond-good");
+    // Strict Hayz: diurnal planet by day above the horizon in a masculine sign,
+    // or nocturnal planet by night above the horizon in a feminine sign.
+    const isHayz =
+      (planetSect === "day" && isDayChart && planetAbove && isMascSign) ||
+      (planetSect === "night" && !isDayChart && planetAbove && !isMascSign);
+    if (isHayz) add("Hayz", "cond-good");
+  }
 
   // 7. Via Combusta (15° Libra to 15° Scorpio)
   if (n360(lon) >= 195 && n360(lon) <= 225) {
@@ -4329,7 +4440,7 @@ function buildPrimaryRows(dt, witnessMap) {
   const sunLon = n360(swe.calc_ut(jd, swe.SE_SUN, flags)[0]);
   const ascLon = ascendantGMT(dt, coords.lat, coords.lon);
 
-  return BASE_BODIES.map(([name, glyph, bodyId]) => {
+  return activePrimaryBodies().map(([name, glyph, bodyId]) => {
     const res = swe.calc_ut(jd, bodyId, flags);
     const lon = n360(res[0]);
     const speed = typeof res[3] === "number" ? res[3] : 0;
@@ -4373,6 +4484,8 @@ function renderGridHeader() {
     return `<th class="cell-val">${glyph}</th>`;
   }).join("");
   document.getElementById("gridHead").innerHTML = `<tr><th class="day-col">Day</th>${cols}</tr>`;
+  const gridTbl = document.querySelector(".grid-tbl");
+  if (gridTbl) gridTbl.classList.toggle("grid-wide", bodies.length > 8);
 }
 
 function renderZoomSlot(item, colspan, dayEclipse) {
@@ -4440,17 +4553,23 @@ function buildMonthGridRows(offset) {
     ].filter(Boolean).join(" ");
 
     if (isTappedRow && zoomMode) {
-      const topItems = rowData.slice(0, 4);
-      const botItems = rowData.slice(4);
       const totalCols = bodies.length;
-      const spans = totalCols === 8 ? [2, 2, 2, 2] : [2, 2, 2, 1];
+      const topCount = Math.ceil(totalCols / 2);
+      const topItems = rowData.slice(0, topCount);
+      const botItems = rowData.slice(topCount);
+      const makeSpans = count => {
+        const base = Math.floor(totalCols / count);
+        const rem = totalCols % count;
+        return Array.from({ length: count }, (_, i) => base + (i < rem ? 1 : 0));
+      };
+      const spans = makeSpans(topCount);
 
-      const topCells = [0, 1, 2, 3]
-        .map(i => renderZoomSlot(topItems[i], spans[i], dayEclipse))
-        .join("");
-      const botCells = [0, 1, 2, 3]
-        .map(i => renderZoomSlot(botItems[i] || null, spans[i], dayEclipse))
-        .join("");
+      const topCells = Array.from({ length: topCount }, (_, i) =>
+        renderZoomSlot(topItems[i] || null, spans[i], dayEclipse)
+      ).join("");
+      const botCells = Array.from({ length: topCount }, (_, i) =>
+        renderZoomSlot(botItems[i] || null, spans[i], dayEclipse)
+      ).join("");
 
       const topRowCls = [baseClasses, "zoom-top"].filter(Boolean).join(" ");
       rows.push(
@@ -4700,6 +4819,18 @@ document.getElementById("eclipseBtn").addEventListener("click", e => {
   renderMonthModule();
 });
 
+document.getElementById("outerPlanetsBtn").addEventListener("click", e => {
+  outerPlanetsMode = !outerPlanetsMode;
+  e.currentTarget.classList.toggle("active", outerPlanetsMode);
+  e.currentTarget.setAttribute("aria-pressed", String(outerPlanetsMode));
+  if (!outerPlanetsMode && OUTER_NAMES.has(expandedPlanetName)) {
+    expandedPlanetName = null;
+  }
+  try { localStorage.setItem("planets_outer", outerPlanetsMode ? "1" : "0"); } catch (err) {}
+  renderPrimaryOnly();
+  renderMonthModule();
+});
+
 document.getElementById("gridRefreshBtn").addEventListener("click", () => {
   gridYear = viewDate.getUTCFullYear();
   selectedMonthOffset = 0;
@@ -4783,12 +4914,20 @@ try {
   setRadius(savedRadius !== null ? savedRadius : 12);
   const savedTexture = localStorage.getItem("planets_texture");
   setTexture(savedTexture !== null ? savedTexture : 0);
+  const savedOuter = localStorage.getItem("planets_outer");
+  outerPlanetsMode = savedOuter === "1";
 } catch (e) {
   setTheme("t-minimal");
   setHue(0);
   setTransparency(0);
   setRadius(12);
   setTexture(0);
+  outerPlanetsMode = false;
+}
+const outerBtnEl = document.getElementById("outerPlanetsBtn");
+if (outerBtnEl) {
+  outerBtnEl.classList.toggle("active", outerPlanetsMode);
+  outerBtnEl.setAttribute("aria-pressed", String(outerPlanetsMode));
 }
 
 populateYearSelects();
