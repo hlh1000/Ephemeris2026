@@ -25,7 +25,7 @@ DEX_DIR="$BUILD_DIR/dex"
 ASSETS_DIR="$BUILD_DIR/assets"
 WWW_DIR="$ASSETS_DIR/www"
 DIST_DIR="$REPO_ROOT/dist"
-OUT_APK="$DIST_DIR/ephemeris-v1.6.8.apk"
+OUT_APK="$DIST_DIR/ephemeris-v1.6.9.apk"
 
 KEYSTORE="${ANDROID_KEYSTORE:-$BUILD_DIR/debug.keystore}"
 KEY_ALIAS="${ANDROID_KEY_ALIAS:-androiddebugkey}"
