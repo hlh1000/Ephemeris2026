@@ -1,10 +1,11 @@
 THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
 
-This repository does not bundle Swiss Ephemeris C source files or .se1 data
-files directly. At runtime, the HTML application imports the WebAssembly build
-of Swiss Ephemeris (`swisseph-wasm`) over CDN. Both components are used under
-the GNU Affero General Public License v3.0 (AGPL-3.0); see the root LICENSE
-file for the full AGPL-3.0 license text.
+This repository vendors the WebAssembly build of Swiss Ephemeris
+(`swisseph-wasm`) and its ephemeris data files (`1800–2399`) directly under
+`vendor/swisseph/` so the application runs completely offline with zero CDN or
+external API calls. The combined project is distributed under the GNU Affero
+General Public License v3.0 (AGPL-3.0); see the root LICENSE file for the full
+AGPL-3.0 license text.
 
 ================================================================================
 1. swisseph-wasm
@@ -12,8 +13,9 @@ file for the full AGPL-3.0 license text.
 
 Project: https://github.com/prolaxu/swisseph-wasm
 Author: prolaxu (https://github.com/prolaxu)
-License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
-Loaded version: 0.1.0 via jsDelivr CDN
+License: GNU General Public License v3.0 or later (GPL-3.0-or-later)
+         (see vendor/swisseph/LICENSE)
+Bundled version: 0.1.0 (vendored locally in vendor/swisseph/)
 
 `swisseph-wasm` compiles and wraps Astrodienst AG's Swiss Ephemeris for
 WebAssembly / JavaScript.
