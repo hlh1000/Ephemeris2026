@@ -12,7 +12,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.Window;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -38,6 +40,7 @@ public class MainActivity extends Activity {
     private static final String ASSET_PREFIX = "www/";
     private static final int REQUEST_LOCATION_PERMISSIONS = 1001;
 
+    private FrameLayout root;
     private WebView webView;
     private String pendingGeoOrigin;
     private GeolocationPermissions.Callback pendingGeoCallback;
@@ -47,12 +50,13 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#f6f7f9"));
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#f6f7f9"));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        applySystemBarColor("#f6f7f9");
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             root.setOnApplyWindowInsetsListener((view, windowInsets) -> {
@@ -161,7 +165,58 @@ public class MainActivity extends Activity {
                 || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
     }
 
+    @SuppressWarnings("deprecation")
+    private void applySystemBarColor(String hex) {
+        int color;
+        try {
+            color = Color.parseColor(hex);
+        } catch (IllegalArgumentException e) {
+            color = Color.parseColor("#f6f7f9");
+        }
+        if (root != null) {
+            root.setBackgroundColor(color);
+        }
+        if (webView != null) {
+            webView.setBackgroundColor(color);
+        }
+        Window window = getWindow();
+        if (window != null) {
+            window.setStatusBarColor(color);
+            window.setNavigationBarColor(color);
+            double lum = (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255.0;
+            boolean lightBars = lum > 0.55;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                WindowInsetsController ctrl = window.getInsetsController();
+                if (ctrl != null) {
+                    int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    ctrl.setSystemBarsAppearance(lightBars ? mask : 0, mask);
+                }
+            } else {
+                View decor = window.getDecorView();
+                int flags = decor.getSystemUiVisibility();
+                if (lightBars) {
+                    flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    }
+                } else {
+                    flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    }
+                }
+                decor.setSystemUiVisibility(flags);
+            }
+        }
+    }
+
     private class WidgetBridge {
+        @JavascriptInterface
+        public void setSystemBarColor(String hex) {
+            runOnUiThread(() -> applySystemBarColor(hex));
+        }
+
         @JavascriptInterface
         public void updateWidget(
                 String lastPlanet,
