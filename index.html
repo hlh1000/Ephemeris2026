@@ -395,6 +395,16 @@ body.slider-default.t-win98 tr.asc td{background:#dce8ff}
 body.slider-default.t-win98 .g{color:#000080}
 body.slider-default.t-win98 .p{color:#001a66}
 body.slider-default.t-win98 .l{color:#334466}
+
+/* Expandable planet conditions drawer */
+tr.planet-row{cursor:pointer}
+tr.planet-row:hover td{filter:brightness(.97)}
+tr.planet-detail-row td{background:var(--accent-soft,rgba(0,0,0,.04));padding:7px 14px 7px 10px;border-bottom:1px solid var(--accent-border,rgba(0,0,0,.1));font-family:monospace;font-size:10.5px;line-height:1.5;opacity:.9}
+body.t-ethereal tr.planet-detail-row td{background:hsla(var(--hue),58%,36%,.36);border-bottom-color:hsla(var(--hue),85%,74%,.28)}
+body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808080}
+.cond-grid{display:flex;flex-wrap:wrap;gap:3px 16px;align-items:baseline;max-width:90%}
+.cond-chip{display:inline;padding:0;border:none;background:none;font-family:monospace;font-size:10.5px;font-weight:400;white-space:normal;overflow-wrap:break-word;color:inherit}
+.cond-note{width:100%;margin-top:4px;font-size:10.5px;opacity:.7}
 </style>
 </head>
 
@@ -450,7 +460,7 @@ body.slider-default.t-win98 .l{color:#334466}
       </div>
       <div class="aspect-actions">
         <button id="enclosureBtn" class="enclosure-btn" type="button" title="Malefic & Benefic Enclosures">Enclosure</button>
-        <button id="p2pAspectBtn" class="p2p-btn" type="button" title="Planetary Aspects">Planetary Aspects</button>
+        <button id="p2pAspectBtn" class="p2p-btn" type="button" title="Aspects">Aspects</button>
       </div>
     </div>
 
@@ -1779,13 +1789,76 @@ function computePlanetToPlanetSchedule(anchorDt, pastCount = 2, nextCount = 10) 
     return (lo + hi) * 0.5;
   }
 
+  function sampleBodyLons(dt) {
+    const jd = toJulianGMT(dt);
+    return P2P_BODIES.map(([, , id]) => n360(swe.calc_ut(jd, id, flags)[0]));
+  }
+
+  function refineIngressCrossing(tStartMs, tEndMs, body, targetLon) {
+    let lo = tStartMs;
+    let hi = tEndMs;
+    function signedDiff(msVal) {
+      const jd = toJulianGMT(new Date(msVal));
+      let d = n360(swe.calc_ut(jd, body[2], flags)[0]) - targetLon;
+      if (d > 180) d -= 360;
+      if (d < -180) d += 360;
+      return d;
+    }
+    let fLo = signedDiff(lo);
+    let fHi = signedDiff(hi);
+    if (Math.abs(fLo) > 90 || Math.abs(fHi) > 90) {
+      return (lo + hi) * 0.5;
+    }
+    for (let k = 0; k < 14; k++) {
+      const mid = (lo + hi) * 0.5;
+      const fMid = signedDiff(mid);
+      if ((fLo <= 0 && fMid >= 0) || (fLo >= 0 && fMid <= 0)) {
+        hi = mid;
+        fHi = fMid;
+      } else {
+        lo = mid;
+        fLo = fMid;
+      }
+    }
+    return (lo + hi) * 0.5;
+  }
+
   const upcoming = [];
   let prevMs = anchorDt.getTime();
+  let prevLons = sampleBodyLons(anchorDt);
   let prevDiffs = samplePairDiffs(anchorDt);
 
   for (let ms = stepMs; ms <= maxFutureMs; ms += stepMs) {
     const currMs = anchorDt.getTime() + ms;
-    const currDiffs = samplePairDiffs(new Date(currMs));
+    const currDt = new Date(currMs);
+    const currLons = sampleBodyLons(currDt);
+    const currDiffs = samplePairDiffs(currDt);
+
+    for (let b = 0; b < P2P_BODIES.length; b++) {
+      const s0 = Math.floor(prevLons[b] / 30);
+      const s1 = Math.floor(currLons[b] / 30);
+      if (s0 !== s1) {
+        const body = P2P_BODIES[b];
+        let delta = currLons[b] - prevLons[b];
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+        const boundaryLon = delta >= 0 ? n360(s1 * 30) : n360(s0 * 30);
+        const hitMs = refineIngressCrossing(prevMs, currMs, body, boundaryLon);
+        if (hitMs >= anchorDt.getTime()) {
+          const evDt = new Date(hitMs);
+          upcoming.push({
+            isPast: false,
+            isIngress: true,
+            ms: hitMs,
+            dt: evDt,
+            glyphA: body[1],
+            fromSign: splitLon(n360(s0 * 30)).abbr,
+            toSign: splitLon(n360(s1 * 30)).abbr,
+            aspectName: "Ingress"
+          });
+        }
+      }
+    }
 
     for (let p = 0; p < pairs.length; p++) {
       const [bA, bB] = pairs[p];
@@ -1811,6 +1884,7 @@ function computePlanetToPlanetSchedule(anchorDt, pastCount = 2, nextCount = 10) 
             const signB = splitLon(swe.calc_ut(evJd, bB[2], flags)[0]).abbr;
             upcoming.push({
               isPast: false,
+              isIngress: false,
               ms: hitMs,
               dt: evDt,
               glyphA: bA[1],
@@ -1825,6 +1899,7 @@ function computePlanetToPlanetSchedule(anchorDt, pastCount = 2, nextCount = 10) 
     }
 
     prevMs = currMs;
+    prevLons = currLons;
     prevDiffs = currDiffs;
     upcoming.sort((a, b) => a.ms - b.ms);
     if (upcoming.length >= nextCount + 6) break;
@@ -1832,11 +1907,40 @@ function computePlanetToPlanetSchedule(anchorDt, pastCount = 2, nextCount = 10) 
 
   const past = [];
   let nextBackMs = anchorDt.getTime();
+  let nextBackLons = sampleBodyLons(anchorDt);
   let nextBackDiffs = samplePairDiffs(anchorDt);
 
   for (let backMs = stepMs; backMs <= maxPastMs; backMs += stepMs) {
     const olderMs = anchorDt.getTime() - backMs;
-    const olderDiffs = samplePairDiffs(new Date(olderMs));
+    const olderDt = new Date(olderMs);
+    const olderLons = sampleBodyLons(olderDt);
+    const olderDiffs = samplePairDiffs(olderDt);
+
+    for (let b = 0; b < P2P_BODIES.length; b++) {
+      const s0 = Math.floor(olderLons[b] / 30);
+      const s1 = Math.floor(nextBackLons[b] / 30);
+      if (s0 !== s1) {
+        const body = P2P_BODIES[b];
+        let delta = nextBackLons[b] - olderLons[b];
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+        const boundaryLon = delta >= 0 ? n360(s1 * 30) : n360(s0 * 30);
+        const hitMs = refineIngressCrossing(olderMs, nextBackMs, body, boundaryLon);
+        if (hitMs < anchorDt.getTime()) {
+          const evDt = new Date(hitMs);
+          past.push({
+            isPast: true,
+            isIngress: true,
+            ms: hitMs,
+            dt: evDt,
+            glyphA: body[1],
+            fromSign: splitLon(n360(s0 * 30)).abbr,
+            toSign: splitLon(n360(s1 * 30)).abbr,
+            aspectName: "Ingress"
+          });
+        }
+      }
+    }
 
     for (let p = 0; p < pairs.length; p++) {
       const [bA, bB] = pairs[p];
@@ -1862,6 +1966,7 @@ function computePlanetToPlanetSchedule(anchorDt, pastCount = 2, nextCount = 10) 
             const signB = splitLon(swe.calc_ut(evJd, bB[2], flags)[0]).abbr;
             past.push({
               isPast: true,
+              isIngress: false,
               ms: hitMs,
               dt: evDt,
               glyphA: bA[1],
@@ -1876,6 +1981,7 @@ function computePlanetToPlanetSchedule(anchorDt, pastCount = 2, nextCount = 10) 
     }
 
     nextBackMs = olderMs;
+    nextBackLons = olderLons;
     nextBackDiffs = olderDiffs;
     past.sort((a, b) => b.ms - a.ms);
     if (past.length >= pastCount + 4) break;
@@ -1897,7 +2003,7 @@ function renderPlanetToPlanetAspects() {
   const rows = computePlanetToPlanetSchedule(viewDate, 2, 10);
   const tbody = document.getElementById("p2pBody");
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="3">No planet-to-planet aspects found</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="3">No aspects or ingresses found</td></tr>`;
     return;
   }
 
@@ -1908,8 +2014,11 @@ function renderPlanetToPlanetAspects() {
     if (ev.isPast) classes.push("p2p-past");
     if (lastPastIdx >= 0 && idx === lastPastIdx) classes.push("p2p-divider");
     const clsAttr = classes.length ? ` class="${classes.join(" ")}"` : "";
+    const pairHtml = ev.isIngress
+      ? `${ev.glyphA}<span class="p2p-sup">${ev.fromSign}</span> → <span class="p2p-sup">${ev.toSign}</span>`
+      : `${ev.glyphA}<span class="p2p-sup">${ev.signA}</span> ${ev.glyphB}<span class="p2p-sup">${ev.signB}</span>`;
     return `<tr${clsAttr}>` +
-      `<td class="p2p-pair">${ev.glyphA}<span class="p2p-sup">${ev.signA}</span> ${ev.glyphB}<span class="p2p-sup">${ev.signB}</span></td>` +
+      `<td class="p2p-pair">${pairHtml}</td>` +
       `<td class="p2p-asp">${ev.aspectName}</td>` +
       `<td class="p2p-time">${fmtBriefDateTime(ev.dt)}</td>` +
     `</tr>`;
@@ -2041,9 +2150,248 @@ function updateModeHeader() {
   else hdr.textContent = "Hard Angle";
 }
 
+let expandedPlanetName = null;
+
+const SIGN_DOMICILE = [
+  "Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury",
+  "Venus", "Mars", "Jupiter", "Saturn", "Saturn", "Jupiter"
+];
+const SIGN_EXALTATION = {
+  0: "Sun", 1: "Moon", 3: "Jupiter", 5: "Mercury",
+  6: "Saturn", 9: "Mars", 11: "Venus"
+};
+const SIGN_DETRIMENT = {
+  0: "Venus", 1: "Mars", 2: "Jupiter", 3: "Saturn", 4: "Saturn", 5: "Jupiter",
+  6: "Mars", 7: "Venus", 8: "Mercury", 9: "Moon", 10: "Sun", 11: "Mercury"
+};
+const SIGN_FALL = {
+  0: "Saturn", 1: null, 2: null, 3: "Mars", 5: "Venus",
+  6: "Sun", 7: "Moon", 9: "Jupiter", 11: "Mercury"
+};
+// Dorothean triplicity rulers: [day, night, participating]
+const ELEMENT_TRIPLICITY = {
+  0: ["Sun", "Jupiter", "Saturn"],       // Fire: Aries(0), Leo(4), Sagittarius(8)
+  1: ["Venus", "Moon", "Mars"],          // Earth: Taurus(1), Virgo(5), Capricorn(9)
+  2: ["Saturn", "Mercury", "Jupiter"],   // Air: Gemini(2), Libra(6), Aquarius(10)
+  3: ["Venus", "Mars", "Moon"]           // Water: Cancer(3), Scorpio(7), Pisces(11)
+};
+// Chaldean order for decan / face rulers (starting Aries 1 = Mars)
+const CHALDEAN_ORDER = ["Mars", "Sun", "Venus", "Mercury", "Moon", "Saturn", "Jupiter"];
+const AVG_SPEED = {
+  Sun: 0.9856,
+  Moon: 13.1764,
+  Mercury: 1.3833,
+  Venus: 1.2,
+  Mars: 0.524,
+  Jupiter: 0.0831,
+  Saturn: 0.0335
+};
+const STATION_THRESH = {
+  Mercury: 0.08,
+  Venus: 0.05,
+  Mars: 0.03,
+  Jupiter: 0.015,
+  Saturn: 0.01
+};
+
+function shortAngleDist(a, b) {
+  let d = Math.abs(n360(a - b));
+  if (d > 180) d = 360 - d;
+  return d;
+}
+
+function isAboveHorizon(bodyLon, ascLon) {
+  // Whole-sign / simplified horizon: Descendant = asc+180; houses 7-12 are above horizon
+  const diff = n360(bodyLon - ascLon);
+  return diff >= 180 && diff < 360;
+}
+
+function computePlanetConditions(name, bodyId, lon, speed, dt, sunLon, ascLon, witnessMap) {
+  const jd = toJulianGMT(dt);
+  const eqFlags = (swe.SEFLG_SWIEPH || 0) | (swe.SEFLG_EQUATORIAL || 2048);
+  const eqRes = swe.calc_ut(jd, bodyId, eqFlags);
+  const decl = typeof eqRes[1] === "number" ? eqRes[1] : 0;
+
+  const signIdx = Math.floor(n360(lon) / 30);
+  const degInSign = n360(lon) - signIdx * 30;
+  const elemIdx = signIdx % 4;
+  const isMascSign = (signIdx % 2 === 0); // Fire & Air
+
+  const chips = [];
+  const add = (label, cls) => chips.push({ label, cls: cls || "" });
+
+  // 1. Solar proximity: Combust / Under the Beams / Chariot
+  const inDomicile = SIGN_DOMICILE[signIdx] === name;
+  if (name !== "Sun") {
+    const sunDist = shortAngleDist(lon, sunLon);
+    const isCombust = sunDist < 8;
+    const isUnderBeams = sunDist < 15 && !isCombust;
+    if (isCombust) {
+      add(`Combust (${sunDist.toFixed(1)}°)`, "cond-bad");
+    } else if (isUnderBeams) {
+      add(`Under the Beams (${sunDist.toFixed(1)}°)`, "cond-warn");
+    }
+    if ((isCombust || isUnderBeams) && inDomicile) {
+      add("In Chariot", "cond-good");
+    }
+  }
+
+  // 2. Motion: Stationary / Retrograde / Slow / Swift
+  if (name !== "Sun" && name !== "Moon") {
+    const stn = STATION_THRESH[name] || 0.03;
+    if (Math.abs(speed) < stn) {
+      add("Stationary", "cond-warn");
+    }
+    if (speed < 0) {
+      add("Retrograde", "cond-bad");
+    }
+  }
+  const avg = AVG_SPEED[name];
+  if (avg) {
+    if (Math.abs(speed) >= avg) add("Swift", "cond-good");
+    else add("Slow", "");
+  }
+
+  // 3. Enclosed (reuse existing computeEnclosureForPair logic)
+  const marsBody = BASE_BODIES.find(([n]) => n === "Mars");
+  const saturnBody = BASE_BODIES.find(([n]) => n === "Saturn");
+  const venusBody = BASE_BODIES.find(([n]) => n === "Venus");
+  const jupiterBody = BASE_BODIES.find(([n]) => n === "Jupiter");
+  const encMal = (name !== "Mars" && name !== "Saturn")
+    ? computeEnclosureForPair(dt, "Malefic Enclosure", marsBody, saturnBody)
+        .filter(e => e.planetName === name && e.status === "active")
+    : [];
+  const encBen = (name !== "Venus" && name !== "Jupiter")
+    ? computeEnclosureForPair(dt, "Benefic Enclosure", venusBody, jupiterBody)
+        .filter(e => e.planetName === name && e.status === "active")
+    : [];
+  if (encMal.length) add("Enclosed (Malefic)", "cond-bad");
+  if (encBen.length) add("Enclosed (Benefic)", "cond-good");
+
+  // 4. Essential Dignities & Debilities
+  const inExalt = SIGN_EXALTATION[signIdx] === name;
+  const inDetr = SIGN_DETRIMENT[signIdx] === name;
+  const inFall = SIGN_FALL[signIdx] === name;
+  if (inDomicile) add("Domicile", "cond-good");
+  if (inExalt) add("Exaltation", "cond-good");
+  if (inDetr) add("Detriment", "cond-bad");
+  if (inFall) add("Fall", "cond-bad");
+
+  const tripRulers = ELEMENT_TRIPLICITY[elemIdx] || [];
+  const isTripRuler = tripRulers.includes(name);
+  if (isTripRuler) {
+    const role = tripRulers[0] === name ? "Day" : tripRulers[1] === name ? "Night" : "Part.";
+    add(`Triplicity (${role})`, "cond-good");
+  }
+
+  const faceIdx = (signIdx * 3 + Math.floor(degInSign / 10)) % 7;
+  const faceRuler = CHALDEAN_ORDER[faceIdx];
+  const inOwnDecan = faceRuler === name;
+  if (inOwnDecan) {
+    add("Bound", "cond-good");
+  }
+
+  // Peregrine: lacks essential dignity (domicile, exaltation, triplicity, or decan/bound).
+  // Detriment and Fall do NOT prevent a planet from being peregrine.
+  if (!inDomicile && !inExalt && !isTripRuler && !inOwnDecan) {
+    add("Peregrine", "cond-warn");
+  }
+
+  // 5. Feral (no whole-sign witnesses)
+  const wList = witnessMap ? (witnessMap.get(name) || []) : [];
+  if (wList.length === 0) {
+    add("Feral", "cond-warn");
+  }
+
+  // 6. Sect & Hayz
+  const isDayChart = isAboveHorizon(sunLon, ascLon);
+  const planetAbove = isAboveHorizon(lon, ascLon);
+  let planetSect = null; // "day" | "night"
+  if (name === "Sun" || name === "Jupiter" || name === "Saturn") planetSect = "day";
+  else if (name === "Moon" || name === "Venus" || name === "Mars") planetSect = "night";
+  else if (name === "Mercury") {
+    // Morning star (rises before Sun) = diurnal; evening star = nocturnal
+    const diffFromSun = n360(lon - sunLon);
+    planetSect = diffFromSun > 180 ? "day" : "night";
+  }
+  const inSect = (planetSect === "day" && isDayChart) || (planetSect === "night" && !isDayChart);
+  add(inSect ? "Of Sect" : "Out of Sect", inSect ? "cond-good" : "");
+
+  // Strict Hayz: diurnal planet by day above the horizon in a masculine sign,
+  // or nocturnal planet by night above the horizon in a feminine sign.
+  const isHayz =
+    (planetSect === "day" && isDayChart && planetAbove && isMascSign) ||
+    (planetSect === "night" && !isDayChart && planetAbove && !isMascSign);
+  if (isHayz) add("Hayz", "cond-good");
+
+  // 7. Via Combusta (15° Libra to 15° Scorpio)
+  if (n360(lon) >= 195 && n360(lon) <= 225) {
+    add("Via Combusta", "cond-bad");
+  }
+
+  // 8. Out of Bounds (always printed last)
+  const OOB_LIMIT = 23.4393;
+  if (Math.abs(decl) > OOB_LIMIT) {
+    const stepMs = name === "Moon" ? 3600 * 1000 : 6 * 3600 * 1000;
+    const maxMs = name === "Moon" ? 14 * 86400 * 1000 : 120 * 86400 * 1000;
+    const declAt = ms => {
+      const r = swe.calc_ut(toJulianGMT(new Date(ms)), bodyId, eqFlags);
+      return Math.abs(typeof r[1] === "number" ? r[1] : 0) - OOB_LIMIT;
+    };
+    const refineOOB = (lo, hi) => {
+      let fLo = declAt(lo);
+      for (let k = 0; k < 14; k++) {
+        const mid = (lo + hi) * 0.5;
+        const fMid = declAt(mid);
+        if ((fLo <= 0 && fMid >= 0) || (fLo >= 0 && fMid <= 0)) hi = mid;
+        else { lo = mid; fLo = fMid; }
+      }
+      return (lo + hi) * 0.5;
+    };
+    const anchorMs = dt.getTime();
+    let startMs = null;
+    for (let off = stepMs; off <= maxMs; off += stepMs) {
+      if (declAt(anchorMs - off) <= 0) {
+        startMs = refineOOB(anchorMs - off, anchorMs - off + stepMs);
+        break;
+      }
+    }
+    let endMs = null;
+    for (let off = stepMs; off <= maxMs; off += stepMs) {
+      if (declAt(anchorMs + off) <= 0) {
+        endMs = refineOOB(anchorMs + off - stepMs, anchorMs + off);
+        break;
+      }
+    }
+    const fmtOOB = ms => {
+      const d = new Date(ms);
+      const m = d.getMonth() + 1;
+      const day = d.getDate();
+      let h = d.getHours();
+      const ap = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      return `${m}/${day} ${h}${ap}`;
+    };
+    let oobLabel = `Out of Bounds (${decl >= 0 ? "+" : ""}${decl.toFixed(1)}°)`;
+    if (startMs !== null && endMs !== null) {
+      const totalH = Math.round((endMs - startMs) / 3600000);
+      const days = Math.floor(totalH / 24);
+      const hrs = totalH % 24;
+      const durStr = days > 0 ? `${days}d ${hrs}h` : `${hrs}h`;
+      oobLabel += ` ${fmtOOB(startMs)} to ${fmtOOB(endMs)} · Dur: ${durStr}`;
+    }
+    add(oobLabel, "cond-warn");
+  }
+
+  return chips;
+}
+
 function buildPrimaryRows(dt, witnessMap) {
   const jd = toJulianGMT(dt);
   const flags = (swe.SEFLG_SWIEPH || 0) | (swe.SEFLG_SPEED || 0);
+  const sunLon = n360(swe.calc_ut(jd, swe.SE_SUN, flags)[0]);
+  const ascLon = ascendantGMT(dt, coords.lat, coords.lon);
+
   return BASE_BODIES.map(([name, glyph, bodyId]) => {
     const res = swe.calc_ut(jd, bodyId, flags);
     const lon = n360(res[0]);
@@ -2054,7 +2402,13 @@ function buildPrimaryRows(dt, witnessMap) {
     else if (colMode === "witness") rightCol = fmtWitnessChips(name, witnessMap, false);
     else if (colMode === "hardAngle") rightCol = fmtWitnessChips(name, witnessMap, true);
 
-    return `<tr><td class="g">${formatGlyph(glyph)}</td><td><b>${name}</b></td><td class="p">${fmtSwapped(lon)}</td><td class="l">${rightCol}</td></tr>`;
+    const isOpen = expandedPlanetName === name;
+    const rowHtml = `<tr class="planet-row" data-planet="${name}"><td class="g">${formatGlyph(glyph)}</td><td><b>${name}</b>${isOpen ? " ▾" : ""}</td><td class="p">${fmtSwapped(lon)}</td><td class="l">${rightCol}</td></tr>`;
+    if (!isOpen) return rowHtml;
+
+    const chips = computePlanetConditions(name, bodyId, lon, speed, dt, sunLon, ascLon, witnessMap);
+    const chipsHtml = chips.map(c => `<span class="cond-chip ${c.cls}">${c.label}</span>`).join("");
+    return rowHtml + `<tr class="planet-detail-row"><td colspan="4"><div class="cond-grid">${chipsHtml}</div></td></tr>`;
   }).join("");
 }
 
@@ -2366,6 +2720,14 @@ document.addEventListener("click", e => {
 
 document.getElementById("tarotBtn").addEventListener("click", () => {
   appendTarotRow(drawTarotCard());
+});
+
+document.getElementById("r").addEventListener("click", e => {
+  const tr = e.target.closest("tr.planet-row");
+  if (!tr) return;
+  const pName = tr.dataset.planet;
+  expandedPlanetName = expandedPlanetName === pName ? null : pName;
+  renderAll();
 });
 
 document.getElementById("enclosureBtn").addEventListener("click", e => {
