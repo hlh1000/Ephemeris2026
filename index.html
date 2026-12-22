@@ -190,7 +190,7 @@ body::before{
 .m-pills{display:flex;flex-wrap:wrap;gap:4px;padding:4px 7px 7px;margin-top:3px}
 .m-btn{font-size:11px;padding:3px 6px}
 .box{margin:6px}
-.box-grid{margin:6px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.box-grid{margin:6px;max-width:calc(100% - 12px);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 table{width:100%;border-collapse:collapse}
 th,td{padding:5px 6px}
 
@@ -201,15 +201,15 @@ th,td{padding:5px 6px}
 .sym-lg{font-size:1.2em;line-height:1;display:inline-block}
 .grid-tbl th .mv-hdr{font-size:1.35em;line-height:1;display:inline-block}
 
-/* Compact second table so all planets (+ Node when toggled) fit without horizontal scroll */
+/* Second table: fits compactly for 7–8 cols, scrolls left-right cleanly when more columns are added */
 .grid-tbl{table-layout:fixed;width:100%}
-.grid-tbl.grid-wide{table-layout:auto;min-width:440px}
+.grid-tbl.grid-wide{table-layout:auto;width:max-content;min-width:100%}
 .grid-tbl th,.grid-tbl td{padding:4px 1.5px}
-.grid-tbl.grid-wide th,.grid-tbl.grid-wide td{padding:4px 3px}
+.grid-tbl.grid-wide th,.grid-tbl.grid-wide td{padding:4px 6px;white-space:nowrap}
 .grid-tbl th{text-align:left}
 .grid-tbl tbody tr{cursor:pointer}
 .day-col{width:25px;font-family:monospace;font-weight:bold;font-size:10.5px;text-align:left;white-space:nowrap}
-.grid-tbl.grid-wide .day-col{position:sticky;left:0;z-index:2;padding-left:4px;padding-right:4px}
+.grid-tbl.grid-wide .day-col{position:sticky;left:0;z-index:2;padding-left:5px;padding-right:6px;min-width:28px}
 body.t-minimal .grid-tbl.grid-wide .day-col{background:#fff}
 body.t-ethereal .grid-tbl.grid-wide .day-col{background:hsl(var(--hue),46%,11%)}
 body.slider-default.t-ethereal .grid-tbl.grid-wide .day-col{background:#110d22}
@@ -442,10 +442,12 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
 .cond-note{width:100%;margin-top:4px;font-size:10.5px;opacity:.7}
 
 /* Responsive phone & landscape layouts */
+.stack > .win{min-width:0}
 @media (max-width:400px){
   body{padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
   .stack{gap:9px}
   .cell-val{font-size:9.8px;letter-spacing:-0.35px}
+  .grid-tbl.grid-wide .cell-val{font-size:10.5px;letter-spacing:-0.1px}
   .day-col{width:22px;font-size:9.8px}
   .top,.m-bar,.foot{gap:4px}
 }
@@ -453,31 +455,23 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
   .stack{
     max-width:min(1160px,100%);
     display:grid;
-    grid-template-columns:minmax(310px,420px) minmax(360px,1fr);
+    grid-template-columns:minmax(310px,420px) minmax(0,1fr);
     align-items:start;
     gap:12px;
   }
-  .grid-tbl.grid-wide{min-width:0;table-layout:fixed}
-  .grid-tbl.grid-wide th,.grid-tbl.grid-wide td{padding:4px 2px}
-  .grid-tbl.grid-wide .day-col{position:static}
 }
 @media (orientation:landscape) and (min-width:600px) and (max-width:860px){
-  .stack{grid-template-columns:1fr}
-  .grid-tbl.grid-wide{min-width:0;table-layout:auto}
-  .grid-tbl.grid-wide .day-col{position:static}
+  .stack{grid-template-columns:minmax(0,1fr)}
   .cell-val{font-size:11px;letter-spacing:0}
-  .grid-tbl th,.grid-tbl td{padding:4px 3px}
 }
 @media (min-width:861px){
   .stack{
     max-width:1160px;
     display:grid;
-    grid-template-columns:minmax(360px,440px) minmax(420px,1fr);
+    grid-template-columns:minmax(360px,440px) minmax(0,1fr);
     align-items:start;
     gap:14px;
   }
-  .grid-tbl.grid-wide{min-width:0;table-layout:fixed}
-  .grid-tbl.grid-wide .day-col{position:static}
 }
 </style>
 </head>
@@ -533,6 +527,7 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
         <button id="lunarAspectBtn" class="lunar-btn" type="button" title="Show Applying Lunar Aspects">🌙</button>
       </div>
       <div class="aspect-actions">
+        <button id="outerPlanetsBtn" class="outer-btn" type="button" title="Toggle Outer Planets (Uranus, Neptune, Pluto)" aria-pressed="false">♅</button>
         <button id="enclosureBtn" class="enclosure-btn" type="button" title="Malefic & Benefic Enclosures">Enclosure</button>
         <button id="p2pAspectBtn" class="p2p-btn" type="button" title="Aspects">Aspects</button>
       </div>
@@ -600,7 +595,6 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
       <div class="nav">
         <select id="gridYearSel" aria-label="Select grid year (1900–2200)"></select>
         <button id="eclipseBtn" class="eclipse-btn" type="button" title="Toggle Eclipse & North Node View" aria-pressed="false">🌔</button>
-        <button id="outerPlanetsBtn" class="outer-btn" type="button" title="Toggle Outer Planets (Uranus, Neptune, Pluto)" aria-pressed="false">♅</button>
         <button id="gridRefreshBtn" type="button" title="Return to Current Month on First Table">Refresh</button>
       </div>
     </div>
