@@ -503,7 +503,7 @@ body.slider-default.t-win98 .l{color:#334466}
       </div>
       <div class="slider-row">
         <span id="textureLbl" class="slider-lbl">Background: Off</span>
-        <input id="textureSlider" class="hue-slider" type="range" min="0" max="100" step="1" value="0" aria-label="Background wave dither and argyle slider">
+        <input id="textureSlider" class="hue-slider" type="range" min="0" max="100" step="1" value="0" aria-label="Background wave dither and celestial flurry snow slider">
       </div>
     </div>
   </div>
@@ -735,7 +735,7 @@ let witnessOpen = false;
 let colMode = "speed";
 let currentTextureVal = 0;
 
-/* Procedural Wavy Dither (1-50) & Crisp Argyle (51-100) */
+/* Procedural Wavy Dither (1-50) & Celestial Flurry Snow (51-100) */
 const BAYER_4X4 = [
   [ 0,  8,  2, 10],
   [12,  4, 14,  6],
@@ -848,62 +848,105 @@ function renderWavyDitherUrl(tNorm, pal) {
   return texCanvas.toDataURL("image/png");
 }
 
-function renderArgyleUrl(aNorm, pal) {
-  const size = 96;
-  texCanvas.width = size;
-  texCanvas.height = size;
-  const img = texCtx.createImageData(size, size);
-  const data = img.data;
+function rgbaTex(rgb, a) {
+  return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a.toFixed(3)})`;
+}
 
-  const cellsX = aNorm < 0.45 ? 4 : 6;
-  const cellsY = aNorm < 0.45 ? 6 : 8;
-  const lineThin = 0.065 + aNorm * 0.04;
+function texSeededRng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
 
-  for (let y = 0; y < size; y++) {
-    const fy = (y / size) * cellsY;
-    const rowIdx = Math.floor(fy);
-    const localY = fy - rowIdx;
-    const stagger = (rowIdx & 1) * 0.5;
-
-    for (let x = 0; x < size; x++) {
-      const fx = (x / size) * cellsX + stagger;
-      const colIdx = Math.floor(fx);
-      const localX = fx - colIdx;
-
-      const diagA = Math.abs(localX + localY - 1) * 0.7071;
-      const diagB = Math.abs(localX - localY) * 0.7071;
-      const diamondDist = Math.abs(localX - 0.5) + Math.abs(localY - 0.5);
-      const diamondRim = Math.abs(diamondDist - 0.5) < lineThin * 1.1;
-
-      const isArgyleStroke = diagA < lineThin || diagB < lineThin * 0.85 || diamondRim;
-      const isDiamondFill = diamondDist < 0.5 && ((colIdx + rowIdx) & 1);
-      const isSideFacet = !isArgyleStroke && !isDiamondFill && ((colIdx + rowIdx) & 1);
-
-      const idx = (y * size + x) * 4;
-      if (isArgyleStroke) {
-        data[idx] = pal.dark[0];
-        data[idx + 1] = pal.dark[1];
-        data[idx + 2] = pal.dark[2];
-        data[idx + 3] = Math.round(180 + aNorm * 65);
-      } else if (isDiamondFill) {
-        data[idx] = pal.mid[0];
-        data[idx + 1] = pal.mid[1];
-        data[idx + 2] = pal.mid[2];
-        data[idx + 3] = Math.round(78 + aNorm * 72);
-      } else if (isSideFacet) {
-        data[idx] = pal.mid[0];
-        data[idx + 1] = pal.mid[1];
-        data[idx + 2] = pal.mid[2];
-        data[idx + 3] = Math.round(32 + aNorm * 38);
-      } else {
-        data[idx] = pal.light[0];
-        data[idx + 1] = pal.light[1];
-        data[idx + 2] = pal.light[2];
-        data[idx + 3] = 18;
-      }
+function drawTexWrapped(size, x, y, drawFn) {
+  for (let ox = -1; ox <= 1; ox++) {
+    for (let oy = -1; oy <= 1; oy++) {
+      drawFn(x + ox * size, y + oy * size);
     }
   }
-  texCtx.putImageData(img, 0, 0);
+}
+
+function drawTexStar(ctx, cx, cy, r, points, innerRatio) {
+  ctx.beginPath();
+  for (let p = 0; p < points * 2; p++) {
+    const ang = (p * Math.PI) / points;
+    const rad = p % 2 === 0 ? r : r * innerRatio;
+    const px = cx + Math.cos(ang) * rad;
+    const py = cy + Math.sin(ang) * rad;
+    if (p === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
+function renderCelestialFlurryUrl(sNorm, pal) {
+  const size = 256;
+  texCanvas.width = size;
+  texCanvas.height = size;
+  const ctx = texCtx;
+  ctx.clearRect(0, 0, size, size);
+  const rng = texSeededRng(20261221);
+  const isLight = currentTheme === "t-minimal";
+  const ink = isLight ? pal.mid : pal.light;
+  const accent = isLight ? pal.dark : pal.mid;
+
+  // Feather-soft floating orbs
+  const orbCount = Math.round(14 + sNorm * 18);
+  for (let i = 0; i < orbCount; i++) {
+    const x = rng() * size;
+    const y = rng() * size;
+    const r = 4 + rng() * (8 + sNorm * 5);
+    const alpha = (0.14 + rng() * 0.2) * (0.55 + sNorm * 0.45);
+    drawTexWrapped(size, x, y, (cx, cy) => {
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, rgbaTex(ink, alpha * 1.15));
+      g.addColorStop(0.38, rgbaTex(accent, alpha * 0.42));
+      g.addColorStop(1, rgbaTex(ink, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  // Crisp micro-snow dots
+  const dotCount = Math.round(32 + sNorm * 46);
+  for (let i = 0; i < dotCount; i++) {
+    const x = rng() * size;
+    const y = rng() * size;
+    const r = 0.65 + rng() * 1.7;
+    const alpha = (0.34 + rng() * 0.48) * (0.5 + sNorm * 0.5);
+    drawTexWrapped(size, x, y, (cx, cy) => {
+      ctx.fillStyle = rgbaTex(ink, alpha);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  // Delicate 4-point astral sparkles with soft outer halo
+  const starCount = Math.round(5 + sNorm * 6);
+  for (let i = 0; i < starCount; i++) {
+    const x = rng() * size;
+    const y = rng() * size;
+    const r = 4.2 + rng() * (5.2 + sNorm * 3.8);
+    const alpha = 0.45 + rng() * 0.4;
+    drawTexWrapped(size, x, y, (cx, cy) => {
+      const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 1.35);
+      halo.addColorStop(0, rgbaTex(ink, alpha * 0.42));
+      halo.addColorStop(1, rgbaTex(ink, 0));
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = rgbaTex(isLight ? pal.dark : pal.light, alpha);
+      drawTexStar(ctx, cx, cy, r, 4, 0.2);
+      ctx.fill();
+    });
+  }
   return texCanvas.toDataURL("image/png");
 }
 
@@ -931,15 +974,15 @@ function updateTextureEffect() {
     root.setProperty("--tex-blend", pal.blend);
     root.setProperty("--tex-opacity", ((0.22 + tNorm * 0.42) * pal.scale).toFixed(3));
   } else {
-    const aNorm = (cleanVal - 50) / 50;
-    const url = renderArgyleUrl(aNorm, pal);
-    const tilePx = Math.round(140 - aNorm * 40);
-    if (lbl) lbl.textContent = `Background: Argyle ${Math.round(aNorm * 100)}%`;
+    const sNorm = (cleanVal - 50) / 50;
+    const url = renderCelestialFlurryUrl(sNorm, pal);
+    const tilePx = Math.round(215 - sNorm * 35);
+    if (lbl) lbl.textContent = `Background: Flurry ${Math.round(sNorm * 100)}%`;
     root.setProperty("--tex-img", `url("${url}")`);
     root.setProperty("--tex-size", `${tilePx}px ${tilePx}px`);
-    root.setProperty("--tex-render", "pixelated");
+    root.setProperty("--tex-render", "auto");
     root.setProperty("--tex-blend", pal.blend);
-    root.setProperty("--tex-opacity", ((0.24 + aNorm * 0.42) * pal.scale).toFixed(3));
+    root.setProperty("--tex-opacity", ((0.48 + sNorm * 0.46) * pal.scale).toFixed(3));
   }
 }
 
