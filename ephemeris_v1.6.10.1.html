@@ -114,6 +114,8 @@ body::before{
   font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;
   border:1px solid var(--accent-border);opacity:.92;white-space:nowrap;
 }
+.merc-rx-nav{display:inline-flex;align-items:center;gap:4px}
+.merc-rx-nav button{font-size:10px;line-height:1;padding:2px 6px;min-width:22px}
 .merc-rx-chart-wrap{
   margin:2px 0 6px;border:1px solid var(--accent-border);
   border-radius:6px;padding:4px 4px 2px;background:rgba(128,128,128,.05);
@@ -3683,6 +3685,37 @@ function getMercuryRxCycleForDate(anchorDt) {
   return null;
 }
 
+function findAdjacentMercuryRxMs(refRxMs, dir) {
+  const flEcl = (swe.SEFLG_SWIEPH || 0) | (swe.SEFLG_SPEED || 0);
+  const stepMs = 12 * 3600 * 1000;
+  const speedAt = msVal => swe.calc_ut(toJulianGMT(new Date(msVal)), swe.SE_MERCURY, flEcl)[3];
+
+  if (dir > 0) {
+    let t = refRxMs + 60 * 86400 * 1000;
+    const maxT = refRxMs + 220 * 86400 * 1000;
+    let prevSp = speedAt(t);
+    while (t < maxT) {
+      const nt = t + stepMs;
+      const curSp = speedAt(nt);
+      if (prevSp >= 0 && curSp < 0) return mercBisectMs(t, nt, speedAt);
+      t = nt;
+      prevSp = curSp;
+    }
+  } else {
+    let t = refRxMs - 60 * 86400 * 1000;
+    const minT = refRxMs - 220 * 86400 * 1000;
+    let nextSp = speedAt(t);
+    while (t > minT) {
+      const pt = t - stepMs;
+      const prevSp = speedAt(pt);
+      if (prevSp >= 0 && nextSp < 0) return mercBisectMs(pt, t, speedAt);
+      t = pt;
+      nextSp = prevSp;
+    }
+  }
+  return null;
+}
+
 function renderMercuryRxBox() {
   const box = document.getElementById("mercRxBox");
   if (!mercRxOpen) {
@@ -3800,15 +3833,29 @@ function renderMercuryRxBox() {
     markerSvg += `<text x="${mx.toFixed(1)}" y="${(my + dy).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${isCaz ? "#d97706" : "currentColor"}" fill-opacity="0.9">${m.short}</text>`;
   }
 
-  // Live selected-date Mercury dot
+  // Live selected-date Mercury mark (always visible at exact degree inside cycle, or edge pointer when outside)
+  const nowSplit = splitLon(nowS.lon);
+  const nowDegLbl = `${nowSplit.abbr} ${nowSplit.degInSign}°`;
   let liveSvg = "";
   if (inCycle) {
     const lx = xOf(nowULon);
     const ly = yOf(nowS.decl);
+    const labelY = ly > padT + 20 ? ly - 10 : ly + 16;
+    const anchor = lx < padL + 28 ? "start" : lx > W - padR - 28 ? "end" : "middle";
     liveSvg =
-      `<line x1="${lx.toFixed(1)}" y1="${padT}" x2="${lx.toFixed(1)}" y2="${H - padB}" stroke="var(--accent, #2563eb)" stroke-opacity="0.28" stroke-width="1"/>` +
-      `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="7.5" fill="var(--accent, #2563eb)" fill-opacity="0.22"/>` +
-      `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="4.6" fill="var(--accent, #2563eb)" stroke="#fff" stroke-width="1.4"/>`;
+      `<line x1="${lx.toFixed(1)}" y1="${padT}" x2="${lx.toFixed(1)}" y2="${H - padB}" stroke="#2563eb" stroke-opacity="0.32" stroke-width="1"/>` +
+      `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="7.5" fill="#2563eb" fill-opacity="0.22"/>` +
+      `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="4.6" fill="#2563eb" stroke="#fff" stroke-width="1.4"/>` +
+      `<text x="${lx.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="700" fill="#2563eb">${nowDegLbl}</text>`;
+  } else {
+    const before = anchorMs < cyc.enterMs;
+    const ex = before ? padL + 6 : W - padR - 6;
+    const ey = Math.max(padT + 10, Math.min(H - padB - 10, yOf(nowS.decl)));
+    const anchor = before ? "start" : "end";
+    const arrow = before ? "← " : " →";
+    liveSvg =
+      `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="4" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>` +
+      `<text x="${(before ? ex + 7 : ex - 7).toFixed(1)}" y="${(ey + 3).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="700" fill="#2563eb">${before ? arrow + nowDegLbl : nowDegLbl + arrow}</text>`;
   }
 
   const svgHtml =
@@ -3837,8 +3884,16 @@ function renderMercuryRxBox() {
     ? `<span>☿ ${fmtSwapped(nowS.lon)} · ${fmtDecl(nowS.decl)}</span><span>${nowS.speed < 0 ? "Retrograde" : "Direct"}</span>`
     : `<span>☿ ${fmtSwapped(nowS.lon)} · ${fmtDecl(nowS.decl)}</span><span>Outside cycle window</span>`;
 
+  box.dataset.rxMs = String(cyc.rxMs);
   box.innerHTML =
-    `<div class="merc-rx-head"><span>☿ Mercury Retrograde</span><span class="merc-rx-badge">${phaseLabel}</span></div>` +
+    `<div class="merc-rx-head">` +
+      `<span>☿ Mercury Retrograde</span>` +
+      `<span class="merc-rx-nav">` +
+        `<button type="button" data-merc-nav="-1" title="Previous Station Rx">◀</button>` +
+        `<span class="merc-rx-badge">${phaseLabel}</span>` +
+        `<button type="button" data-merc-nav="1" title="Next Station Rx">▶</button>` +
+      `</span>` +
+    `</div>` +
     `<div class="merc-rx-now">${nowNote}</div>` +
     `<div class="merc-rx-chart-wrap">${svgHtml}` +
       `<div class="merc-rx-legend"><span>--- Shadow</span><span>━━ Retrograde</span><span>☉ Cazimi</span><span>● Selected Date</span></div>` +
@@ -5193,6 +5248,20 @@ document.getElementById("mercRxBtn").addEventListener("click", e => {
   e.currentTarget.classList.toggle("active", mercRxOpen);
   e.currentTarget.setAttribute("aria-pressed", String(mercRxOpen));
   renderMercuryRxBox();
+});
+
+document.getElementById("mercRxBox").addEventListener("click", e => {
+  const btn = e.target.closest("[data-merc-nav]");
+  if (!btn) return;
+  const dir = Number(btn.dataset.mercNav);
+  const refRxMs = Number(e.currentTarget.dataset.rxMs) || viewDate.getTime();
+  const targetMs = findAdjacentMercuryRxMs(refRxMs, dir);
+  if (targetMs !== null) {
+    viewDate = new Date(targetMs);
+    calYear = viewDate.getUTCFullYear();
+    calMonth = viewDate.getUTCMonth();
+    renderAll();
+  }
 });
 
 document.getElementById("lunarAspectBtn").addEventListener("click", e => {
