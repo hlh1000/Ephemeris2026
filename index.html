@@ -1012,7 +1012,7 @@ try {
   await swe.initSwissEph();
 } catch (err) {
   const hint = location.protocol === "file:"
-    ? "Open ephemeris_v1.6.18.html for direct file:// use, or serve this folder over HTTP."
+    ? "Open ephemeris_v1.6.18.1.html for direct file:// use, or serve this folder over HTTP."
     : String(err?.message || err);
   document.getElementById("t").textContent = "Swiss Ephemeris failed to load";
   document.getElementById("r").innerHTML = `<tr><td colspan="4">${hint}</td></tr>`;
@@ -1051,7 +1051,10 @@ function setLanguage(code, skipRender) {
   applyStaticI18n();
   updateTextureEffect();
   reRenderTarotList();
-  if (!skipRender) renderAll();
+  if (!skipRender) {
+    renderAll();
+    setTimeout(__syncAndroidWidget, 0);
+  }
 }
 
 const BASE_BODIES = [
@@ -1555,7 +1558,7 @@ function ascendantGMT(dt, latDeg, lonDeg) {
   const lst = rad(n360(gmst + lonDeg));
   const eps = rad(23.439291 - 0.0130042 * T);
   const lat = rad(latDeg);
-  return n360(deg(Math.atan2(-Math.cos(lst), Math.sin(lst) * Math.cos(eps) + Math.tan(lat) * Math.sin(eps))));
+  return n360(deg(Math.atan2(Math.cos(lst), -(Math.sin(lst) * Math.cos(eps) + Math.tan(lat) * Math.sin(eps)))));
 }
 
 function splitLon(lon) {
@@ -3997,14 +4000,30 @@ function buildWidgetSchedule14d(nowDt) {
     }
   }
   const hasC = Boolean(hasUserCoords && coords && typeof coords.lat === "number" && typeof coords.lon === "number");
+  const hours = [];
+  try {
+    const baseMs = nowDt.getTime() - 86400 * 1000;
+    for (let d = 0; d < 16; d++) {
+      const probe = new Date(baseMs + d * 86400 * 1000);
+      const ph = computePlanetaryHours(probe);
+      if (ph && typeof ph.sunriseMs === "number" && typeof ph.sunsetMs === "number" && ph.dayRuler) {
+        const rIdx = CHALDEAN_HOURS_ORDER.indexOf(ph.dayRuler);
+        if (rIdx >= 0 && (!hours.length || Math.abs(ph.sunriseMs - hours[hours.length - 1][0]) > 43200000)) {
+          hours.push([Math.round(ph.sunriseMs), Math.round(ph.sunsetMs), rIdx]);
+        }
+      }
+    }
+  } catch (_) {}
   return {
-    v: 1,
+    v: 2,
     genMs: nowDt.getTime(),
+    lang: currentLang || "en",
     hasCoords: hasC,
     lat: hasC ? Number(coords.lat.toFixed(4)) : 0,
     lon: hasC ? Number(coords.lon.toFixed(4)) : 0,
     loc: activeLocName || "",
-    events
+    events,
+    hours
   };
 }
 
@@ -4108,7 +4127,7 @@ function maybeTriggerInAppReview() {
 function exportSettingsJson() {
   const payload = {
     app: "skyphemeris",
-    version: "1.6.18",
+    version: "1.6.18.1",
     exportedAt: new Date().toISOString(),
     coords: hasUserCoords ? coords : null,
     activeLocName,
