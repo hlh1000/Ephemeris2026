@@ -130,16 +130,16 @@ body::before{
 }
 .merc-rx-rows{display:flex;flex-direction:column;gap:2px}
 .merc-rx-row{
-  display:grid;grid-template-columns:1.15fr 1.15fr auto;gap:6px;align-items:center;
-  padding:3px 6px;border-radius:4px;font-size:11px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,76px);gap:4px;align-items:center;
+  padding:3px 4px;border-radius:4px;font-size:10.5px;
   border:1px solid transparent;
 }
 .merc-rx-row.current{
   border-color:var(--accent-border);background:rgba(128,128,128,.12);font-weight:700;
 }
-.merc-rx-lbl{white-space:nowrap}
-.merc-rx-dt{font-family:monospace;font-size:10.5px;text-align:center;white-space:nowrap}
-.merc-rx-pos{font-family:monospace;font-size:10.5px;text-align:right;white-space:nowrap;opacity:.92}
+.merc-rx-lbl{min-width:0;white-space:normal;overflow-wrap:break-word;line-height:1.15}
+.merc-rx-dt{font-family:monospace;font-size:9.5px;text-align:center;white-space:nowrap}
+.merc-rx-pos{min-width:0;font-family:monospace;font-size:9.5px;text-align:right;white-space:normal;line-height:1.15;opacity:.92}
 .merc-rx-legend{
   display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
   font-size:9.5px;opacity:.78;margin-top:3px;
@@ -600,8 +600,8 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
   <div class="win">
     <div class="bar"><span>&nbsp;</span></div>
     <div class="sub-bar">
-      <button id="tarotBtn" type="button">Tarot</button>
-      <button id="copySkyBtn" type="button" title="Copy clean plain-text sky summary">Copy Sky</button>
+      <button id="tarotBtn" type="button" data-i18n="tarot">Tarot</button>
+      <button id="copySkyBtn" type="button" title="Copy clean plain-text sky summary" data-i18n="copySky">Copy Sky</button>
       <span id="copySkyMsg" class="copy-msg" aria-live="polite"></span>
     </div>
     <div id="tarotList" class="tarot-list" aria-live="polite"></div>
@@ -619,9 +619,9 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
       <table class="p2p-tbl">
         <thead>
           <tr>
-            <th>Pair</th>
-            <th style="text-align:center">Aspect</th>
-            <th style="text-align:right">Time</th>
+            <th data-i18n="colPair">Pair</th>
+            <th style="text-align:center" data-i18n="colAspect">Aspect</th>
+            <th style="text-align:right" data-i18n="colTime">Time</th>
             <th style="width:32px;text-align:right" aria-label="Calendar">.ics</th>
           </tr>
         </thead>
@@ -638,26 +638,26 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
       <div class="nav">
         <button id="prevBtn" type="button" title="Step Back">◀</button>
         <select id="unit" aria-label="Time step">
-          <option value="3600000">1 Hour</option>
-          <option value="86400000" selected>1 Day</option>
-          <option value="604800000">1 Week</option>
+          <option value="3600000" data-i18n="unitHour">1 Hour</option>
+          <option value="86400000" selected data-i18n="unitDay">1 Day</option>
+          <option value="604800000" data-i18n="unitWeek">1 Week</option>
         </select>
         <button id="nextBtn" type="button" title="Step Forward">▶</button>
-        <button id="calToggleBtn" class="cal-btn" type="button" title="Pick Day, Month & Year">Calendar</button>
-        <button id="nowBtn" class="refresh-btn" type="button">Refresh</button>
+        <button id="calToggleBtn" class="cal-btn" type="button" title="Pick Day, Month & Year" data-i18n="calendar">Calendar</button>
+        <button id="nowBtn" class="refresh-btn" type="button" data-i18n="refresh">Refresh</button>
         <button id="lunarAspectBtn" class="lunar-btn" type="button" title="Show Applying Lunar Aspects">🌙</button>
       </div>
       <div class="aspect-actions">
-        <button id="hoursBtn" class="hours-btn" type="button" title="Chaldean Planetary Hours (Sunrise & Sunset)" aria-pressed="false">Hrs</button>
+        <button id="hoursBtn" class="hours-btn" type="button" title="Chaldean Planetary Hours (Sunrise & Sunset)" aria-pressed="false" data-i18n="hrs">Hrs</button>
         <button id="mercRxBtn" class="merc-rx-btn" type="button" title="Mercury Retrograde Cycle &amp; Sky Path" aria-pressed="false" aria-label="Mercury Retrograde Cycle">☿</button>
-        <button id="enclosureBtn" class="enclosure-btn" type="button" title="Malefic & Benefic Enclosures">Enclosure</button>
-        <button id="p2pAspectBtn" class="p2p-btn" type="button" title="Aspects">Aspects</button>
+        <button id="enclosureBtn" class="enclosure-btn" type="button" title="Malefic & Benefic Enclosures" data-i18n="enclosure">Enclosure</button>
+        <button id="p2pAspectBtn" class="p2p-btn" type="button" title="Aspects" data-i18n="aspects">Aspects</button>
       </div>
     </div>
 
     <div id="calPop" class="cal-pop" aria-label="Calendar picker">
       <div class="cal-head">
-        <span id="calSummary" style="font-size:12px;font-weight:600">Select Date</span>
+        <span id="calSummary" style="font-size:12px;font-weight:600" data-i18n="selectDate">Select Date</span>
         <select id="calYearSel" aria-label="Select year (1900–2200)"></select>
       </div>
       <div id="calMonths" class="cal-months"></div>
@@ -673,8 +673,8 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
         <thead>
           <tr>
             <th class="g">#</th>
-            <th>Planet</th>
-            <th>Position</th>
+            <th data-i18n="colPlanet">Planet</th>
+            <th data-i18n="colPosition">Position</th>
             <th id="modeColHdr" class="mode-toggle" style="text-align:right" title="Tap to toggle Speed / Decan / Tarot Card / Witnesses / Hard Angle">Speed/d</th>
           </tr>
         </thead>
@@ -682,27 +682,27 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
       </table>
     </div>
     <div class="foot">
-      <button id="themeToggleBtn" class="theme-btn" type="button" aria-expanded="false">Theme</button>
+      <button id="themeToggleBtn" class="theme-btn" type="button" aria-expanded="false" data-i18n="theme">Theme</button>
       <div class="foot-right">
         <select id="themeSel" aria-label="Theme">
-          <option value="t-minimal" selected>Clean Minimal</option>
-          <option value="t-ethereal">Ethereal</option>
-          <option value="t-win98">Win98 Classic</option>
+          <option value="t-minimal" selected data-i18n="themeMinimal">Clean Minimal</option>
+          <option value="t-ethereal" data-i18n="themeEthereal">Ethereal</option>
+          <option value="t-win98" data-i18n="themeWin98">Win98 Classic</option>
         </select>
         <button id="helpToggleBtn" class="help-btn" type="button" title="Symbol, Dignity & Toolbar Key" aria-expanded="false" aria-label="Symbol and Dignity Key">?</button>
       </div>
     </div>
     <div id="themeDrawer" class="theme-drawer" aria-label="Theme sliders">
       <div class="slider-row">
-        <span class="slider-lbl">Tone (2× reset)</span>
+        <span class="slider-lbl" data-i18n="toneLabel">Tone (2× reset)</span>
         <input id="hueSlider" class="hue-slider" type="range" min="0" max="360" step="1" value="0" aria-label="Theme tone slider">
       </div>
       <div class="slider-row">
-        <span class="slider-lbl">Transparency</span>
+        <span class="slider-lbl" data-i18n="transparencyLabel">Transparency</span>
         <input id="glossSlider" class="hue-slider" type="range" min="0" max="100" step="1" value="0" aria-label="Dynamic transparency slider">
       </div>
       <div class="slider-row">
-        <span class="slider-lbl">Rounding</span>
+        <span class="slider-lbl" data-i18n="roundingLabel">Rounding</span>
         <input id="radiusSlider" class="hue-slider" type="range" min="0" max="24" step="1" value="12" aria-label="Corner rounding slider">
       </div>
       <div class="slider-row">
@@ -710,17 +710,27 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
         <input id="textureSlider" class="hue-slider" type="range" min="0" max="100" step="1" value="0" aria-label="Background wave dither and celestial flurry snow slider">
       </div>
       <div class="slider-row">
-        <span class="slider-lbl">Text Size</span>
+        <span class="slider-lbl" data-i18n="textSize">Text Size</span>
         <div style="display:flex;gap:4px">
-          <button type="button" id="textNormBtn" class="node-opt active">Normal</button>
-          <button type="button" id="textLgBtn" class="node-opt">Large (A+)</button>
+          <button type="button" id="textNormBtn" class="node-opt active" data-i18n="textNormal">Normal</button>
+          <button type="button" id="textLgBtn" class="node-opt" data-i18n="textLarge">Large (A+)</button>
         </div>
       </div>
       <div class="slider-row">
-        <span class="slider-lbl">Local Backup</span>
+        <span class="slider-lbl" data-i18n="languageLabel">Language</span>
+        <select id="langSel" aria-label="Language">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="pt">Português (BR)</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+        </select>
+      </div>
+      <div class="slider-row">
+        <span class="slider-lbl" data-i18n="localBackup">Local Backup</span>
         <div style="display:flex;gap:4px;align-items:center">
-          <button type="button" id="exportJsonBtn">Export</button>
-          <button type="button" id="importJsonBtn">Import</button>
+          <button type="button" id="exportJsonBtn" data-i18n="exportBtn">Export</button>
+          <button type="button" id="importJsonBtn" data-i18n="importBtn">Import</button>
           <span id="backupMsg" class="copy-msg" aria-live="polite"></span>
           <input id="importJsonFile" type="file" accept="application/json,.json" style="display:none">
         </div>
@@ -728,14 +738,14 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
     </div>
     <div id="helpDrawer" class="help-drawer" aria-label="Symbol, Dignity and Toolbar Key">
       <div class="help-pref-row">
-        <span><b>Lunar Node (☊):</b></span>
+        <span><b data-i18n="lunarNode">Lunar Node (☊):</b></span>
         <div style="display:flex;gap:4px">
-          <button type="button" id="nodeTrueBtn" class="node-opt active" data-node="true">True ☊</button>
-          <button type="button" id="nodeMeanBtn" class="node-opt" data-node="mean">Mean ☊</button>
+          <button type="button" id="nodeTrueBtn" class="node-opt active" data-node="true" data-i18n="trueNode">True ☊</button>
+          <button type="button" id="nodeMeanBtn" class="node-opt" data-node="mean" data-i18n="meanNode">Mean ☊</button>
         </div>
       </div>
       <div>
-        <div class="help-sec-title">Toolbar &amp; Interactive Controls</div>
+        <div class="help-sec-title" data-i18n="helpToolbarTitle">Toolbar &amp; Interactive Controls</div>
         <div class="help-grid">
           <div class="help-item"><b>Tap any Planet row:</b> Expand traditional essential dignities, sect, hayz &amp; conditions.</div>
           <div class="help-item"><b>Tap Speed/d header:</b> Cycle <code>Speed/d → Decan → Tarot Card → Witnesses → Hard Angle</code>.</div>
@@ -749,7 +759,7 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
         </div>
       </div>
       <div>
-        <div class="help-sec-title">Glyphs &amp; Traditional Dignities Key</div>
+        <div class="help-sec-title" data-i18n="helpGlyphsTitle">Glyphs &amp; Traditional Dignities Key</div>
         <div class="help-grid">
           <div class="help-item"><b>Planets:</b> <code>☉</code> Sun · <code>☽</code> Moon · <code>☿</code> Mercury · <code>♀</code> Venus · <code>♂</code> Mars · <code>♃</code> Jupiter · <code>♄</code> Saturn · <code>♅</code> Uranus · <code>♆</code> Neptune · <code>♇</code> Pluto · <code>☊</code> North Node · <code>⊕</code> Lot of Fortune</div>
           <div class="help-item"><b>Aspects:</b> <code>☌</code> Conjunct (0°) · <code>⚹</code> Sextile (60°) · <code>□</code> Square (90°) · <code>△</code> Trine (120°) · <code>☍</code> Opposition (180°)</div>
@@ -766,14 +776,14 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
 
   <!-- PANEL 2: Ephemeris (-6M .. Current .. +5M) + Magnifying Glass + Year Selector + Outer + Eclipse Toggle + Refresh -->
   <div class="win">
-    <div class="bar"><span>Ephemeris</span><span>[00:00 GMT]</span></div>
+    <div class="bar"><span data-i18n="ephemeris">Ephemeris</span><span>[00:00 GMT]</span></div>
     <div class="m-bar">
       <button id="zoomBtn" class="zoom-btn" type="button" title="Magnify Highlighted Row (4 + 3 / 4 + 4)" aria-pressed="false">🔍</button>
       <div class="nav">
         <select id="gridYearSel" aria-label="Select grid year (1900–2200)"></select>
-        <button id="outerPlanetsBtn" class="outer-btn" type="button" title="Toggle Outer Planets (Uranus, Neptune, Pluto)" aria-pressed="false">Outer</button>
+        <button id="outerPlanetsBtn" class="outer-btn" type="button" title="Toggle Outer Planets (Uranus, Neptune, Pluto)" aria-pressed="false" data-i18n="outer">Outer</button>
         <button id="eclipseBtn" class="eclipse-btn" type="button" title="Toggle Eclipse & North Node View" aria-pressed="false">🌔</button>
-        <button id="gridRefreshBtn" type="button" title="Return to Current Month on First Table">Refresh</button>
+        <button id="gridRefreshBtn" type="button" title="Return to Current Month on First Table" data-i18n="refresh">Refresh</button>
       </div>
     </div>
     <div id="monthPills" class="m-pills"></div>
@@ -936,11 +946,45 @@ try {
   await swe.initSwissEph();
 } catch (err) {
   const hint = location.protocol === "file:"
-    ? "Open ephemeris_v1.6.14.html for direct file:// use, or serve this folder over HTTP."
+    ? "Open ephemeris_v1.6.15.html for direct file:// use, or serve this folder over HTTP."
     : String(err?.message || err);
   document.getElementById("t").textContent = "Swiss Ephemeris failed to load";
   document.getElementById("r").innerHTML = `<tr><td colspan="4">${hint}</td></tr>`;
   throw err;
+}
+
+const I18N = {"en":{"tarot":"Tarot","copySky":"Copy Sky","copied":"Copied ✓","copyFailed":"Copy failed","unitHour":"1 Hour","unitDay":"1 Day","unitWeek":"1 Week","calendar":"Calendar","refresh":"Refresh","hrs":"Hrs","enclosure":"Enclosure","aspects":"Aspects","outer":"Outer","selectDate":"Select Date","colPlanet":"Planet","colPosition":"Position","colSpeed":"Speed/d","colDecan":"Decan","colCard":"Tarot Card","colWitness":"Witnesses","colHardAngle":"Hard Angle","colPair":"Pair","colAspect":"Aspect","colTime":"Time","colDay":"Day","ephemeris":"Ephemeris","theme":"Theme","themeMinimal":"Clean Minimal","themeEthereal":"Ethereal","themeWin98":"Win98 Classic","toneLabel":"Tone (2× reset)","transparencyLabel":"Transparency","roundingLabel":"Rounding","bgOff":"Background: Off","bgDither":"Background: Dither","bgFlurry":"Background: Flurry","textSize":"Text Size","textNormal":"Normal","textLarge":"Large (A+)","languageLabel":"Language","localBackup":"Local Backup","exportBtn":"Export","importBtn":"Import","exported":"Exported ✓","restored":"Restored ✓","invalidFile":"Invalid file","lunarNode":"Lunar Node (☊):","trueNode":"True ☊","meanNode":"Mean ☊","risingAsc":"Rising (ASC)","lotOfFortune":"Lot of Fortune","defaultSet":"Default · Set","quickCity":"Quick city preset…","placeLabel":"Place label","setBtn":"Set","saveBtn":"Save","gpsBtn":"GPS","showFortune":"Show Lot of Fortune (⊕)","dayTag":"Day","nightTag":"Night","boundPrefix":"Bound","Sun":"Sun","Moon":"Moon","Mercury":"Mercury","Venus":"Venus","Mars":"Mars","Jupiter":"Jupiter","Saturn":"Saturn","Uranus":"Uranus","Neptune":"Neptune","Pluto":"Pluto","Conjunction":"Conjunction","Sextile":"Sextile","Square":"Square","Trine":"Trine","Opposition":"Opposition","voidOfCourse":"Void of Course","noLunarAspect":"No lunar aspect within 30d","noAspectsFound":"No aspects or ingresses found","solarEclipse":"Solar Eclipse","lunarEclipse":"Lunar Eclipse","dayOf":"Day of","nowPrefix":"Now:","dayHoursHdr":"Day Hours (1–12)","nightHoursHdr":"Night Hours (1–12)","polarDayNight":"Polar day/night — no local sunrise/sunset for","mercRxTitle":"Mercury Retrograde","phaseUpcoming":"Upcoming","phasePreShadow":"Pre-Shadow","phaseRetrograde":"Retrograde","phasePostShadow":"Post-Shadow","phaseCompleted":"Completed","mercDirect":"Direct","mercOutside":"Outside cycle window","mercEnter":"Enter Shadow","mercRx":"Retrograde (Rx)","mercCazimi":"Cazimi (☉)","mercDirectStn":"Direct Station","mercLeave":"Leave Shadow","mercLegendShadow":"--- Shadow","mercLegendRx":"━━ Retrograde","mercLegendCaz":"☉ Cazimi","mercLegendSel":"● Selected Date","maleficEnclosure":"Malefic Enclosure","beneficEnclosure":"Benefic Enclosure","noEnclosure":"No active or upcoming enclosure.","condDomicile":"Domicile","condExaltation":"Exaltation","condDetriment":"Detriment","condFall":"Fall","condTriplicity":"Triplicity","condBound":"Bound","condDecan":"Decan (Face)","condPeregrine":"Peregrine","condFeral":"Feral","condOfSect":"Of Sect","condOutOfSect":"Out of Sect","condHayz":"Hayz","condCombust":"Combust","condUnderBeams":"Under the Beams","condInChariot":"In Chariot","condStationary":"Stationary","condRetrograde":"Retrograde","condSwift":"Swift","condSlow":"Slow","condViaCombusta":"Via Combusta","condOOB":"Out of Bounds","helpToolbarTitle":"Toolbar & Interactive Controls","helpGlyphsTitle":"Glyphs & Traditional Dignities Key"},"es":{"tarot":"Tarot","copySky":"Copiar Cielo","copied":"Copiado ✓","copyFailed":"Error al copiar","unitHour":"1 Hora","unitDay":"1 Día","unitWeek":"1 Semana","calendar":"Calendario","refresh":"Actualizar","hrs":"Hrs","enclosure":"Encierro","aspects":"Aspectos","outer":"Ext.","selectDate":"Elegir Fecha","colPlanet":"Planeta","colPosition":"Posición","colSpeed":"Vel./d","colDecan":"Decanato","colCard":"Carta Tarot","colWitness":"Testigos","colHardAngle":"Ángulo Duro","colPair":"Par","colAspect":"Aspecto","colTime":"Hora","colDay":"Día","ephemeris":"Efemérides","theme":"Tema","themeMinimal":"Minimal Limpio","themeEthereal":"Etéreo","themeWin98":"Win98 Clásico","toneLabel":"Tono (2× restab.)","transparencyLabel":"Transparencia","roundingLabel":"Redondeo","bgOff":"Fondo: No","bgDither":"Fondo: Tramado","bgFlurry":"Fondo: Ráfaga","textSize":"Tamaño Texto","textNormal":"Normal","textLarge":"Grande (A+)","languageLabel":"Idioma","localBackup":"Respaldo Local","exportBtn":"Exportar","importBtn":"Importar","exported":"Exportado ✓","restored":"Restaurado ✓","invalidFile":"Archivo inválido","lunarNode":"Nodo Lunar (☊):","trueNode":"Verd. ☊","meanNode":"Medio ☊","risingAsc":"Ascendente (ASC)","lotOfFortune":"Parte de la Fortuna","defaultSet":"Predet. · Fijado","quickCity":"Ciudad rápida…","placeLabel":"Nombre del lugar","setBtn":"Fijar","saveBtn":"Guardar","gpsBtn":"GPS","showFortune":"Mostrar Parte de la Fortuna (⊕)","dayTag":"Día","nightTag":"Noche","boundPrefix":"Término","Sun":"Sol","Moon":"Luna","Mercury":"Mercurio","Venus":"Venus","Mars":"Marte","Jupiter":"Júpiter","Saturn":"Saturno","Uranus":"Urano","Neptune":"Neptuno","Pluto":"Plutón","Conjunction":"Conjunción","Sextile":"Sextil","Square":"Cuadratura","Trine":"Trígono","Opposition":"Oposición","voidOfCourse":"Luna Vacía de Curso","noLunarAspect":"Sin aspecto lunar en 30d","noAspectsFound":"Sin aspectos ni ingresos","solarEclipse":"Eclipse Solar","lunarEclipse":"Eclipse Lunar","dayOf":"Día de","nowPrefix":"Ahora:","dayHoursHdr":"Horas Diurnas (1–12)","nightHoursHdr":"Horas Nocturnas (1–12)","polarDayNight":"Día/noche polar — sin orto/ocaso local para","mercRxTitle":"Mercurio Retrógrado","phaseUpcoming":"Próximo","phasePreShadow":"Presombra","phaseRetrograde":"Retrógrado","phasePostShadow":"Postsombra","phaseCompleted":"Completado","mercDirect":"Directo","mercOutside":"Fuera del ciclo","mercEnter":"Entra en Sombra","mercRx":"Retrógrado (Rx)","mercCazimi":"Cazimi (☉)","mercDirectStn":"Estación Directa","mercLeave":"Sale de Sombra","mercLegendShadow":"--- Sombra","mercLegendRx":"━━ Retrógrado","mercLegendCaz":"☉ Cazimi","mercLegendSel":"● Fecha Elegida","maleficEnclosure":"Encierro Maléfico","beneficEnclosure":"Encierro Benéfico","noEnclosure":"Sin encierro activo o próximo.","condDomicile":"Domicilio","condExaltation":"Exaltación","condDetriment":"Detrimento","condFall":"Caída","condTriplicity":"Triplicidad","condBound":"Término","condDecan":"Decanato (Faz)","condPeregrine":"Peregrino","condFeral":"Feral","condOfSect":"En Secta","condOutOfSect":"Fuera de Secta","condHayz":"Hayz","condCombust":"Combusto","condUnderBeams":"Bajo los Rayos","condInChariot":"En Carroza","condStationary":"Estacionario","condRetrograde":"Retrógrado","condSwift":"Rápido","condSlow":"Lento","condViaCombusta":"Vía Combusta","condOOB":"Fuera de Límites","helpToolbarTitle":"Barra y Controles Interactivos","helpGlyphsTitle":"Clave de Glifos y Dignidades"},"pt":{"tarot":"Tarô","copySky":"Copiar Céu","copied":"Copiado ✓","copyFailed":"Falha ao copiar","unitHour":"1 Hora","unitDay":"1 Dia","unitWeek":"1 Semana","calendar":"Calendário","refresh":"Atualizar","hrs":"Hrs","enclosure":"Cerco","aspects":"Aspectos","outer":"Exter.","selectDate":"Escolher Data","colPlanet":"Planeta","colPosition":"Posição","colSpeed":"Vel./dia","colDecan":"Decanato","colCard":"Carta Tarô","colWitness":"Testem.","colHardAngle":"Âng. Tenso","colPair":"Par","colAspect":"Aspecto","colTime":"Hora","colDay":"Dia","ephemeris":"Efemérides","theme":"Tema","themeMinimal":"Minimal Limpo","themeEthereal":"Etéreo","themeWin98":"Win98 Clássico","toneLabel":"Tom (2× reset)","transparencyLabel":"Transparência","roundingLabel":"Arredond.","bgOff":"Fundo: Desl.","bgDither":"Fundo: Retícula","bgFlurry":"Fundo: Neblina","textSize":"Tam. Texto","textNormal":"Normal","textLarge":"Grande (A+)","languageLabel":"Idioma","localBackup":"Backup Local","exportBtn":"Exportar","importBtn":"Importar","exported":"Exportado ✓","restored":"Restaurado ✓","invalidFile":"Arquivo inválido","lunarNode":"Nodo Lunar (☊):","trueNode":"Verd. ☊","meanNode":"Médio ☊","risingAsc":"Ascendente (ASC)","lotOfFortune":"Parte da Fortuna","defaultSet":"Padrão · Def.","quickCity":"Cidade rápida…","placeLabel":"Nome do local","setBtn":"Def.","saveBtn":"Salvar","gpsBtn":"GPS","showFortune":"Exibir Parte da Fortuna (⊕)","dayTag":"Dia","nightTag":"Noite","boundPrefix":"Termo","Sun":"Sol","Moon":"Lua","Mercury":"Mercúrio","Venus":"Vênus","Mars":"Marte","Jupiter":"Júpiter","Saturn":"Saturno","Uranus":"Urano","Neptune":"Netuno","Pluto":"Plutão","Conjunction":"Conjunção","Sextile":"Sextil","Square":"Quadratura","Trine":"Trígono","Opposition":"Oposição","voidOfCourse":"Fora de Curso","noLunarAspect":"Sem aspecto lunar em 30d","noAspectsFound":"Sem aspectos ou ingressos","solarEclipse":"Eclipse Solar","lunarEclipse":"Eclipse Lunar","dayOf":"Dia de","nowPrefix":"Agora:","dayHoursHdr":"Horas Diurnas (1–12)","nightHoursHdr":"Horas Noturnas (1–12)","polarDayNight":"Dia/noite polar — sem nascer/pôr do sol local em","mercRxTitle":"Mercúrio Retrógrado","phaseUpcoming":"Próximo","phasePreShadow":"Pré-Sombra","phaseRetrograde":"Retrógrado","phasePostShadow":"Pós-Sombra","phaseCompleted":"Concluído","mercDirect":"Direto","mercOutside":"Fora da janela do ciclo","mercEnter":"Entra na Sombra","mercRx":"Retrógrado (Rx)","mercCazimi":"Cazimi (☉)","mercDirectStn":"Estação Direta","mercLeave":"Sai da Sombra","mercLegendShadow":"--- Sombra","mercLegendRx":"━━ Retrógrado","mercLegendCaz":"☉ Cazimi","mercLegendSel":"● Data Selecionada","maleficEnclosure":"Cerco Maléfico","beneficEnclosure":"Cerco Benéfico","noEnclosure":"Nenhum cerco ativo ou próximo.","condDomicile":"Domicílio","condExaltation":"Exaltação","condDetriment":"Detrimento","condFall":"Queda","condTriplicity":"Triplicidade","condBound":"Termo","condDecan":"Decanato (Face)","condPeregrine":"Peregrino","condFeral":"Feral","condOfSect":"Em Seita","condOutOfSect":"Fora de Seita","condHayz":"Hayz","condCombust":"Combusto","condUnderBeams":"Sob os Raios","condInChariot":"Em Carruagem","condStationary":"Estacionário","condRetrograde":"Retrógrado","condSwift":"Rápido","condSlow":"Lento","condViaCombusta":"Via Combusta","condOOB":"Fora de Limites","helpToolbarTitle":"Barra e Controles Interativos","helpGlyphsTitle":"Legenda de Glifos e Dignidades"},"fr":{"tarot":"Tarot","copySky":"Copier Ciel","copied":"Copié ✓","copyFailed":"Échec copie","unitHour":"1 heure","unitDay":"1 jour","unitWeek":"1 sem.","calendar":"Calendrier","refresh":"Actualiser","hrs":"Hrs","enclosure":"Encadr.","aspects":"Aspects","outer":"Ext.","selectDate":"Choisir date","colPlanet":"Planète","colPosition":"Position","colSpeed":"Vit./j","colDecan":"Décan","colCard":"Carte Tarot","colWitness":"Témoins","colHardAngle":"Angle dur","colPair":"Paire","colAspect":"Aspect","colTime":"Heure","colDay":"Jour","ephemeris":"Éphémérides","theme":"Thème","themeMinimal":"Minimal Épuré","themeEthereal":"Éthéré","themeWin98":"Win98 Classique","toneLabel":"Teinte (2× réinit.)","transparencyLabel":"Transparence","roundingLabel":"Arrondi","bgOff":"Fond : Aucun","bgDither":"Fond : Trame","bgFlurry":"Fond : Nuée","textSize":"Taille texte","textNormal":"Normal","textLarge":"Grand (A+)","languageLabel":"Langue","localBackup":"Sauvegarde locale","exportBtn":"Exporter","importBtn":"Importer","exported":"Exporté ✓","restored":"Restauré ✓","invalidFile":"Fichier invalide","lunarNode":"Nœud lunaire (☊) :","trueNode":"Vrai ☊","meanNode":"Moyen ☊","risingAsc":"Ascendant (ASC)","lotOfFortune":"Part de Fortune","defaultSet":"Défaut · Définir","quickCity":"Ville rapide…","placeLabel":"Nom du lieu","setBtn":"Définir","saveBtn":"Enreg.","gpsBtn":"GPS","showFortune":"Afficher Part de Fortune (⊕)","dayTag":"Jour","nightTag":"Nuit","boundPrefix":"Terme","Sun":"Soleil","Moon":"Lune","Mercury":"Mercure","Venus":"Vénus","Mars":"Mars","Jupiter":"Jupiter","Saturn":"Saturne","Uranus":"Uranus","Neptune":"Neptune","Pluto":"Pluton","Conjunction":"Conjonction","Sextile":"Sextile","Square":"Carré","Trine":"Trigone","Opposition":"Opposition","voidOfCourse":"Lune Hors Cours","noLunarAspect":"Aucun aspect lunaire sous 30 j","noAspectsFound":"Aucun aspect ni ingress trouvé","solarEclipse":"Éclipse solaire","lunarEclipse":"Éclipse lunaire","dayOf":"Jour de","nowPrefix":"Maintenant :","dayHoursHdr":"Heures de jour (1–12)","nightHoursHdr":"Heures de nuit (1–12)","polarDayNight":"Jour/nuit polaire — aucun lever/coucher local pour","mercRxTitle":"Mercure rétrograde","phaseUpcoming":"À venir","phasePreShadow":"Pré-ombre","phaseRetrograde":"Rétrograde","phasePostShadow":"Post-ombre","phaseCompleted":"Terminé","mercDirect":"Direct","mercOutside":"Hors fenêtre du cycle","mercEnter":"Entrée ombre","mercRx":"Rétrograde (Rx)","mercCazimi":"Cazimi (☉)","mercDirectStn":"Station directe","mercLeave":"Sortie ombre","mercLegendShadow":"--- Ombre","mercLegendRx":"━━ Rétrograde","mercLegendCaz":"☉ Cazimi","mercLegendSel":"● Date choisie","maleficEnclosure":"Encadrement maléfique","beneficEnclosure":"Encadrement bénéfique","noEnclosure":"Aucun encadrement actif ou imminent.","condDomicile":"Domicile","condExaltation":"Exaltation","condDetriment":"Exil","condFall":"Chute","condTriplicity":"Triplicité","condBound":"Terme","condDecan":"Décan (Face)","condPeregrine":"Pérégrin","condFeral":"Féral","condOfSect":"En Secte","condOutOfSect":"Hors Secte","condHayz":"Hayz","condCombust":"Combuste","condUnderBeams":"Sous les Rayons","condInChariot":"En Char","condStationary":"Stationnaire","condRetrograde":"Rétrograde","condSwift":"Rapide","condSlow":"Lente","condViaCombusta":"Via Combusta","condOOB":"Hors limites","helpToolbarTitle":"Barre d'outils & commandes","helpGlyphsTitle":"Glyphes & dignités traditionnelles"},"de":{"tarot":"Tarot","copySky":"Himmel kop.","copied":"Kopiert ✓","copyFailed":"Kopieren fehlgeschlagen","unitHour":"1 Stunde","unitDay":"1 Tag","unitWeek":"1 Woche","calendar":"Kalender","refresh":"Aktual.","hrs":"Std","enclosure":"Einschl.","aspects":"Aspekte","outer":"Äuß.","selectDate":"Datum wählen","colPlanet":"Planet","colPosition":"Position","colSpeed":"Geschw./T","colDecan":"Dekan","colCard":"Tarotkarte","colWitness":"Zeugen","colHardAngle":"Harter Winkel","colPair":"Paar","colAspect":"Aspekt","colTime":"Zeit","colDay":"Tag","ephemeris":"Ephemeriden","theme":"Design","themeMinimal":"Klar Minimal","themeEthereal":"Ätherisch","themeWin98":"Win98 Klassik","toneLabel":"Farbton (2× Reset)","transparencyLabel":"Transparenz","roundingLabel":"Abrundung","bgOff":"Hintergrund: Aus","bgDither":"Hintergrund: Dither","bgFlurry":"Hintergrund: Flurry","textSize":"Textgröße","textNormal":"Normal","textLarge":"Groß (A+)","languageLabel":"Sprache","localBackup":"Lokale Sicherung","exportBtn":"Export","importBtn":"Import","exported":"Exportiert ✓","restored":"Wiederhergestellt ✓","invalidFile":"Ungültige Datei","lunarNode":"Mondknoten (☊):","trueNode":"Wahr ☊","meanNode":"Mittel ☊","risingAsc":"Aszendent (AC)","lotOfFortune":"Glückspunkt","defaultSet":"Standard · Gesetzt","quickCity":"Stadt-Schnellwahl…","placeLabel":"Ortsname","setBtn":"Setzen","saveBtn":"Speichern","gpsBtn":"GPS","showFortune":"Glückspunkt anzeigen (⊕)","dayTag":"Tag","nightTag":"Nacht","boundPrefix":"Grenze","Sun":"Sonne","Moon":"Mond","Mercury":"Merkur","Venus":"Venus","Mars":"Mars","Jupiter":"Jupiter","Saturn":"Saturn","Uranus":"Uranus","Neptune":"Neptun","Pluto":"Pluto","Conjunction":"Konjunktion","Sextile":"Sextil","Square":"Quadrat","Trine":"Trigon","Opposition":"Opposition","voidOfCourse":"Mond im Leerlauf","noLunarAspect":"Kein Mondaspekt in 30 T.","noAspectsFound":"Keine Aspekte oder Zeichenwechsel","solarEclipse":"Sonnenfinsternis","lunarEclipse":"Mondfinsternis","dayOf":"Tag von","nowPrefix":"Jetzt:","dayHoursHdr":"Tagstunden (1–12)","nightHoursHdr":"Nachtstunden (1–12)","polarDayNight":"Polartag/-nacht — kein lokaler Auf-/Untergang für","mercRxTitle":"Merkur rückläufig","phaseUpcoming":"Bevorstehend","phasePreShadow":"Vorschatten","phaseRetrograde":"Rückläufig","phasePostShadow":"Nachschatten","phaseCompleted":"Abgeschlossen","mercDirect":"Direktläufig","mercOutside":"Außerhalb des Zyklus","mercEnter":"Schatteneintritt","mercRx":"Rückläufig (Rx)","mercCazimi":"Cazimi (☉)","mercDirectStn":"Direktstation","mercLeave":"Schattenaustritt","mercLegendShadow":"--- Schatten","mercLegendRx":"━━ Rückläufig","mercLegendCaz":"☉ Cazimi","mercLegendSel":"● Gewähltes Datum","maleficEnclosure":"Übeltäter-Einschluss","beneficEnclosure":"Wohltäter-Einschluss","noEnclosure":"Kein aktiver oder kommender Einschluss.","condDomicile":"Domizil","condExaltation":"Erhöhung","condDetriment":"Exil","condFall":"Fall","condTriplicity":"Triplizität","condBound":"Grenze","condDecan":"Dekan (Gesicht)","condPeregrine":"Peregrin","condFeral":"Feral","condOfSect":"In Sekte","condOutOfSect":"Außer Sekte","condHayz":"Hayz","condCombust":"Verbrannt","condUnderBeams":"Unter Strahlen","condInChariot":"Im Streitwagen","condStationary":"Stationär","condRetrograde":"Rückläufig","condSwift":"Schnell","condSlow":"Langsam","condViaCombusta":"Via Combusta","condOOB":"Außer Grenzen","helpToolbarTitle":"Werkzeugleiste & Steuerung","helpGlyphsTitle":"Symbole & Klassische Würden"}};
+let currentLang = "en";
+function detectDefaultLang() {
+  try {
+    const saved = localStorage.getItem("planets_lang");
+    if (saved && I18N[saved]) return saved;
+  } catch (e) {}
+  const nav = (navigator.language || "en").toLowerCase();
+  if (nav.startsWith("es")) return "es";
+  if (nav.startsWith("pt")) return "pt";
+  if (nav.startsWith("fr")) return "fr";
+  if (nav.startsWith("de")) return "de";
+  return "en";
+}
+function tr(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || (I18N.en && I18N.en[key]) || key;
+}
+function applyStaticI18n() {
+  document.documentElement.lang = currentLang === "pt" ? "pt-BR" : currentLang;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.dataset.i18n;
+    if (k) el.textContent = tr(k);
+  });
+  const sel = document.getElementById("langSel");
+  if (sel) sel.value = currentLang;
+}
+function setLanguage(code, skipRender) {
+  currentLang = I18N[code] ? code : "en";
+  try { localStorage.setItem("planets_lang", currentLang); } catch (e) {}
+  applyStaticI18n();
+  updateTextureEffect();
+  if (!skipRender) renderAll();
 }
 
 const BASE_BODIES = [
@@ -1268,7 +1312,7 @@ function updateTextureEffect() {
   const lbl = document.getElementById("textureLbl");
 
   if (cleanVal === 0) {
-    if (lbl) lbl.textContent = "Background: Off";
+    if (lbl) lbl.textContent = tr("bgOff");
     root.setProperty("--tex-opacity", "0");
     root.setProperty("--tex-img", "none");
     return;
@@ -1279,7 +1323,7 @@ function updateTextureEffect() {
     const tNorm = cleanVal / 50;
     const url = renderWavyDitherUrl(tNorm, pal);
     const tilePx = Math.round(104 - tNorm * 24);
-    if (lbl) lbl.textContent = `Background: Wave ${Math.round(tNorm * 100)}%`;
+    if (lbl) lbl.textContent = `${tr("bgDither")} ${Math.round(tNorm * 100)}%`;
     root.setProperty("--tex-img", `url("${url}")`);
     root.setProperty("--tex-size", `${tilePx}px ${tilePx}px`);
     root.setProperty("--tex-render", "pixelated");
@@ -1289,7 +1333,7 @@ function updateTextureEffect() {
     const sNorm = (cleanVal - 50) / 50;
     const url = renderCelestialFlurryUrl(sNorm, pal);
     const tilePx = Math.round(215 - sNorm * 35);
-    if (lbl) lbl.textContent = `Background: Flurry ${Math.round(sNorm * 100)}%`;
+    if (lbl) lbl.textContent = `${tr("bgFlurry")} ${Math.round(sNorm * 100)}%`;
     root.setProperty("--tex-img", `url("${url}")`);
     root.setProperty("--tex-size", `${tilePx}px ${tilePx}px`);
     root.setProperty("--tex-render", "auto");
@@ -1744,8 +1788,8 @@ function renderEnclosureBox() {
   }
 
   document.getElementById("enclosureList").innerHTML =
-    renderGroup("Malefic Enclosure", maleficList, "No enclosure between Mars and Saturn today") +
-    renderGroup("Benefic Enclosure", beneficList, "No enclosure between Venus and Jupiter today");
+    renderGroup(tr("maleficEnclosure"), maleficList, tr("noEnclosure")) +
+    renderGroup(tr("beneficEnclosure"), beneficList, tr("noEnclosure"));
 }
 
 function fmtTopDateHeader(dt) {
@@ -2040,7 +2084,7 @@ function renderLunarAspects() {
 
   if (!items.length) {
     prevWrapEl.innerHTML = "";
-    heroEl.innerHTML = `<span class="lunar-hero-label">No lunar aspect within 30d</span>`;
+    heroEl.innerHTML = `<span class="lunar-hero-label">${tr("noLunarAspect")}</span>`;
     nextListEl.innerHTML = "";
     return;
   }
@@ -2055,7 +2099,7 @@ function renderLunarAspects() {
           `<span class="lunar-item-g">☽<span class="lunar-item-sup">${prevEv.moonSign}</span></span>` +
           `<span class="lunar-item-g">${prevEv.planetGlyph}<span class="lunar-item-sup">${prevEv.planetSign}</span></span>` +
         `</span>` +
-        `<span class="lunar-item-mid"><span class="lunar-item-desc">${prevEv.aspectName}</span></span>` +
+        `<span class="lunar-item-mid"><span class="lunar-item-desc">${tr(prevEv.aspectName)}</span></span>` +
         `<span class="lunar-item-time">${fmtBriefDateTime(prevEv.dt)}</span>` +
       `</div>`;
   } else {
@@ -2072,7 +2116,7 @@ function renderLunarAspects() {
     heroEl.innerHTML =
       `<div class="lunar-voc-row">` +
         `<span class="lunar-big-glyph">☽<span class="lunar-big-sup">${first.moonSign}</span></span>` +
-        `<span class="lunar-voc-text">Void of Course</span>` +
+        `<span class="lunar-voc-text">${tr("voidOfCourse")}</span>` +
       `</div>` +
       `<div class="lunar-hero-time">→ ${first.nextSignAbbr} · ${fmtBriefDateTime(first.dt)} <button type="button" class="ics-btn" data-lunar-ics="${icsIdx}" title="Export VoC window to Calendar (.ics)">.ics</button></div>`;
   } else {
@@ -2092,7 +2136,7 @@ function renderLunarAspects() {
         `<span class="lunar-big-glyph">☽<span class="lunar-big-sup">${first.moonSign}</span></span>` +
         `<span class="lunar-big-glyph">${first.planetGlyph}<span class="lunar-big-sup">${first.planetSign}</span></span>` +
       `</div>` +
-      `<div class="lunar-hero-label">${first.aspectName}</div>` +
+      `<div class="lunar-hero-label">${tr(first.aspectName)}</div>` +
       `<div class="lunar-hero-time">${fmtBriefDateTime(first.dt)} <button type="button" class="ics-btn" data-lunar-ics="${icsIdx}" title="Add aspect alert to Calendar (.ics)">.ics</button></div>` +
       heroIngressHtml;
   }
@@ -2116,7 +2160,7 @@ function renderLunarAspects() {
         `<span class="lunar-item-g">${ev.planetGlyph}<span class="lunar-item-sup">${ev.planetSign}</span></span>` +
       `</span>` +
       `<span class="lunar-item-mid">` +
-        `<span class="lunar-item-desc">${ev.aspectName}</span>` +
+        `<span class="lunar-item-desc">${tr(ev.aspectName)}</span>` +
         ingressLine +
       `</span>` +
       `<span class="lunar-item-right"><span class="lunar-item-time">${fmtBriefDateTime(ev.dt)}</span><button type="button" class="ics-btn" data-lunar-ics="${icsIdx}" title="Add alert to Calendar (.ics)">.ics</button></span>` +
@@ -2393,7 +2437,7 @@ function renderPlanetToPlanetAspects() {
   lastP2pIcsItems = [];
   const tbody = document.getElementById("p2pBody");
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="4">No aspects or ingresses found</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="4">${tr("noAspectsFound")}</td></tr>`;
     return;
   }
 
@@ -2422,7 +2466,7 @@ function renderPlanetToPlanetAspects() {
     }
     return `<tr${clsAttr}>` +
       `<td class="p2p-pair">${pairHtml}</td>` +
-      `<td class="p2p-asp">${ev.aspectName}</td>` +
+      `<td class="p2p-asp">${tr(ev.aspectName)}</td>` +
       `<td class="p2p-time">${fmtBriefDateTime(ev.dt)}</td>` +
       icsCell +
     `</tr>`;
@@ -2533,7 +2577,7 @@ function updateEclipseBanner() {
     banner.classList.remove("open");
     return;
   }
-  const label = near.type === "solar" ? "Solar Eclipse" : "Lunar Eclipse";
+  const label = near.type === "solar" ? tr("solarEclipse") : tr("lunarEclipse");
   document.getElementById("eclipseText").textContent = `${near.emoji} ${label}`;
   document.getElementById("eclipseLocalTime").textContent = near.time.toLocaleString([], {
     month: "short",
@@ -2547,11 +2591,11 @@ function updateEclipseBanner() {
 
 function updateModeHeader() {
   const hdr = document.getElementById("modeColHdr");
-  if (colMode === "speed") hdr.textContent = "Speed/d";
-  else if (colMode === "decan") hdr.textContent = "Decan";
-  else if (colMode === "card") hdr.textContent = "Tarot Card";
-  else if (colMode === "witness") hdr.textContent = "Witnesses";
-  else hdr.textContent = "Hard Angle";
+  if (colMode === "speed") hdr.textContent = tr("colSpeed");
+  else if (colMode === "decan") hdr.textContent = tr("colDecan");
+  else if (colMode === "card") hdr.textContent = tr("colCard");
+  else if (colMode === "witness") hdr.textContent = tr("colWitness");
+  else hdr.textContent = tr("colHardAngle");
 }
 
 let expandedPlanetName = null;
@@ -2660,12 +2704,12 @@ function computePlanetConditions(name, bodyId, lon, speed, dt, sunLon, ascLon, w
     const isCombust = sunDist < 8;
     const isUnderBeams = sunDist < 15 && !isCombust;
     if (isCombust) {
-      add(`Combust (${sunDist.toFixed(1)}°)`, "cond-bad");
+      add(`${tr("condCombust")} (${sunDist.toFixed(1)}°)`, "cond-bad");
     } else if (isUnderBeams) {
-      add(`Under the Beams (${sunDist.toFixed(1)}°)`, "cond-warn");
+      add(`${tr("condUnderBeams")} (${sunDist.toFixed(1)}°)`, "cond-warn");
     }
     if ((isCombust || isUnderBeams) && inDomicile) {
-      add("In Chariot", "cond-good");
+      add(tr("condInChariot"), "cond-good");
     }
   }
 
@@ -2673,16 +2717,16 @@ function computePlanetConditions(name, bodyId, lon, speed, dt, sunLon, ascLon, w
   if (name !== "Sun" && name !== "Moon") {
     const stn = STATION_THRESH[name] || 0.03;
     if (Math.abs(speed) < stn) {
-      add("Stationary", "cond-warn");
+      add(tr("condStationary"), "cond-warn");
     }
     if (speed < 0) {
-      add("Retrograde", "cond-bad");
+      add(tr("condRetrograde"), "cond-bad");
     }
   }
   const avg = AVG_SPEED[name];
   if (avg) {
-    if (Math.abs(speed) >= avg) add("Swift", "cond-good");
-    else add("Slow", "");
+    if (Math.abs(speed) >= avg) add(tr("condSwift"), "cond-good");
+    else add(tr("condSlow"), "");
   }
 
   // 3. Enclosed (reuse existing computeEnclosureForPair logic)
@@ -2698,8 +2742,8 @@ function computePlanetConditions(name, bodyId, lon, speed, dt, sunLon, ascLon, w
     ? computeEnclosureForPair(dt, "Benefic Enclosure", venusBody, jupiterBody)
         .filter(e => e.planetName === name && e.status === "active")
     : [];
-  if (encMal.length) add("Enclosed (Malefic)", "cond-bad");
-  if (encBen.length) add("Enclosed (Benefic)", "cond-good");
+  if (encMal.length) add(tr("maleficEnclosure"), "cond-bad");
+  if (encBen.length) add(tr("beneficEnclosure"), "cond-good");
 
   // 4. Essential Dignities & Debilities (traditional seven only)
   const isOuter = OUTER_NAMES.has(name);
@@ -2707,35 +2751,35 @@ function computePlanetConditions(name, bodyId, lon, speed, dt, sunLon, ascLon, w
     const inExalt = SIGN_EXALTATION[signIdx] === name;
     const inDetr = SIGN_DETRIMENT[signIdx] === name;
     const inFall = SIGN_FALL[signIdx] === name;
-    if (inDomicile) add("Domicile", "cond-good");
-    if (inExalt) add("Exaltation", "cond-good");
-    if (inDetr) add("Detriment", "cond-bad");
-    if (inFall) add("Fall", "cond-bad");
+    if (inDomicile) add(tr("condDomicile"), "cond-good");
+    if (inExalt) add(tr("condExaltation"), "cond-good");
+    if (inDetr) add(tr("condDetriment"), "cond-bad");
+    if (inFall) add(tr("condFall"), "cond-bad");
 
     const tripRulers = ELEMENT_TRIPLICITY[elemIdx] || [];
     const isTripRuler = tripRulers.includes(name);
     if (isTripRuler) {
-      const role = tripRulers[0] === name ? "Day" : tripRulers[1] === name ? "Night" : "Part.";
-      add(`Triplicity (${role})`, "cond-good");
+      const role = tripRulers[0] === name ? tr("dayTag") : tripRulers[1] === name ? tr("nightTag") : "Part.";
+      add(`${tr("condTriplicity")} (${role})`, "cond-good");
     }
 
     const boundRuler = getEgyptianBoundRuler(signIdx, degInSign);
     const inOwnBound = boundRuler === name;
     if (inOwnBound) {
-      add("Bound", "cond-good");
+      add(tr("condBound"), "cond-good");
     }
 
     const faceIdx = (signIdx * 3 + Math.floor(degInSign / 10)) % 7;
     const faceRuler = CHALDEAN_ORDER[faceIdx];
     const inOwnDecan = faceRuler === name;
     if (inOwnDecan) {
-      add("Decan (Face)", "cond-good");
+      add(tr("condDecan"), "cond-good");
     }
 
     // Peregrine: lacks essential dignity (domicile, exaltation, triplicity, bound, or decan/face).
     // Detriment and Fall do NOT prevent a planet from being peregrine.
     if (!inDomicile && !inExalt && !isTripRuler && !inOwnBound && !inOwnDecan) {
-      add("Peregrine", "cond-warn");
+      add(tr("condPeregrine"), "cond-warn");
     }
   }
 
@@ -2743,7 +2787,7 @@ function computePlanetConditions(name, bodyId, lon, speed, dt, sunLon, ascLon, w
   if (!isOuter) {
     const wList = witnessMap ? (witnessMap.get(name) || []) : [];
     if (wList.length === 0) {
-      add("Feral", "cond-warn");
+      add(tr("condFeral"), "cond-warn");
     }
   }
 
@@ -2760,19 +2804,19 @@ function computePlanetConditions(name, bodyId, lon, speed, dt, sunLon, ascLon, w
       planetSect = diffFromSun > 180 ? "day" : "night";
     }
     const inSect = (planetSect === "day" && isDayChart) || (planetSect === "night" && !isDayChart);
-    add(inSect ? "Of Sect" : "Out of Sect", inSect ? "cond-good" : "");
+    add(inSect ? tr("condOfSect") : tr("condOutOfSect"), inSect ? "cond-good" : "");
 
     // Strict Hayz: diurnal planet by day above the horizon in a masculine sign,
     // or nocturnal planet by night above the horizon in a feminine sign.
     const isHayz =
       (planetSect === "day" && isDayChart && planetAbove && isMascSign) ||
       (planetSect === "night" && !isDayChart && planetAbove && !isMascSign);
-    if (isHayz) add("Hayz", "cond-good");
+    if (isHayz) add(tr("condHayz"), "cond-good");
   }
 
   // 7. Via Combusta (15° Libra to 15° Scorpio)
   if (n360(lon) >= 195 && n360(lon) <= 225) {
-    add("Via Combusta", "cond-bad");
+    add(tr("condViaCombusta"), "cond-bad");
   }
 
   // 8. Out of Bounds (always printed last)
@@ -2849,7 +2893,7 @@ function buildPrimaryRows(dt, witnessMap) {
     else if (colMode === "hardAngle") rightCol = fmtWitnessChips(name, witnessMap, true);
 
     const isOpen = expandedPlanetName === name;
-    const rowHtml = `<tr class="planet-row" data-planet="${name}"><td class="g">${formatGlyph(glyph)}</td><td><b>${name}</b>${isOpen ? " ▾" : ""}</td><td class="p">${fmtSwapped(lon)}</td><td class="l">${rightCol}</td></tr>`;
+    const rowHtml = `<tr class="planet-row" data-planet="${name}"><td class="g">${formatGlyph(glyph)}</td><td><b>${tr(name)}</b>${isOpen ? " ▾" : ""}</td><td class="p">${fmtSwapped(lon)}</td><td class="l">${rightCol}</td></tr>`;
     if (!isOpen) return rowHtml;
 
     const chips = computePlanetConditions(name, bodyId, lon, speed, dt, sunLon, ascLon, witnessMap);
@@ -2881,7 +2925,7 @@ function renderGridHeader() {
     }
     return `<th class="cell-val">${glyph}</th>`;
   }).join("");
-  document.getElementById("gridHead").innerHTML = `<tr><th class="day-col">Day</th>${cols}</tr>`;
+  document.getElementById("gridHead").innerHTML = `<tr><th class="day-col">${tr("colDay")}</th>${cols}</tr>`;
   const gridTbl = document.querySelector(".grid-tbl");
   if (gridTbl) gridTbl.classList.toggle("grid-wide", bodies.length > 8 || largeTextMode);
 }
@@ -3451,11 +3495,11 @@ function renderMercuryRxBox() {
   const nowULon = cyc.unwrapLon(nowS.lon);
   const inCycle = anchorMs >= cyc.enterMs && anchorMs <= cyc.leaveMs;
 
-  let phaseLabel = "Upcoming";
-  if (anchorMs >= cyc.enterMs && anchorMs < cyc.rxMs) phaseLabel = "Pre-Shadow";
-  else if (anchorMs >= cyc.rxMs && anchorMs < cyc.dirMs) phaseLabel = "Retrograde";
-  else if (anchorMs >= cyc.dirMs && anchorMs <= cyc.leaveMs) phaseLabel = "Post-Shadow";
-  else if (anchorMs > cyc.leaveMs) phaseLabel = "Completed";
+  let phaseLabel = tr("phaseUpcoming");
+  if (anchorMs >= cyc.enterMs && anchorMs < cyc.rxMs) phaseLabel = tr("phasePreShadow");
+  else if (anchorMs >= cyc.rxMs && anchorMs < cyc.dirMs) phaseLabel = tr("phaseRetrograde");
+  else if (anchorMs >= cyc.dirMs && anchorMs <= cyc.leaveMs) phaseLabel = tr("phasePostShadow");
+  else if (anchorMs > cyc.leaveMs) phaseLabel = tr("phaseCompleted");
 
   const W = 360, H = 186;
   const padL = 34, padR = 14, padT = 22, padB = 22;
@@ -3580,22 +3624,23 @@ function renderMercuryRxBox() {
   else if (anchorMs >= cyc.dirMs && anchorMs <= cyc.leaveMs) currentKey = "leave";
   else if (anchorMs > cyc.leaveMs) currentKey = "";
 
+  const mercKeyMap = { enter: "mercEnter", rx: "mercRx", caz: "mercCazimi", dir: "mercDirectStn", leave: "mercLeave" };
   const rowsHtml = cyc.milestones.map(m =>
     `<div class="merc-rx-row${m.key === currentKey ? " current" : ""}">` +
-      `<span class="merc-rx-lbl">${m.label}</span>` +
+      `<span class="merc-rx-lbl">${tr(mercKeyMap[m.key] || m.label)}</span>` +
       `<span class="merc-rx-dt">${fmtMercShortDate(m.ms)}</span>` +
       `<span class="merc-rx-pos">${fmtSwapped(m.lon)} · ${fmtDecl(m.decl)}</span>` +
     `</div>`
   ).join("");
 
   const nowNote = inCycle
-    ? `<span>☿ ${fmtSwapped(nowS.lon)} · ${fmtDecl(nowS.decl)}</span><span>${nowS.speed < 0 ? "Retrograde" : "Direct"}</span>`
-    : `<span>☿ ${fmtSwapped(nowS.lon)} · ${fmtDecl(nowS.decl)}</span><span>Outside cycle window</span>`;
+    ? `<span>☿ ${fmtSwapped(nowS.lon)} · ${fmtDecl(nowS.decl)}</span><span>${nowS.speed < 0 ? tr("phaseRetrograde") : tr("mercDirect")}</span>`
+    : `<span>☿ ${fmtSwapped(nowS.lon)} · ${fmtDecl(nowS.decl)}</span><span>${tr("mercOutside")}</span>`;
 
   box.dataset.rxMs = String(cyc.rxMs);
   box.innerHTML =
     `<div class="merc-rx-head">` +
-      `<span>☿ Mercury Retrograde</span>` +
+      `<span>☿ ${tr("mercRxTitle")}</span>` +
       `<span class="merc-rx-nav">` +
         `<button type="button" data-merc-nav="-1" title="Previous Station Rx">◀</button>` +
         `<span class="merc-rx-badge">${phaseLabel}</span>` +
@@ -3604,7 +3649,7 @@ function renderMercuryRxBox() {
     `</div>` +
     `<div class="merc-rx-now">${nowNote}</div>` +
     `<div class="merc-rx-chart-wrap">${svgHtml}` +
-      `<div class="merc-rx-legend"><span>--- Shadow</span><span>━━ Retrograde</span><span>☉ Cazimi</span><span>● Selected Date</span></div>` +
+      `<div class="merc-rx-legend"><span>${tr("mercLegendShadow")}</span><span>${tr("mercLegendRx")}</span><span>${tr("mercLegendCaz")}</span><span>${tr("mercLegendSel")}</span></div>` +
     `</div>` +
     `<div class="merc-rx-rows">${rowsHtml}</div>`;
 }
@@ -3620,21 +3665,21 @@ function renderPlanetaryHours() {
 
   const data = computePlanetaryHours(viewDate);
   if (!data) {
-    box.innerHTML = `<div class="enclosure-none">Polar day/night — no local sunrise/sunset for ${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°.</div>`;
+    box.innerHTML = `<div class="enclosure-none">${tr("polarDayNight")} ${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°.</div>`;
     return;
   }
 
   const locNote = activeLocName
     ? `${escHtml(activeLocName)} (${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°)`
-    : (hasUserCoords ? `${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°` : `Default · tap Rising to set`);
+    : (hasUserCoords ? `${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°` : tr("defaultSet"));
   const activeTxt = data.activeHour
-    ? `${data.activeHour.period} Hr ${data.activeHour.num}: ${data.activeHour.glyph} ${data.activeHour.ruler} (${fmtShortClock(data.activeHour.startMs)}–${fmtShortClock(data.activeHour.endMs)})`
+    ? `${data.activeHour.period === "Day" ? tr("dayTag") : tr("nightTag")} ${tr("hrs")} ${data.activeHour.num}: ${data.activeHour.glyph} ${tr(data.activeHour.ruler)} (${fmtShortClock(data.activeHour.startMs)}–${fmtShortClock(data.activeHour.endMs)})`
     : "—";
 
   const fmtList = list => list.map(h =>
     `<div class="hr-row${h.isActive ? " active" : ""}">` +
       `<span class="hr-num">${String(h.num).padStart(2, "0")}</span>` +
-      `<span class="hr-rul">${h.glyph} ${h.ruler.slice(0, 3)}</span>` +
+      `<span class="hr-rul">${h.glyph} ${tr(h.ruler).slice(0, 3)}</span>` +
       `<span>${fmtShortClock(h.startMs)}</span>` +
     `</div>`
   ).join("");
@@ -3642,18 +3687,18 @@ function renderPlanetaryHours() {
   box.innerHTML =
     `<div class="hours-hero">` +
       `<div class="hours-day-line">` +
-        `<span>Day of ${data.dayGlyph} ${data.dayRuler}</span>` +
+        `<span>${tr("dayOf")} ${data.dayGlyph} ${tr(data.dayRuler)}</span>` +
         `<span style="font-size:10.5px;font-weight:500;opacity:.82">${locNote}</span>` +
       `</div>` +
-      `<div class="hours-active-line">Now: ${activeTxt}</div>` +
+      `<div class="hours-active-line">${tr("nowPrefix")} ${activeTxt}</div>` +
       `<div class="hours-sun-line">` +
         `<span>↑ ${fmtShortClock(data.sunriseMs)} (${data.dayMin}m/hr)</span>` +
         `<span>↓ ${fmtShortClock(data.sunsetMs)} (${data.nightMin}m/hr)</span>` +
       `</div>` +
     `</div>` +
     `<div class="hours-cols">` +
-      `<div><div class="hours-col-hdr">Day Hours (1–12)</div>${fmtList(data.dayHours)}</div>` +
-      `<div><div class="hours-col-hdr">Night Hours (1–12)</div>${fmtList(data.nightHours)}</div>` +
+      `<div><div class="hours-col-hdr">${tr("dayHoursHdr")}</div>${fmtList(data.dayHours)}</div>` +
+      `<div><div class="hours-col-hdr">${tr("nightHoursHdr")}</div>${fmtList(data.nightHours)}</div>` +
     `</div>`;
 }
 
@@ -3684,17 +3729,17 @@ function renderPrimaryOnly() {
     ? `<span class="loc-tag" title="Tap to switch or edit locations">${escHtml(activeLocName)} · ${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°</span>`
     : (hasUserCoords
         ? `<span class="loc-tag" title="Tap to edit coordinates">${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°</span>`
-        : `<span class="loc-tag" title="Using default location — tap to set your coordinates">Default · Set</span>`);
-  const ascRow = `<tr class="asc" title="Tap to set or save location for Rising (ASC)"><td class="g">↑</td><td>Rising (ASC)${locBadge}</td><td class="p">${fmtSwapped(ascLon)}</td><td class="l">${ascRight}</td></tr>`;
+        : `<span class="loc-tag" title="Using default location — tap to set your coordinates">${tr("defaultSet")}</span>`);
+  const ascRow = `<tr class="asc" title="Tap to set or save location for Rising (ASC)"><td class="g">↑</td><td>${tr("risingAsc")}${locBadge}</td><td class="p">${fmtSwapped(ascLon)}</td><td class="l">${ascRight}</td></tr>`;
 
   let fortuneRow = "";
   if (showFortune) {
     const f = computeLotOfFortune(viewDate, ascLon);
-    let fRight = f.boundRuler ? `Bound: ${f.boundRuler}` : "—";
+    let fRight = f.boundRuler ? `${tr("boundPrefix")}: ${tr(f.boundRuler)}` : "—";
     if (colMode === "decan") fRight = fmtDecan(f.lon);
     else if (colMode === "card") fRight = fmtCardForLon(f.lon);
     else if (colMode === "witness" || colMode === "hardAngle") fRight = "—";
-    fortuneRow = `<tr class="fortune" title="Hellenistic Lot of Fortune (${f.isDayChart ? "Day: ASC + Moon − Sun" : "Night: ASC + Sun − Moon"})"><td class="g">⊕</td><td>Lot of Fortune<span class="fortune-tag">${f.isDayChart ? "Day" : "Night"}</span></td><td class="p">${fmtSwapped(f.lon)}</td><td class="l">${fRight}</td></tr>`;
+    fortuneRow = `<tr class="fortune" title="Hellenistic Lot of Fortune (${f.isDayChart ? "Day: ASC + Moon − Sun" : "Night: ASC + Sun − Moon"})"><td class="g">⊕</td><td>${tr("lotOfFortune")}<span class="fortune-tag">${f.isDayChart ? tr("dayTag") : tr("nightTag")}</span></td><td class="p">${fmtSwapped(f.lon)}</td><td class="l">${fRight}</td></tr>`;
   }
 
   let locEditorRow = "";
@@ -3704,7 +3749,7 @@ function renderPrimaryOnly() {
           `<span class="loc-pill"><button type="button" class="loc-pill-btn" data-loc-idx="${idx}">${escHtml(loc.name)}</button><button type="button" class="loc-del-btn" data-loc-del="${idx}" aria-label="Remove ${escHtml(loc.name)}">×</button></span>`
         ).join("") + `</div>`
       : "";
-    const cityOpts = `<option value="">Quick city preset…</option>` + MAJOR_CITIES.map(([name], idx) =>
+    const cityOpts = `<option value="">${escHtml(tr("quickCity"))}</option>` + MAJOR_CITIES.map(([name], idx) =>
       `<option value="${idx}">${escHtml(name)}</option>`
     ).join("");
     locEditorRow =
@@ -3712,15 +3757,15 @@ function renderPrimaryOnly() {
         savedHtml +
         `<div class="loc-editor">` +
           `<select id="locCitySel" aria-label="Select major city preset">${cityOpts}</select>` +
-          `<input id="locNameInput" class="loc-name-inp" type="text" maxlength="24" placeholder="Place label" value="${escHtml(activeLocName)}">` +
+          `<input id="locNameInput" class="loc-name-inp" type="text" maxlength="24" placeholder="${escHtml(tr("placeLabel"))}" value="${escHtml(activeLocName)}">` +
           `<label>Lat <input id="locLatInput" type="number" step="0.01" min="-90" max="90" value="${coords.lat.toFixed(4)}"></label>` +
           `<label>Lon <input id="locLonInput" type="number" step="0.01" min="-180" max="180" value="${coords.lon.toFixed(4)}"></label>` +
-          `<button type="button" id="locSetBtn">Set</button>` +
-          `<button type="button" id="locSaveBtn" title="Save this place locally (up to 8)">Save</button>` +
-          `<button type="button" id="locGpsBtn">GPS</button>` +
+          `<button type="button" id="locSetBtn">${tr("setBtn")}</button>` +
+          `<button type="button" id="locSaveBtn" title="Save this place locally (up to 8)">${tr("saveBtn")}</button>` +
+          `<button type="button" id="locGpsBtn">${tr("gpsBtn")}</button>` +
         `</div>` +
         `<div class="loc-opt-row">` +
-          `<label><input id="fortuneToggleChk" type="checkbox"${showFortune ? " checked" : ""}> Show Lot of Fortune (⊕)</label>` +
+          `<label><input id="fortuneToggleChk" type="checkbox"${showFortune ? " checked" : ""}> ${tr("showFortune")}</label>` +
         `</div>` +
       `</div></td></tr>`;
   }
@@ -3793,7 +3838,7 @@ async function copySkySummary() {
   }
   const msgEl = document.getElementById("copySkyMsg");
   if (msgEl) {
-    msgEl.textContent = ok ? "Copied ✓" : "Copy failed";
+    msgEl.textContent = ok ? tr("copied") : tr("copyFailed");
     clearTimeout(copyFeedbackTimer);
     copyFeedbackTimer = setTimeout(() => { msgEl.textContent = ""; }, 2200);
   }
@@ -3954,7 +3999,7 @@ function maybeTriggerInAppReview() {
 function exportSettingsJson() {
   const payload = {
     app: "skyphemeris",
-    version: "1.6.14",
+    version: "1.6.15",
     exportedAt: new Date().toISOString(),
     coords: hasUserCoords ? coords : null,
     activeLocName,
@@ -3967,7 +4012,8 @@ function exportSettingsJson() {
     outerPlanetsMode,
     nodeMode,
     showFortune,
-    largeTextMode
+    largeTextMode,
+    lang: currentLang
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -3981,7 +4027,7 @@ function exportSettingsJson() {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
   const msg = document.getElementById("backupMsg");
   if (msg) {
-    msg.textContent = "Exported ✓";
+    msg.textContent = tr("exported");
     setTimeout(() => { msg.textContent = ""; }, 2200);
   }
 }
@@ -4022,14 +4068,15 @@ function importSettingsJson(rawText) {
       try { localStorage.setItem("planets_fortune", showFortune ? "1" : "0"); } catch (e) {}
     }
     if (typeof data.largeTextMode === "boolean") setLargeText(data.largeTextMode);
+    if (typeof data.lang === "string" && I18N[data.lang]) setLanguage(data.lang, true);
     renderAll();
     if (msg) {
-      msg.textContent = "Restored ✓";
+      msg.textContent = tr("restored");
       setTimeout(() => { msg.textContent = ""; }, 2400);
     }
   } catch (err) {
     if (msg) {
-      msg.textContent = "Invalid file";
+      msg.textContent = tr("invalidFile");
       setTimeout(() => { msg.textContent = ""; }, 2400);
     }
   }
@@ -4273,6 +4320,7 @@ document.getElementById("themeToggleBtn").addEventListener("click", e => {
 
 document.getElementById("textNormBtn")?.addEventListener("click", () => setLargeText(false));
 document.getElementById("textLgBtn")?.addEventListener("click", () => setLargeText(true));
+document.getElementById("langSel")?.addEventListener("change", e => setLanguage(e.target.value));
 document.getElementById("exportJsonBtn")?.addEventListener("click", exportSettingsJson);
 document.getElementById("importJsonBtn")?.addEventListener("click", () => {
   document.getElementById("importJsonFile")?.click();
@@ -4388,6 +4436,7 @@ if (outerBtnEl) {
 document.getElementById("nodeTrueBtn")?.classList.toggle("active", nodeMode === "true");
 document.getElementById("nodeMeanBtn")?.classList.toggle("active", nodeMode === "mean");
 
+setLanguage(detectDefaultLang(), true);
 populateYearSelects();
 resetNow();
 
