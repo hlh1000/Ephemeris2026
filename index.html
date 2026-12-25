@@ -70,7 +70,7 @@ body::before{
   transition:box-shadow .25s ease,border-color .25s ease,background .25s ease,opacity .15s ease,border-radius .12s ease;
 }
 .win > *{position:relative;z-index:1}
-.win .box,.win .box-grid,.win .cal-pop,.win .tarot-row,.win .eclipse-banner,.win .lunar-box,.win .p2p-box,.win .witness-box,.win .enclosure-box,.win .hours-box{
+.win .box,.win .box-grid,.win .cal-pop,.win .tarot-row,.win .eclipse-banner,.win .lunar-box,.win .p2p-box,.win .witness-box,.win .enclosure-box,.win .hours-box,.win .merc-rx-box{
   border-radius:calc(max(0, var(--radius) - 4) * 1px);
   overflow:hidden;
 }
@@ -104,6 +104,47 @@ body::before{
   display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;
   font-family:monospace;font-size:10.5px;opacity:.9
 }
+
+/* Mercury Retrograde Cycle & Sky Path Box */
+.merc-rx-box{display:none;margin:6px 9px 0;padding:8px}
+.merc-rx-box.open{display:block}
+.merc-rx-head{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  font-size:12.5px;font-weight:700;letter-spacing:.2px;margin-bottom:6px;
+}
+.merc-rx-badge{
+  font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;
+  border:1px solid var(--accent-border);opacity:.92;white-space:nowrap;
+}
+.merc-rx-nav{display:inline-flex;align-items:center;gap:4px}
+.merc-rx-nav button{font-size:10px;line-height:1;padding:2px 6px;min-width:22px}
+.merc-rx-chart-wrap{
+  margin:2px 0 6px;border:1px solid var(--accent-border);
+  border-radius:6px;padding:4px 4px 2px;background:rgba(128,128,128,.05);
+}
+.merc-rx-svg{width:100%;height:auto;display:block}
+.merc-rx-now{
+  font-family:monospace;font-size:10.5px;opacity:.88;
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;
+  margin-bottom:6px;
+}
+.merc-rx-rows{display:flex;flex-direction:column;gap:2px}
+.merc-rx-row{
+  display:grid;grid-template-columns:1.15fr 1.15fr auto;gap:6px;align-items:center;
+  padding:3px 6px;border-radius:4px;font-size:11px;
+  border:1px solid transparent;
+}
+.merc-rx-row.current{
+  border-color:var(--accent-border);background:rgba(128,128,128,.12);font-weight:700;
+}
+.merc-rx-lbl{white-space:nowrap}
+.merc-rx-dt{font-family:monospace;font-size:10.5px;text-align:center;white-space:nowrap}
+.merc-rx-pos{font-family:monospace;font-size:10.5px;text-align:right;white-space:nowrap;opacity:.92}
+.merc-rx-legend{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
+  font-size:9.5px;opacity:.78;margin-top:3px;
+}
+.merc-rx-btn{font-size:13px;line-height:1;padding:3px 7px;min-width:28px}
 .enclosure-none{font-size:12px;opacity:.75}
 
 /* Lunar Aspects Box above primary table */
@@ -299,12 +340,12 @@ body.t-minimal .win{
   box-shadow:0 4px 18px rgba(0,0,0,.04),0 0 0 1px hsla(var(--hue),70%,50%,.05);
 }
 body.t-minimal .bar{color:var(--accent-deep);font-weight:600;padding:7px 9px;border-bottom:1px solid var(--accent-soft)}
-body.t-minimal .tarot-row,body.t-minimal .eclipse-banner,body.t-minimal .lunar-box,body.t-minimal .p2p-box,body.t-minimal .witness-box,body.t-minimal .enclosure-box,body.t-minimal .hours-box{background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent-deep)}
+body.t-minimal .tarot-row,body.t-minimal .eclipse-banner,body.t-minimal .lunar-box,body.t-minimal .p2p-box,body.t-minimal .witness-box,body.t-minimal .enclosure-box,body.t-minimal .hours-box,body.t-minimal .merc-rx-box{background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent-deep)}
 body.t-minimal .top,.m-bar{padding:7px 9px}
 body.t-minimal .foot{padding:7px 9px;border-top:1px solid var(--accent-soft);font-size:12px;color:#52525b}
 body.t-minimal button,body.t-minimal select{font:500 12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#fff;color:#18181b;border:1px solid #d4d4d8;padding:4px 8px}
 body.t-minimal button:hover,body.t-minimal select:hover{background:var(--accent-soft);border-color:var(--accent-border)}
-body.t-minimal .m-btn.active,body.t-minimal .cal-m.active,body.t-minimal .cal-d.active,body.t-minimal .eclipse-btn.active,body.t-minimal .outer-btn.active,body.t-minimal .zoom-btn.active,body.t-minimal .lunar-btn.active,body.t-minimal .p2p-btn.active,body.t-minimal .enclosure-btn.active,body.t-minimal .hours-btn.active,body.t-minimal .theme-btn.active,body.t-minimal .help-btn.active,body.t-minimal .node-opt.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px var(--glow)}
+body.t-minimal .m-btn.active,body.t-minimal .cal-m.active,body.t-minimal .cal-d.active,body.t-minimal .eclipse-btn.active,body.t-minimal .outer-btn.active,body.t-minimal .zoom-btn.active,body.t-minimal .lunar-btn.active,body.t-minimal .p2p-btn.active,body.t-minimal .enclosure-btn.active,body.t-minimal .hours-btn.active,body.t-minimal .merc-rx-btn.active,body.t-minimal .theme-btn.active,body.t-minimal .help-btn.active,body.t-minimal .node-opt.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px var(--glow)}
 body.t-minimal .cal-pop{background:hsla(var(--hue),45%,98%,.95);border:1px solid var(--accent-border)}
 body.t-minimal .box,body.t-minimal .box-grid{border:1px solid var(--accent-border)}
 body.t-minimal th{background:hsla(var(--hue),55%,96%,.9);color:var(--accent-deep);text-align:left;font-size:11.5px;letter-spacing:.3px;border-bottom:1px solid var(--accent-border)}
@@ -332,12 +373,12 @@ body.t-ethereal .win{
   box-shadow:0 12px 34px rgba(5,4,14,.72),0 0 22px var(--glow),inset 0 0 26px hsla(var(--hue),85%,70%,.1);
 }
 body.t-ethereal .bar{color:hsl(var(--hue),92%,86%);font-weight:bold;letter-spacing:.8px;padding:7px 9px;border-bottom:1px solid hsla(var(--hue),80%,74%,.22);text-shadow:0 0 10px var(--glow)}
-body.t-ethereal .tarot-row,body.t-ethereal .eclipse-banner,body.t-ethereal .lunar-box,body.t-ethereal .p2p-box,body.t-ethereal .witness-box,body.t-ethereal .enclosure-box,body.t-ethereal .hours-box{background:hsla(var(--hue),58%,28%,.45);border:1px solid hsla(var(--hue),85%,74%,.34);color:hsl(calc(var(--hue) + 38),95%,82%)}
+body.t-ethereal .tarot-row,body.t-ethereal .eclipse-banner,body.t-ethereal .lunar-box,body.t-ethereal .p2p-box,body.t-ethereal .witness-box,body.t-ethereal .enclosure-box,body.t-ethereal .hours-box,body.t-ethereal .merc-rx-box{background:hsla(var(--hue),58%,28%,.45);border:1px solid hsla(var(--hue),85%,74%,.34);color:hsl(calc(var(--hue) + 38),95%,82%)}
 body.t-ethereal .top,.m-bar{padding:8px 9px}
 body.t-ethereal .foot{padding:7px 9px;border-top:1px solid hsla(var(--hue),80%,74%,.2);font-size:12px;color:hsl(var(--hue),75%,80%)}
 body.t-ethereal button,body.t-ethereal select{font:12px Georgia,serif;background:hsla(var(--hue),46%,26%,.6);color:hsl(var(--hue),90%,94%);border:1px solid hsla(var(--hue),80%,74%,.38);padding:4px 8px}
 body.t-ethereal button:hover,body.t-ethereal select:hover{background:hsla(var(--hue),58%,36%,.75);box-shadow:0 0 10px var(--glow)}
-body.t-ethereal .m-btn.active,body.t-ethereal .cal-m.active,body.t-ethereal .cal-d.active,body.t-ethereal .eclipse-btn.active,body.t-ethereal .outer-btn.active,body.t-ethereal .zoom-btn.active,body.t-ethereal .lunar-btn.active,body.t-ethereal .p2p-btn.active,body.t-ethereal .enclosure-btn.active,body.t-ethereal .hours-btn.active,body.t-ethereal .theme-btn.active,body.t-ethereal .help-btn.active,body.t-ethereal .node-opt.active{background:hsla(var(--hue),85%,62%,.34);border-color:hsl(calc(var(--hue) + 38),95%,78%);color:hsl(calc(var(--hue) + 38),95%,82%);box-shadow:0 0 12px var(--glow)}
+body.t-ethereal .m-btn.active,body.t-ethereal .cal-m.active,body.t-ethereal .cal-d.active,body.t-ethereal .eclipse-btn.active,body.t-ethereal .outer-btn.active,body.t-ethereal .zoom-btn.active,body.t-ethereal .lunar-btn.active,body.t-ethereal .p2p-btn.active,body.t-ethereal .enclosure-btn.active,body.t-ethereal .hours-btn.active,body.t-ethereal .merc-rx-btn.active,body.t-ethereal .theme-btn.active,body.t-ethereal .help-btn.active,body.t-ethereal .node-opt.active{background:hsla(var(--hue),85%,62%,.34);border-color:hsl(calc(var(--hue) + 38),95%,78%);color:hsl(calc(var(--hue) + 38),95%,82%);box-shadow:0 0 12px var(--glow)}
 body.t-ethereal select option{background:hsl(var(--hue),45%,15%);color:#f3e8ff}
 body.t-ethereal .cal-pop{background:hsla(var(--hue),45%,11%,.88);border:1px solid hsla(var(--hue),80%,74%,.3)}
 body.t-ethereal .box,body.t-ethereal .box-grid{background:hsla(var(--hue),46%,9%,.64);border:1px solid hsla(var(--hue),80%,74%,.26)}
@@ -356,12 +397,12 @@ body.t-ethereal .l{color:hsl(calc(var(--hue) - 24),85%,80%)}
 body.t-win98{background:hsl(var(--hue),42%,38%);font:13px Tahoma,Arial,sans-serif;color:#000}
 body.t-win98 .win{background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;padding:2px}
 body.t-win98 .bar{background:linear-gradient(90deg,hsl(var(--hue),90%,24%),hsl(var(--hue),82%,46%));color:#fff;font-weight:bold;padding:4px 6px}
-body.t-win98 .tarot-row,body.t-win98 .eclipse-banner,body.t-win98 .lunar-box,body.t-win98 .p2p-box,body.t-win98 .witness-box,body.t-win98 .enclosure-box,body.t-win98 .hours-box{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;color:#000}
+body.t-win98 .tarot-row,body.t-win98 .eclipse-banner,body.t-win98 .lunar-box,body.t-win98 .p2p-box,body.t-win98 .witness-box,body.t-win98 .enclosure-box,body.t-win98 .hours-box,body.t-win98 .merc-rx-box{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;color:#000}
 body.t-win98 .top,.m-bar{border-bottom:1px solid #808080}
 body.t-win98 .foot{border-top:1px solid #808080;font-size:12px}
 body.t-win98 button,body.t-win98 select{font:bold 12px Tahoma,Arial,sans-serif;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #000 #000 #fff;padding:3px 7px}
 body.t-win98 .m-btn,body.t-win98 .cal-m,body.t-win98 .cal-d{font-weight:normal}
-body.t-win98 .m-btn.active,body.t-win98 .cal-m.active,body.t-win98 .cal-d.active,body.t-win98 .eclipse-btn.active,body.t-win98 .outer-btn.active,body.t-win98 .zoom-btn.active,body.t-win98 .lunar-btn.active,body.t-win98 .p2p-btn.active,body.t-win98 .enclosure-btn.active,body.t-win98 .hours-btn.active,body.t-win98 .theme-btn.active,body.t-win98 .help-btn.active,body.t-win98 .node-opt.active{background:hsl(var(--hue),88%,26%);color:#fff;border-color:#000 #fff #fff #000}
+body.t-win98 .m-btn.active,body.t-win98 .cal-m.active,body.t-win98 .cal-d.active,body.t-win98 .eclipse-btn.active,body.t-win98 .outer-btn.active,body.t-win98 .zoom-btn.active,body.t-win98 .lunar-btn.active,body.t-win98 .p2p-btn.active,body.t-win98 .enclosure-btn.active,body.t-win98 .hours-btn.active,body.t-win98 .merc-rx-btn.active,body.t-win98 .theme-btn.active,body.t-win98 .help-btn.active,body.t-win98 .node-opt.active{background:hsl(var(--hue),88%,26%);color:#fff;border-color:#000 #fff #fff #000}
 body.t-win98 select{background:#fff;border-color:#808080 #fff #fff #808080;font-weight:normal;padding:3px 4px}
 body.t-win98 button:active{border-color:#000 #fff #fff #000}
 body.t-win98 .cal-pop{background:#c0c0c0;border:2px solid;border-color:#808080 #fff #fff #808080}
@@ -381,10 +422,10 @@ body.t-win98 .l{color:hsl(var(--hue),35%,32%)}
 body.slider-default.t-minimal{background:#f6f7f9}
 body.slider-default.t-minimal .win{background:#fff;border:1px solid #e4e4e7;box-shadow:0 2px 10px rgba(0,0,0,.04);backdrop-filter:none}
 body.slider-default.t-minimal .bar{color:#18181b;border-bottom:1px solid #f0f0f2}
-body.slider-default.t-minimal .tarot-row,body.slider-default.t-minimal .eclipse-banner,body.slider-default.t-minimal .lunar-box,body.slider-default.t-minimal .p2p-box,body.slider-default.t-minimal .witness-box,body.slider-default.t-minimal .enclosure-box,body.slider-default.t-minimal .hours-box{background:#fafafa;border:1px solid #e4e4e7;color:#18181b}
+body.slider-default.t-minimal .tarot-row,body.slider-default.t-minimal .eclipse-banner,body.slider-default.t-minimal .lunar-box,body.slider-default.t-minimal .p2p-box,body.slider-default.t-minimal .witness-box,body.slider-default.t-minimal .enclosure-box,body.slider-default.t-minimal .hours-box,body.slider-default.t-minimal .merc-rx-box{background:#fafafa;border:1px solid #e4e4e7;color:#18181b}
 body.slider-default.t-minimal .foot{border-top:1px solid #f0f0f2;color:#71717a}
 body.slider-default.t-minimal button:hover,body.slider-default.t-minimal select:hover{background:#f4f4f5;border-color:#d4d4d8}
-body.slider-default.t-minimal .m-btn.active,body.slider-default.t-minimal .cal-m.active,body.slider-default.t-minimal .cal-d.active,body.slider-default.t-minimal .eclipse-btn.active,body.slider-default.t-minimal .outer-btn.active,body.slider-default.t-minimal .zoom-btn.active,body.slider-default.t-minimal .lunar-btn.active,body.slider-default.t-minimal .p2p-btn.active,body.slider-default.t-minimal .enclosure-btn.active,body.slider-default.t-minimal .hours-btn.active,body.slider-default.t-minimal .theme-btn.active,body.slider-default.t-minimal .help-btn.active,body.slider-default.t-minimal .node-opt.active{background:#18181b;border-color:#18181b;box-shadow:none}
+body.slider-default.t-minimal .m-btn.active,body.slider-default.t-minimal .cal-m.active,body.slider-default.t-minimal .cal-d.active,body.slider-default.t-minimal .eclipse-btn.active,body.slider-default.t-minimal .outer-btn.active,body.slider-default.t-minimal .zoom-btn.active,body.slider-default.t-minimal .lunar-btn.active,body.slider-default.t-minimal .p2p-btn.active,body.slider-default.t-minimal .enclosure-btn.active,body.slider-default.t-minimal .hours-btn.active,body.slider-default.t-minimal .merc-rx-btn.active,body.slider-default.t-minimal .theme-btn.active,body.slider-default.t-minimal .help-btn.active,body.slider-default.t-minimal .node-opt.active{background:#18181b;border-color:#18181b;box-shadow:none}
 body.slider-default.t-minimal .cal-pop{background:#fafafa;border:1px solid #e4e4e7}
 body.slider-default.t-minimal .box,body.slider-default.t-minimal .box-grid{border:1px solid #e4e4e7}
 body.slider-default.t-minimal th{background:#fafafa;color:#52525b;border-bottom:1px solid #e4e4e7}
@@ -400,11 +441,11 @@ body.slider-default.t-minimal .l{color:#71717a}
 body.slider-default.t-ethereal{background:radial-gradient(circle at top,#241d42 0%,#120f24 60%,#0a0814 100%);color:#ece7ff}
 body.slider-default.t-ethereal .win{background:rgba(30,25,56,.82);border:1px solid rgba(196,181,253,.32);box-shadow:0 10px 30px rgba(8,5,20,.65),inset 0 0 24px rgba(167,139,250,.08);backdrop-filter:none}
 body.slider-default.t-ethereal .bar{color:#e9d5ff;border-bottom:1px solid rgba(196,181,253,.2);text-shadow:none}
-body.slider-default.t-ethereal .tarot-row,body.slider-default.t-ethereal .eclipse-banner,body.slider-default.t-ethereal .lunar-box,body.slider-default.t-ethereal .p2p-box,body.slider-default.t-ethereal .witness-box,body.slider-default.t-ethereal .enclosure-box,body.slider-default.t-ethereal .hours-box{background:rgba(67,56,118,.45);border:1px solid rgba(196,181,253,.32);color:#fde68a}
+body.slider-default.t-ethereal .tarot-row,body.slider-default.t-ethereal .eclipse-banner,body.slider-default.t-ethereal .lunar-box,body.slider-default.t-ethereal .p2p-box,body.slider-default.t-ethereal .witness-box,body.slider-default.t-ethereal .enclosure-box,body.slider-default.t-ethereal .hours-box,body.slider-default.t-ethereal .merc-rx-box{background:rgba(67,56,118,.45);border:1px solid rgba(196,181,253,.32);color:#fde68a}
 body.slider-default.t-ethereal .foot{border-top:1px solid rgba(196,181,253,.18);color:#c4b5fd}
 body.slider-default.t-ethereal button,body.slider-default.t-ethereal select{background:rgba(67,56,118,.55);color:#f3e8ff;border:1px solid rgba(196,181,253,.38)}
 body.slider-default.t-ethereal button:hover,body.slider-default.t-ethereal select:hover{background:rgba(67,56,118,.75);box-shadow:none}
-body.slider-default.t-ethereal .m-btn.active,body.slider-default.t-ethereal .cal-m.active,body.slider-default.t-ethereal .cal-d.active,body.slider-default.t-ethereal .eclipse-btn.active,body.slider-default.t-ethereal .outer-btn.active,body.slider-default.t-ethereal .zoom-btn.active,body.slider-default.t-ethereal .lunar-btn.active,body.slider-default.t-ethereal .p2p-btn.active,body.slider-default.t-ethereal .enclosure-btn.active,body.slider-default.t-ethereal .hours-btn.active,body.slider-default.t-ethereal .theme-btn.active,body.slider-default.t-ethereal .help-btn.active,body.slider-default.t-ethereal .node-opt.active{background:rgba(167,139,250,.35);border-color:#fde68a;color:#fde68a;box-shadow:none}
+body.slider-default.t-ethereal .m-btn.active,body.slider-default.t-ethereal .cal-m.active,body.slider-default.t-ethereal .cal-d.active,body.slider-default.t-ethereal .eclipse-btn.active,body.slider-default.t-ethereal .outer-btn.active,body.slider-default.t-ethereal .zoom-btn.active,body.slider-default.t-ethereal .lunar-btn.active,body.slider-default.t-ethereal .p2p-btn.active,body.slider-default.t-ethereal .enclosure-btn.active,body.slider-default.t-ethereal .hours-btn.active,body.slider-default.t-ethereal .merc-rx-btn.active,body.slider-default.t-ethereal .theme-btn.active,body.slider-default.t-ethereal .help-btn.active,body.slider-default.t-ethereal .node-opt.active{background:rgba(167,139,250,.35);border-color:#fde68a;color:#fde68a;box-shadow:none}
 body.slider-default.t-ethereal select option{background:#1c1638;color:#f3e8ff}
 body.slider-default.t-ethereal .cal-pop{background:rgba(20,16,40,.88);border:1px solid rgba(196,181,253,.28)}
 body.slider-default.t-ethereal .box,body.slider-default.t-ethereal .box-grid{background:rgba(17,13,34,.6);border:1px solid rgba(196,181,253,.24)}
@@ -420,7 +461,7 @@ body.slider-default.t-ethereal .l{color:#a5b4fc}
 
 body.slider-default.t-win98{background:#3a6ea5;color:#000}
 body.slider-default.t-win98 .bar{background:linear-gradient(90deg,#000080,#1084d0)}
-body.slider-default.t-win98 .m-btn.active,body.slider-default.t-win98 .cal-m.active,body.slider-default.t-win98 .cal-d.active,body.slider-default.t-win98 .eclipse-btn.active,body.slider-default.t-win98 .outer-btn.active,body.slider-default.t-win98 .zoom-btn.active,body.slider-default.t-win98 .lunar-btn.active,body.slider-default.t-win98 .p2p-btn.active,body.slider-default.t-win98 .enclosure-btn.active,body.slider-default.t-win98 .hours-btn.active,body.slider-default.t-win98 .theme-btn.active,body.slider-default.t-win98 .help-btn.active,body.slider-default.t-win98 .node-opt.active{background:#000080;border-color:#000 #fff #fff #000}
+body.slider-default.t-win98 .m-btn.active,body.slider-default.t-win98 .cal-m.active,body.slider-default.t-win98 .cal-d.active,body.slider-default.t-win98 .eclipse-btn.active,body.slider-default.t-win98 .outer-btn.active,body.slider-default.t-win98 .zoom-btn.active,body.slider-default.t-win98 .lunar-btn.active,body.slider-default.t-win98 .p2p-btn.active,body.slider-default.t-win98 .enclosure-btn.active,body.slider-default.t-win98 .hours-btn.active,body.slider-default.t-win98 .merc-rx-btn.active,body.slider-default.t-win98 .theme-btn.active,body.slider-default.t-win98 .help-btn.active,body.slider-default.t-win98 .node-opt.active{background:#000080;border-color:#000 #fff #fff #000}
 body.slider-default.t-win98 th{background:#000080;border:1px solid #003399}
 body.slider-default.t-win98 td{border:1px solid #003399}
 body.slider-default.t-win98 tr:nth-child(even) td{background:#eef4ff}
@@ -567,6 +608,7 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
     <div id="enclosureBox" class="enclosure-box" aria-live="polite">
       <div id="enclosureList" class="enclosure-list"></div>
     </div>
+    <div id="mercRxBox" class="merc-rx-box" aria-live="polite"></div>
     <div id="lunarAspectBox" class="lunar-box" aria-live="polite">
       <div id="lunarPrevRow" class="lunar-prev-wrap"></div>
       <div id="lunarHero" class="lunar-hero"></div>
@@ -608,6 +650,7 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
       <div class="aspect-actions">
         <button id="outerPlanetsBtn" class="outer-btn" type="button" title="Toggle Outer Planets (Uranus, Neptune, Pluto)" aria-pressed="false" aria-label="Toggle Outer Planets" style="display:inline-flex;align-items:center;justify-content:center;padding:3px 6px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2" stroke-opacity="0.45"/><circle cx="12" cy="12" r="6.1" stroke-opacity="0.65"/><circle cx="12" cy="12" r="2.7" stroke-opacity="0.85"/><circle cx="12" cy="2.8" r="1.8" fill="currentColor" stroke="none"/><circle cx="17.8" cy="10.2" r="1.5" fill="currentColor" stroke="none"/><circle cx="7.4" cy="16.9" r="1.3" fill="currentColor" stroke="none"/></svg></button>
         <button id="hoursBtn" class="hours-btn" type="button" title="Chaldean Planetary Hours (Sunrise & Sunset)" aria-pressed="false">Hrs</button>
+        <button id="mercRxBtn" class="merc-rx-btn" type="button" title="Mercury Retrograde Cycle &amp; Sky Path" aria-pressed="false" aria-label="Mercury Retrograde Cycle">☿</button>
         <button id="enclosureBtn" class="enclosure-btn" type="button" title="Malefic & Benefic Enclosures">Enclosure</button>
         <button id="p2pAspectBtn" class="p2p-btn" type="button" title="Aspects">Aspects</button>
       </div>
@@ -893,7 +936,7 @@ try {
   await swe.initSwissEph();
 } catch (err) {
   const hint = location.protocol === "file:"
-    ? "Open ephemeris_v1.6.13.html for direct file:// use, or serve this folder over HTTP."
+    ? "Open ephemeris_v1.6.14.html for direct file:// use, or serve this folder over HTTP."
     : String(err?.message || err);
   document.getElementById("t").textContent = "Swiss Ephemeris failed to load";
   document.getElementById("r").innerHTML = `<tr><td colspan="4">${hint}</td></tr>`;
@@ -995,6 +1038,8 @@ let eclipseMode = false;
 let outerPlanetsMode = false;
 let nodeMode = "true";
 let hoursOpen = false;
+let mercRxOpen = false;
+const mercRxCache = [];
 let lunarAspectOpen = false;
 let p2pAspectOpen = false;
 let enclosureOpen = false;
@@ -3168,6 +3213,402 @@ function setActiveLocation(latVal, lonVal, nameStr) {
   } catch (e) {}
 }
 
+/* Mercury Retrograde Cycle & Ecliptic/Declination Sky-Path Graph */
+function mercSampleAtMs(msVal) {
+  const jd = toJulianGMT(new Date(msVal));
+  const flEcl = (swe.SEFLG_SWIEPH || 0) | (swe.SEFLG_SPEED || 0);
+  const flEqu = (swe.SEFLG_SWIEPH || 0) | (swe.SEFLG_EQUATORIAL || 0);
+  const ecl = swe.calc_ut(jd, swe.SE_MERCURY, flEcl);
+  const equ = swe.calc_ut(jd, swe.SE_MERCURY, flEqu);
+  return {
+    ms: msVal,
+    lon: n360(ecl[0]),
+    speed: typeof ecl[3] === "number" ? ecl[3] : 0,
+    decl: typeof equ[1] === "number" ? equ[1] : 0
+  };
+}
+
+function mercBisectMs(lo, hi, fn) {
+  let fLo = fn(lo);
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) * 0.5;
+    const fMid = fn(mid);
+    if ((fLo <= 0 && fMid >= 0) || (fLo >= 0 && fMid <= 0)) {
+      hi = mid;
+    } else {
+      lo = mid;
+      fLo = fMid;
+    }
+  }
+  return (lo + hi) * 0.5;
+}
+
+function fmtDecl(deg) {
+  const abs = Math.abs(deg);
+  const d = Math.floor(abs);
+  const m = Math.round((abs - d) * 60);
+  const dm = m === 60 ? [d + 1, 0] : [d, m];
+  return `${dm[0]}°${String(dm[1]).padStart(2, "0")}′${deg >= 0 ? "N" : "S"}`;
+}
+
+function fmtMercShortDate(msVal) {
+  const dt = new Date(msVal);
+  return dt.toLocaleString([], {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+function computeMercuryRxCycleFromRx(rxMs) {
+  const flEcl = (swe.SEFLG_SWIEPH || 0) | (swe.SEFLG_SPEED || 0);
+  const stepMs = 12 * 3600 * 1000;
+  const fineMs = 6 * 3600 * 1000;
+  const speedAt = msVal => swe.calc_ut(toJulianGMT(new Date(msVal)), swe.SE_MERCURY, flEcl)[3];
+  const mercLonAt = msVal => n360(swe.calc_ut(toJulianGMT(new Date(msVal)), swe.SE_MERCURY, flEcl)[0]);
+  const sunLonAt = msVal => n360(swe.calc_ut(toJulianGMT(new Date(msVal)), swe.SE_SUN, flEcl)[0]);
+
+  const rxLon = mercLonAt(rxMs);
+
+  let dirMs = null;
+  let t = rxMs + stepMs;
+  let prevSp = speedAt(t);
+  for (let i = 0; i < 120; i++) {
+    const nt = t + stepMs;
+    const curSp = speedAt(nt);
+    if (prevSp <= 0 && curSp > 0) {
+      dirMs = mercBisectMs(t, nt, speedAt);
+      break;
+    }
+    t = nt;
+    prevSp = curSp;
+  }
+  if (dirMs === null) return null;
+  const dirLon = mercLonAt(dirMs);
+
+  let cazMs = null;
+  for (t = rxMs; t < dirMs; t += fineMs) {
+    const nt = Math.min(dirMs, t + fineMs);
+    const e0 = signedShortestDelta(sunLonAt(t), mercLonAt(t));
+    const e1 = signedShortestDelta(sunLonAt(nt), mercLonAt(nt));
+    if (Math.abs(e0) < 90 && Math.abs(e1) < 90 && ((e0 <= 0 && e1 >= 0) || (e0 >= 0 && e1 <= 0))) {
+      cazMs = mercBisectMs(t, nt, msVal => signedShortestDelta(sunLonAt(msVal), mercLonAt(msVal)));
+      break;
+    }
+  }
+  if (cazMs === null) cazMs = (rxMs + dirMs) * 0.5;
+
+  let enterMs = null;
+  for (t = rxMs - fineMs; t > rxMs - 60 * 86400 * 1000; t -= fineMs) {
+    const e0 = signedShortestDelta(dirLon, mercLonAt(t));
+    const e1 = signedShortestDelta(dirLon, mercLonAt(t + fineMs));
+    if (Math.abs(e0) < 90 && Math.abs(e1) < 90 && ((e0 <= 0 && e1 >= 0) || (e0 >= 0 && e1 <= 0))) {
+      enterMs = mercBisectMs(t, t + fineMs, msVal => signedShortestDelta(dirLon, mercLonAt(msVal)));
+      break;
+    }
+  }
+  if (enterMs === null) enterMs = rxMs - 16 * 86400 * 1000;
+
+  let leaveMs = null;
+  for (t = dirMs + fineMs; t < dirMs + 60 * 86400 * 1000; t += fineMs) {
+    const e0 = signedShortestDelta(rxLon, mercLonAt(t - fineMs));
+    const e1 = signedShortestDelta(rxLon, mercLonAt(t));
+    if (Math.abs(e0) < 90 && Math.abs(e1) < 90 && ((e0 <= 0 && e1 >= 0) || (e0 >= 0 && e1 <= 0))) {
+      leaveMs = mercBisectMs(t - fineMs, t, msVal => signedShortestDelta(rxLon, mercLonAt(msVal)));
+      break;
+    }
+  }
+  if (leaveMs === null) leaveMs = dirMs + 18 * 86400 * 1000;
+
+  const sampleMsSet = new Set([enterMs, rxMs, cazMs, dirMs, leaveMs]);
+  for (let ms = enterMs; ms < leaveMs; ms += stepMs) {
+    sampleMsSet.add(ms);
+  }
+  const sortedMs = Array.from(sampleMsSet).sort((a, b) => a - b);
+  const rawPts = sortedMs.map(msVal => mercSampleAtMs(msVal));
+
+  const baseLon = rawPts[0].lon;
+  let prevRaw = baseLon;
+  let prevUnwrapped = baseLon;
+  const points = rawPts.map(pt => {
+    const step = signedShortestDelta(prevRaw, pt.lon);
+    prevUnwrapped += step;
+    prevRaw = pt.lon;
+    return { ms: pt.ms, lon: pt.lon, uLon: prevUnwrapped, decl: pt.decl, speed: pt.speed };
+  });
+
+  function unwrapLon(lonVal) {
+    return baseLon + signedShortestDelta(baseLon, lonVal);
+  }
+
+  let minULon = Infinity, maxULon = -Infinity, minDecl = Infinity, maxDecl = -Infinity;
+  for (const p of points) {
+    if (p.uLon < minULon) minULon = p.uLon;
+    if (p.uLon > maxULon) maxULon = p.uLon;
+    if (p.decl < minDecl) minDecl = p.decl;
+    if (p.decl > maxDecl) maxDecl = p.decl;
+  }
+
+  const milestones = [
+    { key: "enter", label: "Enter Shadow", short: "S1", ms: enterMs },
+    { key: "rx",    label: "Retrograde (Rx)", short: "Rx", ms: rxMs },
+    { key: "caz",   label: "Cazimi (☉)", short: "☉", ms: cazMs },
+    { key: "dir",   label: "Direct Station", short: "D", ms: dirMs },
+    { key: "leave", label: "Leave Shadow", short: "S2", ms: leaveMs }
+  ].map(m => {
+    const s = mercSampleAtMs(m.ms);
+    return { ...m, lon: s.lon, uLon: unwrapLon(s.lon), decl: s.decl };
+  });
+
+  return {
+    enterMs, rxMs, cazMs, dirMs, leaveMs,
+    baseLon, minULon, maxULon, minDecl, maxDecl,
+    points, milestones, unwrapLon
+  };
+}
+
+function getMercuryRxCycleForDate(anchorDt) {
+  const anchorMs = anchorDt.getTime();
+  for (const cyc of mercRxCache) {
+    if (anchorMs >= cyc.enterMs && anchorMs <= cyc.leaveMs) return cyc;
+  }
+  const flEcl = (swe.SEFLG_SWIEPH || 0) | (swe.SEFLG_SPEED || 0);
+  const stepMs = 12 * 3600 * 1000;
+  const speedAt = msVal => swe.calc_ut(toJulianGMT(new Date(msVal)), swe.SE_MERCURY, flEcl)[3];
+
+  let t = anchorMs - 60 * 86400 * 1000;
+  const maxT = anchorMs + 220 * 86400 * 1000;
+  let prevSp = speedAt(t);
+  while (t < maxT) {
+    const nt = t + stepMs;
+    const curSp = speedAt(nt);
+    if (prevSp >= 0 && curSp < 0) {
+      const rxMs = mercBisectMs(t, nt, speedAt);
+      let cyc = mercRxCache.find(c => Math.abs(c.rxMs - rxMs) < 3600 * 1000);
+      if (!cyc) {
+        cyc = computeMercuryRxCycleFromRx(rxMs);
+        if (cyc) mercRxCache.push(cyc);
+      }
+      if (cyc && anchorMs <= cyc.leaveMs) {
+        return cyc;
+      }
+    }
+    t = nt;
+    prevSp = curSp;
+  }
+  return null;
+}
+
+function findAdjacentMercuryRxMs(refRxMs, dir) {
+  const flEcl = (swe.SEFLG_SWIEPH || 0) | (swe.SEFLG_SPEED || 0);
+  const stepMs = 12 * 3600 * 1000;
+  const speedAt = msVal => swe.calc_ut(toJulianGMT(new Date(msVal)), swe.SE_MERCURY, flEcl)[3];
+
+  if (dir > 0) {
+    let t = refRxMs + 60 * 86400 * 1000;
+    const maxT = refRxMs + 220 * 86400 * 1000;
+    let prevSp = speedAt(t);
+    while (t < maxT) {
+      const nt = t + stepMs;
+      const curSp = speedAt(nt);
+      if (prevSp >= 0 && curSp < 0) return mercBisectMs(t, nt, speedAt);
+      t = nt;
+      prevSp = curSp;
+    }
+  } else {
+    let t = refRxMs - 60 * 86400 * 1000;
+    const minT = refRxMs - 220 * 86400 * 1000;
+    let nextSp = speedAt(t);
+    while (t > minT) {
+      const pt = t - stepMs;
+      const prevSp = speedAt(pt);
+      if (prevSp >= 0 && nextSp < 0) return mercBisectMs(pt, t, speedAt);
+      t = pt;
+      nextSp = prevSp;
+    }
+  }
+  return null;
+}
+
+function renderMercuryRxBox() {
+  const box = document.getElementById("mercRxBox");
+  if (!box) return;
+  if (!mercRxOpen) {
+    box.classList.remove("open");
+    return;
+  }
+  box.classList.add("open");
+
+  const cyc = getMercuryRxCycleForDate(viewDate);
+  if (!cyc) {
+    box.innerHTML = `<div class="enclosure-none">No Mercury retrograde cycle found near this date.</div>`;
+    return;
+  }
+
+  const anchorMs = viewDate.getTime();
+  const nowS = mercSampleAtMs(anchorMs);
+  const nowULon = cyc.unwrapLon(nowS.lon);
+  const inCycle = anchorMs >= cyc.enterMs && anchorMs <= cyc.leaveMs;
+
+  let phaseLabel = "Upcoming";
+  if (anchorMs >= cyc.enterMs && anchorMs < cyc.rxMs) phaseLabel = "Pre-Shadow";
+  else if (anchorMs >= cyc.rxMs && anchorMs < cyc.dirMs) phaseLabel = "Retrograde";
+  else if (anchorMs >= cyc.dirMs && anchorMs <= cyc.leaveMs) phaseLabel = "Post-Shadow";
+  else if (anchorMs > cyc.leaveMs) phaseLabel = "Completed";
+
+  const W = 360, H = 186;
+  const padL = 34, padR = 14, padT = 22, padB = 22;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const lonPad = Math.max(1.5, (cyc.maxULon - cyc.minULon) * 0.12);
+  const decPad = Math.max(1.2, (cyc.maxDecl - cyc.minDecl) * 0.18);
+  const xMin = cyc.minULon - lonPad;
+  const xMax = cyc.maxULon + lonPad;
+  const yMin = cyc.minDecl - decPad;
+  const yMax = cyc.maxDecl + decPad;
+
+  const xOf = uLon => padL + ((uLon - xMin) / (xMax - xMin)) * plotW;
+  const yOf = dec => padT + ((yMax - dec) / (yMax - yMin)) * plotH;
+
+  const firstBound = Math.floor(xMin / 30) * 30;
+  let zodiacSvg = "";
+  for (let b = firstBound; b <= xMax + 30; b += 30) {
+    const segStart = Math.max(b, xMin);
+    const segEnd = Math.min(b + 30, xMax);
+    if (b >= xMin && b <= xMax) {
+      const bx = xOf(b).toFixed(1);
+      zodiacSvg += `<line x1="${bx}" y1="${padT}" x2="${bx}" y2="${H - padB}" stroke="currentColor" stroke-opacity="0.38" stroke-width="1" stroke-dasharray="3,2"/>`;
+    }
+    if (segEnd > segStart + 1.2) {
+      const signIdx = ((Math.floor(b / 30) % 12) + 12) % 12;
+      const midX = xOf((segStart + segEnd) * 0.5).toFixed(1);
+      zodiacSvg += `<text x="${midX}" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" fill-opacity="0.88">${SIGN_ABBR[signIdx]}</text>`;
+    }
+  }
+
+  let lonTickSvg = "";
+  const firstTick = Math.ceil(xMin / 5) * 5;
+  for (let d = firstTick; d <= xMax; d += 5) {
+    const tx = xOf(d).toFixed(1);
+    const degInSign = ((d % 30) + 30) % 30;
+    lonTickSvg += `<line x1="${tx}" y1="${H - padB}" x2="${tx}" y2="${H - padB + 3}" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"/>`;
+    lonTickSvg += `<text x="${tx}" y="${H - 7}" text-anchor="middle" font-size="8.5" fill="currentColor" fill-opacity="0.7">${degInSign}°</text>`;
+  }
+
+  const decRange = yMax - yMin;
+  const decStep = decRange > 16 ? 5 : decRange > 7 ? 2 : 1;
+  const firstDec = Math.ceil(yMin / decStep) * decStep;
+  let decGridSvg = "";
+  for (let d = firstDec; d <= yMax; d += decStep) {
+    const ty = yOf(d).toFixed(1);
+    const isEq = d === 0;
+    decGridSvg += `<line x1="${padL}" y1="${ty}" x2="${W - padR}" y2="${ty}" stroke="currentColor" stroke-opacity="${isEq ? "0.45" : "0.14"}" stroke-width="${isEq ? "1.1" : "0.8"}"/>`;
+    const lbl = d === 0 ? "0°" : `${Math.abs(d)}°${d > 0 ? "N" : "S"}`;
+    decGridSvg += `<text x="${padL - 4}" y="${(Number(ty) + 3).toFixed(1)}" text-anchor="end" font-size="8.5" fill="currentColor" fill-opacity="0.72">${lbl}</text>`;
+  }
+
+  const toPath = pts => pts.map(p => `${xOf(p.uLon).toFixed(1)},${yOf(p.decl).toFixed(1)}`).join(" ");
+  const prePts = cyc.points.filter(p => p.ms <= cyc.rxMs);
+  const rxPts = cyc.points.filter(p => p.ms >= cyc.rxMs && p.ms <= cyc.dirMs);
+  const postPts = cyc.points.filter(p => p.ms >= cyc.dirMs);
+
+  let curveSvg = "";
+  if (prePts.length > 1) {
+    curveSvg += `<polyline points="${toPath(prePts)}" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="3,2"/>`;
+  }
+  if (postPts.length > 1) {
+    curveSvg += `<polyline points="${toPath(postPts)}" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="3,2"/>`;
+  }
+  if (rxPts.length > 1) {
+    curveSvg += `<polyline points="${toPath(rxPts)}" fill="none" stroke="var(--accent, currentColor)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+
+  let markerSvg = "";
+  for (const m of cyc.milestones) {
+    const mx = xOf(m.uLon);
+    const my = yOf(m.decl);
+    const isCaz = m.key === "caz";
+    const isStat = m.key === "rx" || m.key === "dir";
+    const dy = m.key === "rx" ? -7 : m.key === "dir" ? 12 : m.key === "caz" ? -7 : m.key === "enter" ? 11 : -7;
+    if (isCaz) {
+      markerSvg += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.2" fill="none" stroke="#d97706" stroke-width="1.6"/>`;
+      markerSvg += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="1.6" fill="#d97706"/>`;
+    } else if (isStat) {
+      markerSvg += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="3.4" fill="var(--accent, currentColor)"/>`;
+    } else {
+      markerSvg += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="2.8" fill="none" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.3"/>`;
+    }
+    markerSvg += `<text x="${mx.toFixed(1)}" y="${(my + dy).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${isCaz ? "#d97706" : "currentColor"}" fill-opacity="0.9">${m.short}</text>`;
+  }
+
+  const nowSplit = splitLon(nowS.lon);
+  const nowDegLbl = `${nowSplit.abbr} ${nowSplit.degInSign}°`;
+  let liveSvg = "";
+  if (inCycle) {
+    const lx = xOf(nowULon);
+    const ly = yOf(nowS.decl);
+    const labelY = ly > padT + 20 ? ly - 10 : ly + 16;
+    const anchor = lx < padL + 28 ? "start" : lx > W - padR - 28 ? "end" : "middle";
+    liveSvg =
+      `<line x1="${lx.toFixed(1)}" y1="${padT}" x2="${lx.toFixed(1)}" y2="${H - padB}" stroke="#2563eb" stroke-opacity="0.32" stroke-width="1"/>` +
+      `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="7.5" fill="#2563eb" fill-opacity="0.22"/>` +
+      `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="4.6" fill="#2563eb" stroke="#fff" stroke-width="1.4"/>` +
+      `<text x="${lx.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="700" fill="#2563eb">${nowDegLbl}</text>`;
+  } else {
+    const before = anchorMs < cyc.enterMs;
+    const ex = before ? padL + 6 : W - padR - 6;
+    const ey = Math.max(padT + 10, Math.min(H - padB - 10, yOf(nowS.decl)));
+    const anchor = before ? "start" : "end";
+    const arrow = before ? "← " : " →";
+    liveSvg =
+      `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="4" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>` +
+      `<text x="${(before ? ex + 7 : ex - 7).toFixed(1)}" y="${(ey + 3).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="700" fill="#2563eb">${before ? arrow + nowDegLbl : nowDegLbl + arrow}</text>`;
+  }
+
+  const svgHtml =
+    `<svg class="merc-rx-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mercury retrograde ecliptic path and declination">` +
+      `<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-width="0.9"/>` +
+      decGridSvg + zodiacSvg + lonTickSvg + curveSvg + markerSvg + liveSvg +
+    `</svg>`;
+
+  let currentKey = "enter";
+  if (anchorMs >= cyc.enterMs && anchorMs < cyc.rxMs) currentKey = "rx";
+  else if (anchorMs >= cyc.rxMs && anchorMs < cyc.cazMs) currentKey = "caz";
+  else if (anchorMs >= cyc.cazMs && anchorMs < cyc.dirMs) currentKey = "dir";
+  else if (anchorMs >= cyc.dirMs && anchorMs <= cyc.leaveMs) currentKey = "leave";
+  else if (anchorMs > cyc.leaveMs) currentKey = "";
+
+  const rowsHtml = cyc.milestones.map(m =>
+    `<div class="merc-rx-row${m.key === currentKey ? " current" : ""}">` +
+      `<span class="merc-rx-lbl">${m.label}</span>` +
+      `<span class="merc-rx-dt">${fmtMercShortDate(m.ms)}</span>` +
+      `<span class="merc-rx-pos">${fmtSwapped(m.lon)} · ${fmtDecl(m.decl)}</span>` +
+    `</div>`
+  ).join("");
+
+  const nowNote = inCycle
+    ? `<span>☿ ${fmtSwapped(nowS.lon)} · ${fmtDecl(nowS.decl)}</span><span>${nowS.speed < 0 ? "Retrograde" : "Direct"}</span>`
+    : `<span>☿ ${fmtSwapped(nowS.lon)} · ${fmtDecl(nowS.decl)}</span><span>Outside cycle window</span>`;
+
+  box.dataset.rxMs = String(cyc.rxMs);
+  box.innerHTML =
+    `<div class="merc-rx-head">` +
+      `<span>☿ Mercury Retrograde</span>` +
+      `<span class="merc-rx-nav">` +
+        `<button type="button" data-merc-nav="-1" title="Previous Station Rx">◀</button>` +
+        `<span class="merc-rx-badge">${phaseLabel}</span>` +
+        `<button type="button" data-merc-nav="1" title="Next Station Rx">▶</button>` +
+      `</span>` +
+    `</div>` +
+    `<div class="merc-rx-now">${nowNote}</div>` +
+    `<div class="merc-rx-chart-wrap">${svgHtml}` +
+      `<div class="merc-rx-legend"><span>--- Shadow</span><span>━━ Retrograde</span><span>☉ Cazimi</span><span>● Selected Date</span></div>` +
+    `</div>` +
+    `<div class="merc-rx-rows">${rowsHtml}</div>`;
+}
+
 function renderPlanetaryHours() {
   const box = document.getElementById("hoursBox");
   if (!box) return;
@@ -3285,6 +3726,7 @@ function renderPrimaryOnly() {
   }
   document.getElementById("r").innerHTML = planetRows + ascRow + fortuneRow + locEditorRow;
   renderEnclosureBox();
+  renderMercuryRxBox();
   renderLunarAspects();
   renderPlanetaryHours();
   renderPlanetToPlanetAspects();
@@ -3512,7 +3954,7 @@ function maybeTriggerInAppReview() {
 function exportSettingsJson() {
   const payload = {
     app: "skyphemeris",
-    version: "1.6.13",
+    version: "1.6.14",
     exportedAt: new Date().toISOString(),
     coords: hasUserCoords ? coords : null,
     activeLocName,
@@ -3735,6 +4177,27 @@ document.getElementById("enclosureBtn").addEventListener("click", e => {
   enclosureOpen = !enclosureOpen;
   e.currentTarget.classList.toggle("active", enclosureOpen);
   renderEnclosureBox();
+});
+
+document.getElementById("mercRxBtn").addEventListener("click", e => {
+  mercRxOpen = !mercRxOpen;
+  e.currentTarget.classList.toggle("active", mercRxOpen);
+  e.currentTarget.setAttribute("aria-pressed", String(mercRxOpen));
+  renderMercuryRxBox();
+});
+
+document.getElementById("mercRxBox").addEventListener("click", e => {
+  const btn = e.target.closest("[data-merc-nav]");
+  if (!btn) return;
+  const dir = Number(btn.dataset.mercNav);
+  const refRxMs = Number(e.currentTarget.dataset.rxMs) || viewDate.getTime();
+  const targetMs = findAdjacentMercuryRxMs(refRxMs, dir);
+  if (targetMs !== null) {
+    viewDate = new Date(targetMs);
+    calYear = viewDate.getFullYear();
+    calMonth = viewDate.getMonth();
+    renderAll();
+  }
 });
 
 document.getElementById("lunarAspectBtn").addEventListener("click", e => {
