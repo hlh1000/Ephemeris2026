@@ -8,7 +8,7 @@ Because it bundles the Swiss Ephemeris WebAssembly engine and ephemeris data fil
 ### Offline Usage
 
 - **GitHub Pages / PWA (`index.html`)**: Open the hosted site once while online (or Add to Home Screen). A Service Worker (`sw.js`) caches the app, icons, Swiss Ephemeris WASM engine, and ephemeris data files (`vendor/swisseph/`) so it continues working completely offline.
-- **Standalone single file (`ephemeris_v1.6.16.html`)**: Download and open `ephemeris_v1.6.16.html` directly from your filesystem (`file://`) in any modern browser—no web server or internet connection required. To regenerate it after editing `index.html`, run:
+- **Standalone single file (`ephemeris_v1.6.17.html`)**: Download and open `ephemeris_v1.6.17.html` directly from your filesystem (`file://`) in any modern browser—no web server or internet connection required. To regenerate it after editing `index.html`, run:
   ```bash
   node build-standalone.mjs
   ```

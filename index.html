@@ -226,9 +226,9 @@ body::before{
 .top{padding:7px;display:flex;flex-direction:column;align-items:stretch;gap:6px}
 .m-bar,.foot{padding:7px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
 .nav{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
-.aspect-actions{display:flex;align-items:center;flex-wrap:nowrap;justify-content:space-between;gap:3px;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.aspect-actions{display:flex;align-items:center;flex-wrap:nowrap;justify-content:flex-end;gap:3px;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .aspect-actions::-webkit-scrollbar{display:none}
-.aspect-actions button{white-space:nowrap;flex:0 0 auto;padding:3.5px 5.5px!important;font-size:11px!important}
+.aspect-actions button{white-space:nowrap;flex:0 0 auto;padding:3.5px 6px!important;font-size:11px!important}
 .aspect-actions .merc-rx-btn,.aspect-actions .lunar-btn{min-width:26px;padding:3px 6px!important;font-size:12.5px!important}
 .cal-btn{margin-left:4px}
 .refresh-btn{margin-left:6px}
@@ -605,7 +605,6 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
     <div class="bar"><span>&nbsp;</span></div>
     <div class="sub-bar">
       <button id="tarotBtn" type="button" data-i18n="tarot">Tarot</button>
-      <span id="copySkyMsg" class="copy-msg" aria-live="polite"></span>
     </div>
     <div id="tarotList" class="tarot-list" aria-live="polite"></div>
     <div id="enclosureBox" class="enclosure-box" aria-live="polite">
@@ -650,7 +649,6 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
         <button id="nowBtn" class="refresh-btn" type="button" data-i18n="refresh">Refresh</button>
       </div>
       <div class="aspect-actions">
-        <button id="copySkyBtn" type="button" title="Copy clean plain-text sky summary" data-i18n="copySky">Copy Sky</button>
         <button id="hoursBtn" class="hours-btn" type="button" title="Chaldean Planetary Hours (Sunrise & Sunset)" aria-pressed="false" data-i18n="hrs">Hours</button>
         <button id="p2pAspectBtn" class="p2p-btn" type="button" title="Aspects" data-i18n="aspects">Aspects</button>
         <button id="enclosureBtn" class="enclosure-btn" type="button" title="Malefic & Benefic Enclosures" data-i18n="enclosure">Enclosure</button>
@@ -739,6 +737,9 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
         </div>
       </div>
       <div class="help-pref-row">
+        <span style="display:inline-flex;align-items:center;gap:6px"><button id="copySkyBtn" type="button" title="Copy clean plain-text sky summary" data-i18n="copySky">Copy Sky</button><span id="copySkyMsg" class="copy-msg" aria-live="polite"></span></span>
+      </div>
+      <div class="help-pref-row">
         <span><b data-i18n="languageLabel">Language</b></span>
         <select id="langSel" aria-label="Language">
           <option value="en">English</option>
@@ -747,6 +748,20 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
           <option value="fr">Français</option>
           <option value="de">Deutsch</option>
         </select>
+      </div>
+      <div class="help-pref-row">
+        <span><b data-i18n="showGpsLabel">GPS (Rising)</b></span>
+        <div style="display:flex;gap:4px">
+          <button type="button" id="gpsShowBtn" class="node-opt" data-i18n="optShow">Show</button>
+          <button type="button" id="gpsHideBtn" class="node-opt active" data-i18n="optHide">Hide</button>
+        </div>
+      </div>
+      <div class="help-pref-row">
+        <span><b data-i18n="showLocLabel">Location (Rising)</b></span>
+        <div style="display:flex;gap:4px">
+          <button type="button" id="locShowBtn" class="node-opt" data-i18n="optShow">Show</button>
+          <button type="button" id="locHideBtn" class="node-opt active" data-i18n="optHide">Hide</button>
+        </div>
       </div>
       <div>
         <div class="help-sec-title" data-i18n="helpToolbarTitle">Toolbar &amp; Interactive Controls</div>
@@ -882,18 +897,54 @@ const DECAN_MAP = {
 };
 
 const DECAN_TO_CARD = {};
+const DECAN_TO_CARD_META = {};
 for (const [key, decanLabel] of Object.entries(DECAN_MAP)) {
   const [suitKey, rank] = key.split(":");
   DECAN_TO_CARD[decanLabel] = `${rank} of ${suitKey}`;
+  DECAN_TO_CARD_META[decanLabel] = { rank, suit: suitKey };
+}
+
+function formatRankLabel(rank) {
+  if (rank === "Ace") return tr("rankAce");
+  if (rank === "Page") return tr("rankPage");
+  if (rank === "Knight") return tr("rankKnight");
+  if (rank === "Queen") return tr("rankQueen");
+  if (rank === "King") return tr("rankKing");
+  return rank;
+}
+
+function formatMinorCard(rank, suitKey) {
+  const rLbl = formatRankLabel(rank);
+  const sLbl = tr("suit" + suitKey);
+  const conn = tr("tarotOf");
+  if (currentLang === "fr" && /^[AEÉÈÊIÎOÔUÙÛH]/i.test(sLbl)) {
+    return `${rLbl} d'${sLbl}`;
+  }
+  return `${rLbl} ${conn} ${sLbl}`;
+}
+
+function formatDecanRead(decanLabel) {
+  if (!decanLabel) return "";
+  const parts = decanLabel.split(" ");
+  if (parts.length === 2) return `${tr("sign" + parts[0])} ${parts[1]}`;
+  return decanLabel;
+}
+
+function formatTarotCard(card) {
+  if (!card) return { name: "", read: "" };
+  const name = typeof card.majIdx === "number"
+    ? tr("tarotMaj" + card.majIdx)
+    : formatMinorCard(card.rank, card.suit);
+  return { name, read: formatDecanRead(card.read) };
 }
 
 function build78Deck() {
-  const deck = MAJOR_ARCANA.map(name => ({ name, read: "" }));
+  const deck = MAJOR_ARCANA.map((name, majIdx) => ({ majIdx, name, read: "" }));
   for (const suit of SUITS) {
     for (const rank of RANKS) {
       const name = `${rank} of ${suit.label}`;
       const read = DECAN_MAP[`${suit.key}:${rank}`] || "";
-      deck.push({ name, read });
+      deck.push({ rank, suit: suit.key, name, read });
     }
   }
   return deck;
@@ -932,17 +983,28 @@ function appendTarotRow(card) {
   const rowEl = document.createElement("div");
   rowEl.className = "tarot-row";
   if (card) {
+    const fmt = formatTarotCard(card);
     rowEl.innerHTML =
-      `<span class="tarot-name">${card.name}</span>` +
-      `<span class="tarot-read">${card.read}</span>`;
+      `<span class="tarot-name">${fmt.name}</span>` +
+      `<span class="tarot-read">${fmt.read}</span>`;
   } else {
     if (listEl.dataset.exhausted === "1") return;
     listEl.dataset.exhausted = "1";
     rowEl.innerHTML =
-      `<span class="tarot-name">All 78 cards drawn</span>` +
-      `<span class="tarot-read">Tap Refresh to shuffle</span>`;
+      `<span class="tarot-name">${tr("tarotEmpty")}</span>` +
+      `<span class="tarot-read">${tr("tarotShuffleHint")}</span>`;
   }
   listEl.appendChild(rowEl);
+}
+
+function reRenderTarotList() {
+  const listEl = document.getElementById("tarotList");
+  if (!listEl || !tarotDrawn.length) return;
+  const wasExhausted = listEl.dataset.exhausted === "1";
+  listEl.innerHTML = "";
+  listEl.dataset.exhausted = "0";
+  for (const c of tarotDrawn) appendTarotRow(c);
+  if (wasExhausted) appendTarotRow(null);
 }
 
 const swe = new SwissEph();
@@ -950,14 +1012,14 @@ try {
   await swe.initSwissEph();
 } catch (err) {
   const hint = location.protocol === "file:"
-    ? "Open ephemeris_v1.6.16.html for direct file:// use, or serve this folder over HTTP."
+    ? "Open ephemeris_v1.6.17.html for direct file:// use, or serve this folder over HTTP."
     : String(err?.message || err);
   document.getElementById("t").textContent = "Swiss Ephemeris failed to load";
   document.getElementById("r").innerHTML = `<tr><td colspan="4">${hint}</td></tr>`;
   throw err;
 }
 
-const I18N = {"en":{"tarot":"Tarot","copySky":"Copy Sky","copied":"Copied ✓","copyFailed":"Copy failed","unitHour":"1 Hour","unitDay":"1 Day","unitWeek":"1 Week","calendar":"Calendar","refresh":"Refresh","hrs":"Hours","enclosure":"Enclosure","aspects":"Aspects","outer":"Outer","selectDate":"Select Date","colPlanet":"Planet","colPosition":"Position","colSpeed":"Speed/d","colDecan":"Decan","colCard":"Tarot Card","colWitness":"Witnesses","colHardAngle":"Hard Angle","colPair":"Pair","colAspect":"Aspect","colTime":"Time","colDay":"Day","ephemeris":"Ephemeris","theme":"Theme","themeMinimal":"Clean Minimal","themeEthereal":"Ethereal","themeWin98":"Win98 Classic","toneLabel":"Tone (2× reset)","transparencyLabel":"Transparency","roundingLabel":"Rounding","bgOff":"Background: Off","bgDither":"Background: Dither","bgFlurry":"Background: Flurry","textSize":"Text Size","textNormal":"Normal","textLarge":"Large (A+)","languageLabel":"Language","localBackup":"Local Backup","exportBtn":"Export","importBtn":"Import","exported":"Exported ✓","restored":"Restored ✓","invalidFile":"Invalid file","lunarNode":"Lunar Node (☊):","trueNode":"True ☊","meanNode":"Mean ☊","risingAsc":"Rising (ASC)","lotOfFortune":"Lot of Fortune","defaultSet":"Default · Set","quickCity":"Quick city preset…","placeLabel":"Place label","setBtn":"Set","saveBtn":"Save","gpsBtn":"GPS","showFortune":"Show Lot of Fortune (⊕)","dayTag":"Day","nightTag":"Night","boundPrefix":"Bound","Sun":"Sun","Moon":"Moon","Mercury":"Mercury","Venus":"Venus","Mars":"Mars","Jupiter":"Jupiter","Saturn":"Saturn","Uranus":"Uranus","Neptune":"Neptune","Pluto":"Pluto","Conjunction":"Conjunction","Sextile":"Sextile","Square":"Square","Trine":"Trine","Opposition":"Opposition","voidOfCourse":"Void of Course","noLunarAspect":"No lunar aspect within 30d","noAspectsFound":"No aspects or ingresses found","solarEclipse":"Solar Eclipse","lunarEclipse":"Lunar Eclipse","dayOf":"Day of","nowPrefix":"Now:","dayHoursHdr":"Day Hours (1–12)","nightHoursHdr":"Night Hours (1–12)","polarDayNight":"Polar day/night — no local sunrise/sunset for","mercRxTitle":"Mercury Retrograde","phaseUpcoming":"Upcoming","phasePreShadow":"Pre-Shadow","phaseRetrograde":"Retrograde","phasePostShadow":"Post-Shadow","phaseCompleted":"Completed","mercDirect":"Direct","mercOutside":"Outside cycle window","mercEnter":"Enter Shadow","mercRx":"Retrograde (Rx)","mercCazimi":"Cazimi (☉)","mercDirectStn":"Direct Station","mercLeave":"Leave Shadow","mercLegendShadow":"--- Shadow","mercLegendRx":"━━ Retrograde","mercLegendCaz":"☉ Cazimi","mercLegendSel":"● Selected Date","maleficEnclosure":"Malefic Enclosure","beneficEnclosure":"Benefic Enclosure","noEnclosure":"No active or upcoming enclosure.","condDomicile":"Domicile","condExaltation":"Exaltation","condDetriment":"Detriment","condFall":"Fall","condTriplicity":"Triplicity","condBound":"Bound","condDecan":"Decan (Face)","condPeregrine":"Peregrine","condFeral":"Feral","condOfSect":"Of Sect","condOutOfSect":"Out of Sect","condHayz":"Hayz","condCombust":"Combust","condUnderBeams":"Under the Beams","condInChariot":"In Chariot","condStationary":"Stationary","condRetrograde":"Retrograde","condSwift":"Swift","condSlow":"Slow","condViaCombusta":"Via Combusta","condOOB":"Out of Bounds","helpToolbarTitle":"Toolbar & Interactive Controls","helpGlyphsTitle":"Glyphs & Traditional Dignities Key","hourSuffix":"hour"},"es":{"tarot":"Tarot","copySky":"Copiar Cielo","copied":"Copiado ✓","copyFailed":"Error al copiar","unitHour":"1 Hora","unitDay":"1 Día","unitWeek":"1 Semana","calendar":"Calendario","refresh":"Actualizar","hrs":"Horas","enclosure":"Encierro","aspects":"Aspectos","outer":"Ext.","selectDate":"Elegir Fecha","colPlanet":"Planeta","colPosition":"Posición","colSpeed":"Vel./d","colDecan":"Decanato","colCard":"Carta Tarot","colWitness":"Testigos","colHardAngle":"Ángulo Duro","colPair":"Par","colAspect":"Aspecto","colTime":"Hora","colDay":"Día","ephemeris":"Efemérides","theme":"Tema","themeMinimal":"Minimal Limpio","themeEthereal":"Etéreo","themeWin98":"Win98 Clásico","toneLabel":"Tono (2× restab.)","transparencyLabel":"Transparencia","roundingLabel":"Redondeo","bgOff":"Fondo: No","bgDither":"Fondo: Tramado","bgFlurry":"Fondo: Ráfaga","textSize":"Tamaño Texto","textNormal":"Normal","textLarge":"Grande (A+)","languageLabel":"Idioma","localBackup":"Respaldo Local","exportBtn":"Exportar","importBtn":"Importar","exported":"Exportado ✓","restored":"Restaurado ✓","invalidFile":"Archivo inválido","lunarNode":"Nodo Lunar (☊):","trueNode":"Verd. ☊","meanNode":"Medio ☊","risingAsc":"Ascendente (ASC)","lotOfFortune":"Parte de la Fortuna","defaultSet":"Predet. · Fijado","quickCity":"Ciudad rápida…","placeLabel":"Nombre del lugar","setBtn":"Fijar","saveBtn":"Guardar","gpsBtn":"GPS","showFortune":"Mostrar Parte de la Fortuna (⊕)","dayTag":"Día","nightTag":"Noche","boundPrefix":"Término","Sun":"Sol","Moon":"Luna","Mercury":"Mercurio","Venus":"Venus","Mars":"Marte","Jupiter":"Júpiter","Saturn":"Saturno","Uranus":"Urano","Neptune":"Neptuno","Pluto":"Plutón","Conjunction":"Conjunción","Sextile":"Sextil","Square":"Cuadratura","Trine":"Trígono","Opposition":"Oposición","voidOfCourse":"Luna Vacía de Curso","noLunarAspect":"Sin aspecto lunar en 30d","noAspectsFound":"Sin aspectos ni ingresos","solarEclipse":"Eclipse Solar","lunarEclipse":"Eclipse Lunar","dayOf":"Día de","nowPrefix":"Ahora:","dayHoursHdr":"Horas Diurnas (1–12)","nightHoursHdr":"Horas Nocturnas (1–12)","polarDayNight":"Día/noche polar — sin orto/ocaso local para","mercRxTitle":"Mercurio Retrógrado","phaseUpcoming":"Próximo","phasePreShadow":"Presombra","phaseRetrograde":"Retrógrado","phasePostShadow":"Postsombra","phaseCompleted":"Completado","mercDirect":"Directo","mercOutside":"Fuera del ciclo","mercEnter":"Entra en Sombra","mercRx":"Retrógrado (Rx)","mercCazimi":"Cazimi (☉)","mercDirectStn":"Estación Directa","mercLeave":"Sale de Sombra","mercLegendShadow":"--- Sombra","mercLegendRx":"━━ Retrógrado","mercLegendCaz":"☉ Cazimi","mercLegendSel":"● Fecha Elegida","maleficEnclosure":"Encierro Maléfico","beneficEnclosure":"Encierro Benéfico","noEnclosure":"Sin encierro activo o próximo.","condDomicile":"Domicilio","condExaltation":"Exaltación","condDetriment":"Detrimento","condFall":"Caída","condTriplicity":"Triplicidad","condBound":"Término","condDecan":"Decanato (Faz)","condPeregrine":"Peregrino","condFeral":"Feral","condOfSect":"En Secta","condOutOfSect":"Fuera de Secta","condHayz":"Hayz","condCombust":"Combusto","condUnderBeams":"Bajo los Rayos","condInChariot":"En Carroza","condStationary":"Estacionario","condRetrograde":"Retrógrado","condSwift":"Rápido","condSlow":"Lento","condViaCombusta":"Vía Combusta","condOOB":"Fuera de Límites","helpToolbarTitle":"Barra y Controles Interactivos","helpGlyphsTitle":"Clave de Glifos y Dignidades","hourSuffix":"hora"},"pt":{"tarot":"Tarô","copySky":"Copiar Céu","copied":"Copiado ✓","copyFailed":"Falha ao copiar","unitHour":"1 Hora","unitDay":"1 Dia","unitWeek":"1 Semana","calendar":"Calendário","refresh":"Atualizar","hrs":"Horas","enclosure":"Cerco","aspects":"Aspectos","outer":"Exter.","selectDate":"Escolher Data","colPlanet":"Planeta","colPosition":"Posição","colSpeed":"Vel./dia","colDecan":"Decanato","colCard":"Carta Tarô","colWitness":"Testem.","colHardAngle":"Âng. Tenso","colPair":"Par","colAspect":"Aspecto","colTime":"Hora","colDay":"Dia","ephemeris":"Efemérides","theme":"Tema","themeMinimal":"Minimal Limpo","themeEthereal":"Etéreo","themeWin98":"Win98 Clássico","toneLabel":"Tom (2× reset)","transparencyLabel":"Transparência","roundingLabel":"Arredond.","bgOff":"Fundo: Desl.","bgDither":"Fundo: Retícula","bgFlurry":"Fundo: Neblina","textSize":"Tam. Texto","textNormal":"Normal","textLarge":"Grande (A+)","languageLabel":"Idioma","localBackup":"Backup Local","exportBtn":"Exportar","importBtn":"Importar","exported":"Exportado ✓","restored":"Restaurado ✓","invalidFile":"Arquivo inválido","lunarNode":"Nodo Lunar (☊):","trueNode":"Verd. ☊","meanNode":"Médio ☊","risingAsc":"Ascendente (ASC)","lotOfFortune":"Parte da Fortuna","defaultSet":"Padrão · Def.","quickCity":"Cidade rápida…","placeLabel":"Nome do local","setBtn":"Def.","saveBtn":"Salvar","gpsBtn":"GPS","showFortune":"Exibir Parte da Fortuna (⊕)","dayTag":"Dia","nightTag":"Noite","boundPrefix":"Termo","Sun":"Sol","Moon":"Lua","Mercury":"Mercúrio","Venus":"Vênus","Mars":"Marte","Jupiter":"Júpiter","Saturn":"Saturno","Uranus":"Urano","Neptune":"Netuno","Pluto":"Plutão","Conjunction":"Conjunção","Sextile":"Sextil","Square":"Quadratura","Trine":"Trígono","Opposition":"Oposição","voidOfCourse":"Fora de Curso","noLunarAspect":"Sem aspecto lunar em 30d","noAspectsFound":"Sem aspectos ou ingressos","solarEclipse":"Eclipse Solar","lunarEclipse":"Eclipse Lunar","dayOf":"Dia de","nowPrefix":"Agora:","dayHoursHdr":"Horas Diurnas (1–12)","nightHoursHdr":"Horas Noturnas (1–12)","polarDayNight":"Dia/noite polar — sem nascer/pôr do sol local em","mercRxTitle":"Mercúrio Retrógrado","phaseUpcoming":"Próximo","phasePreShadow":"Pré-Sombra","phaseRetrograde":"Retrógrado","phasePostShadow":"Pós-Sombra","phaseCompleted":"Concluído","mercDirect":"Direto","mercOutside":"Fora da janela do ciclo","mercEnter":"Entra na Sombra","mercRx":"Retrógrado (Rx)","mercCazimi":"Cazimi (☉)","mercDirectStn":"Estação Direta","mercLeave":"Sai da Sombra","mercLegendShadow":"--- Sombra","mercLegendRx":"━━ Retrógrado","mercLegendCaz":"☉ Cazimi","mercLegendSel":"● Data Selecionada","maleficEnclosure":"Cerco Maléfico","beneficEnclosure":"Cerco Benéfico","noEnclosure":"Nenhum cerco ativo ou próximo.","condDomicile":"Domicílio","condExaltation":"Exaltação","condDetriment":"Detrimento","condFall":"Queda","condTriplicity":"Triplicidade","condBound":"Termo","condDecan":"Decanato (Face)","condPeregrine":"Peregrino","condFeral":"Feral","condOfSect":"Em Seita","condOutOfSect":"Fora de Seita","condHayz":"Hayz","condCombust":"Combusto","condUnderBeams":"Sob os Raios","condInChariot":"Em Carruagem","condStationary":"Estacionário","condRetrograde":"Retrógrado","condSwift":"Rápido","condSlow":"Lento","condViaCombusta":"Via Combusta","condOOB":"Fora de Limites","helpToolbarTitle":"Barra e Controles Interativos","helpGlyphsTitle":"Legenda de Glifos e Dignidades","hourSuffix":"hora"},"fr":{"tarot":"Tarot","copySky":"Copier Ciel","copied":"Copié ✓","copyFailed":"Échec copie","unitHour":"1 heure","unitDay":"1 jour","unitWeek":"1 sem.","calendar":"Calendrier","refresh":"Actualiser","hrs":"Heures","enclosure":"Encadr.","aspects":"Aspects","outer":"Ext.","selectDate":"Choisir date","colPlanet":"Planète","colPosition":"Position","colSpeed":"Vit./j","colDecan":"Décan","colCard":"Carte Tarot","colWitness":"Témoins","colHardAngle":"Angle dur","colPair":"Paire","colAspect":"Aspect","colTime":"Heure","colDay":"Jour","ephemeris":"Éphémérides","theme":"Thème","themeMinimal":"Minimal Épuré","themeEthereal":"Éthéré","themeWin98":"Win98 Classique","toneLabel":"Teinte (2× réinit.)","transparencyLabel":"Transparence","roundingLabel":"Arrondi","bgOff":"Fond : Aucun","bgDither":"Fond : Trame","bgFlurry":"Fond : Nuée","textSize":"Taille texte","textNormal":"Normal","textLarge":"Grand (A+)","languageLabel":"Langue","localBackup":"Sauvegarde locale","exportBtn":"Exporter","importBtn":"Importer","exported":"Exporté ✓","restored":"Restauré ✓","invalidFile":"Fichier invalide","lunarNode":"Nœud lunaire (☊) :","trueNode":"Vrai ☊","meanNode":"Moyen ☊","risingAsc":"Ascendant (ASC)","lotOfFortune":"Part de Fortune","defaultSet":"Défaut · Définir","quickCity":"Ville rapide…","placeLabel":"Nom du lieu","setBtn":"Définir","saveBtn":"Enreg.","gpsBtn":"GPS","showFortune":"Afficher Part de Fortune (⊕)","dayTag":"Jour","nightTag":"Nuit","boundPrefix":"Terme","Sun":"Soleil","Moon":"Lune","Mercury":"Mercure","Venus":"Vénus","Mars":"Mars","Jupiter":"Jupiter","Saturn":"Saturne","Uranus":"Uranus","Neptune":"Neptune","Pluto":"Pluton","Conjunction":"Conjonction","Sextile":"Sextile","Square":"Carré","Trine":"Trigone","Opposition":"Opposition","voidOfCourse":"Lune Hors Cours","noLunarAspect":"Aucun aspect lunaire sous 30 j","noAspectsFound":"Aucun aspect ni ingress trouvé","solarEclipse":"Éclipse solaire","lunarEclipse":"Éclipse lunaire","dayOf":"Jour de","nowPrefix":"Maintenant :","dayHoursHdr":"Heures de jour (1–12)","nightHoursHdr":"Heures de nuit (1–12)","polarDayNight":"Jour/nuit polaire — aucun lever/coucher local pour","mercRxTitle":"Mercure rétrograde","phaseUpcoming":"À venir","phasePreShadow":"Pré-ombre","phaseRetrograde":"Rétrograde","phasePostShadow":"Post-ombre","phaseCompleted":"Terminé","mercDirect":"Direct","mercOutside":"Hors fenêtre du cycle","mercEnter":"Entrée ombre","mercRx":"Rétrograde (Rx)","mercCazimi":"Cazimi (☉)","mercDirectStn":"Station directe","mercLeave":"Sortie ombre","mercLegendShadow":"--- Ombre","mercLegendRx":"━━ Rétrograde","mercLegendCaz":"☉ Cazimi","mercLegendSel":"● Date choisie","maleficEnclosure":"Encadrement maléfique","beneficEnclosure":"Encadrement bénéfique","noEnclosure":"Aucun encadrement actif ou imminent.","condDomicile":"Domicile","condExaltation":"Exaltation","condDetriment":"Exil","condFall":"Chute","condTriplicity":"Triplicité","condBound":"Terme","condDecan":"Décan (Face)","condPeregrine":"Pérégrin","condFeral":"Féral","condOfSect":"En Secte","condOutOfSect":"Hors Secte","condHayz":"Hayz","condCombust":"Combuste","condUnderBeams":"Sous les Rayons","condInChariot":"En Char","condStationary":"Stationnaire","condRetrograde":"Rétrograde","condSwift":"Rapide","condSlow":"Lente","condViaCombusta":"Via Combusta","condOOB":"Hors limites","helpToolbarTitle":"Barre d'outils & commandes","helpGlyphsTitle":"Glyphes & dignités traditionnelles","hourSuffix":"heure"},"de":{"tarot":"Tarot","copySky":"Himmel kop.","copied":"Kopiert ✓","copyFailed":"Kopieren fehlgeschlagen","unitHour":"1 Stunde","unitDay":"1 Tag","unitWeek":"1 Woche","calendar":"Kalender","refresh":"Aktual.","hrs":"Std","enclosure":"Einschl.","aspects":"Aspekte","outer":"Äuß.","selectDate":"Datum wählen","colPlanet":"Planet","colPosition":"Position","colSpeed":"Geschw./T","colDecan":"Dekan","colCard":"Tarotkarte","colWitness":"Zeugen","colHardAngle":"Harter Winkel","colPair":"Paar","colAspect":"Aspekt","colTime":"Zeit","colDay":"Tag","ephemeris":"Ephemeriden","theme":"Design","themeMinimal":"Klar Minimal","themeEthereal":"Ätherisch","themeWin98":"Win98 Klassik","toneLabel":"Farbton (2× Reset)","transparencyLabel":"Transparenz","roundingLabel":"Abrundung","bgOff":"Hintergrund: Aus","bgDither":"Hintergrund: Dither","bgFlurry":"Hintergrund: Flurry","textSize":"Textgröße","textNormal":"Normal","textLarge":"Groß (A+)","languageLabel":"Sprache","localBackup":"Lokale Sicherung","exportBtn":"Export","importBtn":"Import","exported":"Exportiert ✓","restored":"Wiederhergestellt ✓","invalidFile":"Ungültige Datei","lunarNode":"Mondknoten (☊):","trueNode":"Wahr ☊","meanNode":"Mittel ☊","risingAsc":"Aszendent (AC)","lotOfFortune":"Glückspunkt","defaultSet":"Standard · Gesetzt","quickCity":"Stadt-Schnellwahl…","placeLabel":"Ortsname","setBtn":"Setzen","saveBtn":"Speichern","gpsBtn":"GPS","showFortune":"Glückspunkt anzeigen (⊕)","dayTag":"Tag","nightTag":"Nacht","boundPrefix":"Grenze","Sun":"Sonne","Moon":"Mond","Mercury":"Merkur","Venus":"Venus","Mars":"Mars","Jupiter":"Jupiter","Saturn":"Saturn","Uranus":"Uranus","Neptune":"Neptun","Pluto":"Pluto","Conjunction":"Konjunktion","Sextile":"Sextil","Square":"Quadrat","Trine":"Trigon","Opposition":"Opposition","voidOfCourse":"Mond im Leerlauf","noLunarAspect":"Kein Mondaspekt in 30 T.","noAspectsFound":"Keine Aspekte oder Zeichenwechsel","solarEclipse":"Sonnenfinsternis","lunarEclipse":"Mondfinsternis","dayOf":"Tag von","nowPrefix":"Jetzt:","dayHoursHdr":"Tagstunden (1–12)","nightHoursHdr":"Nachtstunden (1–12)","polarDayNight":"Polartag/-nacht — kein lokaler Auf-/Untergang für","mercRxTitle":"Merkur rückläufig","phaseUpcoming":"Bevorstehend","phasePreShadow":"Vorschatten","phaseRetrograde":"Rückläufig","phasePostShadow":"Nachschatten","phaseCompleted":"Abgeschlossen","mercDirect":"Direktläufig","mercOutside":"Außerhalb des Zyklus","mercEnter":"Schatteneintritt","mercRx":"Rückläufig (Rx)","mercCazimi":"Cazimi (☉)","mercDirectStn":"Direktstation","mercLeave":"Schattenaustritt","mercLegendShadow":"--- Schatten","mercLegendRx":"━━ Rückläufig","mercLegendCaz":"☉ Cazimi","mercLegendSel":"● Gewähltes Datum","maleficEnclosure":"Übeltäter-Einschluss","beneficEnclosure":"Wohltäter-Einschluss","noEnclosure":"Kein aktiver oder kommender Einschluss.","condDomicile":"Domizil","condExaltation":"Erhöhung","condDetriment":"Exil","condFall":"Fall","condTriplicity":"Triplizität","condBound":"Grenze","condDecan":"Dekan (Gesicht)","condPeregrine":"Peregrin","condFeral":"Feral","condOfSect":"In Sekte","condOutOfSect":"Außer Sekte","condHayz":"Hayz","condCombust":"Verbrannt","condUnderBeams":"Unter Strahlen","condInChariot":"Im Streitwagen","condStationary":"Stationär","condRetrograde":"Rückläufig","condSwift":"Schnell","condSlow":"Langsam","condViaCombusta":"Via Combusta","condOOB":"Außer Grenzen","helpToolbarTitle":"Werkzeugleiste & Steuerung","helpGlyphsTitle":"Symbole & Klassische Würden","hourSuffix":"Std."}};
+const I18N = {"en":{"tarot":"Tarot","copySky":"Copy Sky","copied":"Copied ✓","copyFailed":"Copy failed","unitHour":"1 Hour","unitDay":"1 Day","unitWeek":"1 Week","calendar":"Calendar","refresh":"Refresh","hrs":"Hours","enclosure":"Enclosure","aspects":"Aspects","outer":"Outer","selectDate":"Select Date","colPlanet":"Planet","colPosition":"Position","colSpeed":"Speed/d","colDecan":"Decan","colCard":"Tarot Card","colWitness":"Witnesses","colHardAngle":"Hard Angle","colPair":"Pair","colAspect":"Aspect","colTime":"Time","colDay":"Day","ephemeris":"Ephemeris","theme":"Theme","themeMinimal":"Clean Minimal","themeEthereal":"Ethereal","themeWin98":"Win98 Classic","toneLabel":"Tone (2× reset)","transparencyLabel":"Transparency","roundingLabel":"Rounding","bgOff":"Background: Off","bgDither":"Background: Dither","bgFlurry":"Background: Flurry","textSize":"Text Size","textNormal":"Normal","textLarge":"Large (A+)","languageLabel":"Language","localBackup":"Local Backup","exportBtn":"Export","importBtn":"Import","exported":"Exported ✓","restored":"Restored ✓","invalidFile":"Invalid file","lunarNode":"Lunar Node (☊):","trueNode":"True ☊","meanNode":"Mean ☊","risingAsc":"Rising (ASC)","lotOfFortune":"Lot of Fortune","defaultSet":"Default · Set","quickCity":"Quick city preset…","placeLabel":"Place label","setBtn":"Set","saveBtn":"Save","gpsBtn":"GPS","showFortune":"Show Lot of Fortune (⊕)","dayTag":"Day","nightTag":"Night","boundPrefix":"Bound","Sun":"Sun","Moon":"Moon","Mercury":"Mercury","Venus":"Venus","Mars":"Mars","Jupiter":"Jupiter","Saturn":"Saturn","Uranus":"Uranus","Neptune":"Neptune","Pluto":"Pluto","Conjunction":"Conjunction","Sextile":"Sextile","Square":"Square","Trine":"Trine","Opposition":"Opposition","voidOfCourse":"Void of Course","noLunarAspect":"No lunar aspect within 30d","noAspectsFound":"No aspects or ingresses found","solarEclipse":"Solar Eclipse","lunarEclipse":"Lunar Eclipse","dayOf":"Day of","nowPrefix":"Now:","dayHoursHdr":"Day Hours (1–12)","nightHoursHdr":"Night Hours (1–12)","polarDayNight":"Polar day/night — no local sunrise/sunset for","mercRxTitle":"Mercury Retrograde","phaseUpcoming":"Upcoming","phasePreShadow":"Pre-Shadow","phaseRetrograde":"Retrograde","phasePostShadow":"Post-Shadow","phaseCompleted":"Completed","mercDirect":"Direct","mercOutside":"Outside cycle window","mercEnter":"Enter Shadow","mercRx":"Retrograde (Rx)","mercCazimi":"Cazimi (☉)","mercDirectStn":"Direct Station","mercLeave":"Leave Shadow","mercLegendShadow":"--- Shadow","mercLegendRx":"━━ Retrograde","mercLegendCaz":"☉ Cazimi","mercLegendSel":"● Selected Date","maleficEnclosure":"Malefic Enclosure","beneficEnclosure":"Benefic Enclosure","noEnclosure":"No active or upcoming enclosure.","condDomicile":"Domicile","condExaltation":"Exaltation","condDetriment":"Detriment","condFall":"Fall","condTriplicity":"Triplicity","condBound":"Bound","condDecan":"Decan (Face)","condPeregrine":"Peregrine","condFeral":"Feral","condOfSect":"Of Sect","condOutOfSect":"Out of Sect","condHayz":"Hayz","condCombust":"Combust","condUnderBeams":"Under the Beams","condInChariot":"In Chariot","condStationary":"Stationary","condRetrograde":"Retrograde","condSwift":"Swift","condSlow":"Slow","condViaCombusta":"Via Combusta","condOOB":"Out of Bounds","helpToolbarTitle":"Toolbar & Interactive Controls","helpGlyphsTitle":"Glyphs & Traditional Dignities Key","hourSuffix":"hour","showGpsLabel":"GPS (Rising)","showLocLabel":"Location (Rising)","optShow":"Show","optHide":"Hide","oobTo":"to","durPrefix":"Dur","encActive":"Active","encLater":"Later","encEarlier":"Earlier","encBegins":"Begins","encEnds":"Ends","tarotOf":"of","tarotEmpty":"Deck empty","tarotShuffleHint":"Tap Refresh to shuffle","signAries":"Aries","signTaurus":"Taurus","signGemini":"Gemini","signCancer":"Cancer","signLeo":"Leo","signVirgo":"Virgo","signLibra":"Libra","signScorpio":"Scorpio","signSagittarius":"Sagittarius","signCapricorn":"Capricorn","signAquarius":"Aquarius","signPisces":"Pisces","suitWands":"Wands","suitCups":"Cups","suitSwords":"Swords","suitDisks":"Disks","rankAce":"Ace","rankPage":"Page","rankKnight":"Knight","rankQueen":"Queen","rankKing":"King","tarotMaj0":"The Fool","tarotMaj1":"The Magician","tarotMaj2":"The High Priestess","tarotMaj3":"The Empress","tarotMaj4":"The Emperor","tarotMaj5":"The Hierophant","tarotMaj6":"The Lovers","tarotMaj7":"The Chariot","tarotMaj8":"Strength","tarotMaj9":"The Hermit","tarotMaj10":"Wheel of Fortune","tarotMaj11":"Justice","tarotMaj12":"The Hanged Man","tarotMaj13":"Death","tarotMaj14":"Temperance","tarotMaj15":"The Devil","tarotMaj16":"The Tower","tarotMaj17":"The Star","tarotMaj18":"The Moon","tarotMaj19":"The Sun","tarotMaj20":"Judgement","tarotMaj21":"The World"},"es":{"tarot":"Tarot","copySky":"Copiar Cielo","copied":"Copiado ✓","copyFailed":"Error al copiar","unitHour":"1 Hora","unitDay":"1 Día","unitWeek":"1 Semana","calendar":"Calendario","refresh":"Actualizar","hrs":"Horas","enclosure":"Encierro","aspects":"Aspectos","outer":"Ext.","selectDate":"Elegir Fecha","colPlanet":"Planeta","colPosition":"Posición","colSpeed":"Vel./d","colDecan":"Decanato","colCard":"Carta de Tarot","colWitness":"Testigos","colHardAngle":"Ángulo Tenso","colPair":"Par","colAspect":"Aspecto","colTime":"Hora","colDay":"Día","ephemeris":"Efemérides","theme":"Tema","themeMinimal":"Minimalista","themeEthereal":"Etéreo","themeWin98":"Win98 Clásico","toneLabel":"Tono (2× restab.)","transparencyLabel":"Transparencia","roundingLabel":"Redondeo","bgOff":"Fondo: No","bgDither":"Fondo: Tramado","bgFlurry":"Fondo: Ráfaga","textSize":"Tamaño de Texto","textNormal":"Normal","textLarge":"Grande (A+)","languageLabel":"Idioma","localBackup":"Respaldo Local","exportBtn":"Exportar","importBtn":"Importar","exported":"Exportado ✓","restored":"Restaurado ✓","invalidFile":"Archivo inválido","lunarNode":"Nodo Lunar (☊):","trueNode":"Verd. ☊","meanNode":"Medio ☊","risingAsc":"Ascendente (ASC)","lotOfFortune":"Parte de la Fortuna","defaultSet":"Predet. · Fijado","quickCity":"Ciudad rápida…","placeLabel":"Nombre del lugar","setBtn":"Fijar","saveBtn":"Guardar","gpsBtn":"GPS","showFortune":"Mostrar Parte de la Fortuna (⊕)","dayTag":"Día","nightTag":"Noche","boundPrefix":"Término","Sun":"Sol","Moon":"Luna","Mercury":"Mercurio","Venus":"Venus","Mars":"Marte","Jupiter":"Júpiter","Saturn":"Saturno","Uranus":"Urano","Neptune":"Neptuno","Pluto":"Plutón","Conjunction":"Conjunción","Sextile":"Sextil","Square":"Cuadratura","Trine":"Trígono","Opposition":"Oposición","voidOfCourse":"Vacía de Curso","noLunarAspect":"Sin aspecto lunar en 30d","noAspectsFound":"Sin aspectos ni ingresos","solarEclipse":"Eclipse Solar","lunarEclipse":"Eclipse Lunar","dayOf":"Día de","nowPrefix":"Ahora:","dayHoursHdr":"Horas Diurnas (1–12)","nightHoursHdr":"Horas Nocturnas (1–12)","polarDayNight":"Día/noche polar — sin orto/ocaso local para","mercRxTitle":"Mercurio Retrógrado","phaseUpcoming":"Próximo","phasePreShadow":"Presombra","phaseRetrograde":"Retrógrado","phasePostShadow":"Postsombra","phaseCompleted":"Completado","mercDirect":"Directo","mercOutside":"Fuera del ciclo","mercEnter":"Entra en Sombra","mercRx":"Retrógrado (Rx)","mercCazimi":"Cazimi (☉)","mercDirectStn":"Estación Directa","mercLeave":"Sale de Sombra","mercLegendShadow":"--- Sombra","mercLegendRx":"━━ Retrógrado","mercLegendCaz":"☉ Cazimi","mercLegendSel":"● Fecha Elegida","maleficEnclosure":"Encierro Maléfico","beneficEnclosure":"Encierro Benéfico","noEnclosure":"Sin encierro activo o próximo.","condDomicile":"Domicilio","condExaltation":"Exaltación","condDetriment":"Detrimento","condFall":"Caída","condTriplicity":"Triplicidad","condBound":"Término","condDecan":"Decanato (Faz)","condPeregrine":"Peregrino","condFeral":"Feral","condOfSect":"En Secta","condOutOfSect":"Fuera de Secta","condHayz":"Hayz","condCombust":"Combusto","condUnderBeams":"Bajo los Rayos","condInChariot":"En Carroza","condStationary":"Estacionario","condRetrograde":"Retrógrado","condSwift":"Rápido","condSlow":"Lento","condViaCombusta":"Vía Combusta","condOOB":"Fuera de Límites","helpToolbarTitle":"Barra y Controles Interactivos","helpGlyphsTitle":"Clave de Glifos y Dignidades","hourSuffix":"hora","showGpsLabel":"GPS (Ascendente)","showLocLabel":"Ubicación (Ascendente)","optShow":"Mostrar","optHide":"Ocultar","oobTo":"a","durPrefix":"Dur.","encActive":"Activo","encLater":"Después","encEarlier":"Antes","encBegins":"Inicia","encEnds":"Termina","tarotOf":"de","tarotEmpty":"Mazo vacío","tarotShuffleHint":"Toca Actualizar para barajar","signAries":"Aries","signTaurus":"Tauro","signGemini":"Géminis","signCancer":"Cáncer","signLeo":"Leo","signVirgo":"Virgo","signLibra":"Libra","signScorpio":"Escorpio","signSagittarius":"Sagitario","signCapricorn":"Capricornio","signAquarius":"Acuario","signPisces":"Piscis","suitWands":"Bastos","suitCups":"Copas","suitSwords":"Espadas","suitDisks":"Oros","rankAce":"As","rankPage":"Sota","rankKnight":"Caballero","rankQueen":"Reina","rankKing":"Rey","tarotMaj0":"El Loco","tarotMaj1":"El Mago","tarotMaj2":"La Suma Sacerdotisa","tarotMaj3":"La Emperatriz","tarotMaj4":"El Emperador","tarotMaj5":"El Hierofante","tarotMaj6":"Los Enamorados","tarotMaj7":"El Carro","tarotMaj8":"La Fuerza","tarotMaj9":"El Ermitaño","tarotMaj10":"La Rueda de la Fortuna","tarotMaj11":"La Justicia","tarotMaj12":"El Colgado","tarotMaj13":"La Muerte","tarotMaj14":"La Templanza","tarotMaj15":"El Diablo","tarotMaj16":"La Torre","tarotMaj17":"La Estrella","tarotMaj18":"La Luna","tarotMaj19":"El Sol","tarotMaj20":"El Juicio","tarotMaj21":"El Mundo"},"pt":{"tarot":"Tarô","copySky":"Copiar Céu","copied":"Copiado ✓","copyFailed":"Falha ao copiar","unitHour":"1 Hora","unitDay":"1 Dia","unitWeek":"1 Semana","calendar":"Calendário","refresh":"Atualizar","hrs":"Horas","enclosure":"Cerco","aspects":"Aspectos","outer":"Exter.","selectDate":"Escolher Data","colPlanet":"Planeta","colPosition":"Posição","colSpeed":"Vel./dia","colDecan":"Decanato","colCard":"Carta Tarô","colWitness":"Testem.","colHardAngle":"Âng. Tenso","colPair":"Par","colAspect":"Aspecto","colTime":"Hora","colDay":"Dia","ephemeris":"Efemérides","theme":"Tema","themeMinimal":"Minimal Limpo","themeEthereal":"Etéreo","themeWin98":"Win98 Clássico","toneLabel":"Tom (2× padrão)","transparencyLabel":"Transparência","roundingLabel":"Arredond.","bgOff":"Fundo: Desl.","bgDither":"Fundo: Retícula","bgFlurry":"Fundo: Neblina","textSize":"Tam. Texto","textNormal":"Normal","textLarge":"Grande (A+)","languageLabel":"Idioma","localBackup":"Backup Local","exportBtn":"Exportar","importBtn":"Importar","exported":"Exportado ✓","restored":"Restaurado ✓","invalidFile":"Arquivo inválido","lunarNode":"Nodo Lunar (☊):","trueNode":"Verd. ☊","meanNode":"Médio ☊","risingAsc":"Ascendente (ASC)","lotOfFortune":"Parte da Fortuna","defaultSet":"Padrão · Def.","quickCity":"Cidade rápida…","placeLabel":"Nome do local","setBtn":"Def.","saveBtn":"Salvar","gpsBtn":"GPS","showFortune":"Exibir Parte da Fortuna (⊕)","dayTag":"Dia","nightTag":"Noite","boundPrefix":"Termo","Sun":"Sol","Moon":"Lua","Mercury":"Mercúrio","Venus":"Vênus","Mars":"Marte","Jupiter":"Júpiter","Saturn":"Saturno","Uranus":"Urano","Neptune":"Netuno","Pluto":"Plutão","Conjunction":"Conjunção","Sextile":"Sextil","Square":"Quadratura","Trine":"Trígono","Opposition":"Oposição","voidOfCourse":"Fora de Curso","noLunarAspect":"Sem aspecto lunar em 30d","noAspectsFound":"Sem aspectos ou ingressos","solarEclipse":"Eclipse Solar","lunarEclipse":"Eclipse Lunar","dayOf":"Dia de","nowPrefix":"Agora:","dayHoursHdr":"Horas Diurnas (1–12)","nightHoursHdr":"Horas Noturnas (1–12)","polarDayNight":"Dia/noite polar — sem nascer/pôr do sol local em","mercRxTitle":"Mercúrio Retrógrado","phaseUpcoming":"Próximo","phasePreShadow":"Pré-Sombra","phaseRetrograde":"Retrógrado","phasePostShadow":"Pós-Sombra","phaseCompleted":"Concluído","mercDirect":"Direto","mercOutside":"Fora da janela do ciclo","mercEnter":"Entra na Sombra","mercRx":"Retrógrado (Rx)","mercCazimi":"Cazimi (☉)","mercDirectStn":"Estação Direta","mercLeave":"Sai da Sombra","mercLegendShadow":"--- Sombra","mercLegendRx":"━━ Retrógrado","mercLegendCaz":"☉ Cazimi","mercLegendSel":"● Data Selecionada","maleficEnclosure":"Cerco Maléfico","beneficEnclosure":"Cerco Benéfico","noEnclosure":"Nenhum cerco ativo ou próximo.","condDomicile":"Domicílio","condExaltation":"Exaltação","condDetriment":"Detrimento","condFall":"Queda","condTriplicity":"Triplicidade","condBound":"Termo","condDecan":"Decanato (Face)","condPeregrine":"Peregrino","condFeral":"Feral","condOfSect":"Em Seita","condOutOfSect":"Fora de Seita","condHayz":"Hayz","condCombust":"Combusto","condUnderBeams":"Sob os Raios","condInChariot":"Em Carruagem","condStationary":"Estacionário","condRetrograde":"Retrógrado","condSwift":"Rápido","condSlow":"Lento","condViaCombusta":"Via Combusta","condOOB":"Fora de Limites","helpToolbarTitle":"Barra e Controles Interativos","helpGlyphsTitle":"Glifos e Dignidades Tradicionais","hourSuffix":"hora","showGpsLabel":"GPS (Ascendente)","showLocLabel":"Local (Ascendente)","optShow":"Exibir","optHide":"Ocultar","oobTo":"a","durPrefix":"Dur.","encActive":"Ativo","encLater":"Depois","encEarlier":"Antes","encBegins":"Inicia","encEnds":"Termina","tarotOf":"de","tarotEmpty":"Baralho vazio","tarotShuffleHint":"Toque em Atualizar para embaralhar","signAries":"Áries","signTaurus":"Touro","signGemini":"Gêmeos","signCancer":"Câncer","signLeo":"Leão","signVirgo":"Virgem","signLibra":"Libra","signScorpio":"Escorpião","signSagittarius":"Sagitário","signCapricorn":"Capricórnio","signAquarius":"Aquário","signPisces":"Peixes","suitWands":"Paus","suitCups":"Copas","suitSwords":"Espadas","suitDisks":"Ouros","rankAce":"Ás","rankPage":"Pajem","rankKnight":"Cavaleiro","rankQueen":"Rainha","rankKing":"Rei","tarotMaj0":"O Louco","tarotMaj1":"O Mago","tarotMaj2":"A Sacerdotisa","tarotMaj3":"A Imperatriz","tarotMaj4":"O Imperador","tarotMaj5":"O Hierofante","tarotMaj6":"Os Enamorados","tarotMaj7":"O Carro","tarotMaj8":"A Força","tarotMaj9":"O Eremita","tarotMaj10":"A Roda da Fortuna","tarotMaj11":"A Justiça","tarotMaj12":"O Enforcado","tarotMaj13":"A Morte","tarotMaj14":"A Temperança","tarotMaj15":"O Diabo","tarotMaj16":"A Torre","tarotMaj17":"A Estrela","tarotMaj18":"A Lua","tarotMaj19":"O Sol","tarotMaj20":"O Julgamento","tarotMaj21":"O Mundo"},"fr":{"tarot":"Tarot","copySky":"Copier ciel","copied":"Copié ✓","copyFailed":"Échec copie","unitHour":"1 heure","unitDay":"1 jour","unitWeek":"1 sem.","calendar":"Calendrier","refresh":"Actualiser","hrs":"Heures","enclosure":"Encadr.","aspects":"Aspects","outer":"Ext.","selectDate":"Choisir date","colPlanet":"Planète","colPosition":"Position","colSpeed":"Vit./j","colDecan":"Décan","colCard":"Carte Tarot","colWitness":"Témoins","colHardAngle":"Angle dur","colPair":"Paire","colAspect":"Aspect","colTime":"Heure","colDay":"Jour","ephemeris":"Éphémérides","theme":"Thème","themeMinimal":"Minimal Épuré","themeEthereal":"Éthéré","themeWin98":"Win98 Classique","toneLabel":"Teinte (2× réinit.)","transparencyLabel":"Transparence","roundingLabel":"Arrondi","bgOff":"Fond : Aucun","bgDither":"Fond : Trame","bgFlurry":"Fond : Nuée","textSize":"Taille texte","textNormal":"Normal","textLarge":"Grand (A+)","languageLabel":"Langue","localBackup":"Sauvegarde locale","exportBtn":"Exporter","importBtn":"Importer","exported":"Exporté ✓","restored":"Restauré ✓","invalidFile":"Fichier invalide","lunarNode":"Nœud lunaire (☊) :","trueNode":"Vrai ☊","meanNode":"Moyen ☊","risingAsc":"Ascendant (ASC)","lotOfFortune":"Part de Fortune","defaultSet":"Défaut · Définir","quickCity":"Ville rapide…","placeLabel":"Nom du lieu","setBtn":"Définir","saveBtn":"Enreg.","gpsBtn":"GPS","showFortune":"Afficher Part de Fortune (⊕)","dayTag":"Jour","nightTag":"Nuit","boundPrefix":"Terme","Sun":"Soleil","Moon":"Lune","Mercury":"Mercure","Venus":"Vénus","Mars":"Mars","Jupiter":"Jupiter","Saturn":"Saturne","Uranus":"Uranus","Neptune":"Neptune","Pluto":"Pluton","Conjunction":"Conjonction","Sextile":"Sextile","Square":"Carré","Trine":"Trigone","Opposition":"Opposition","voidOfCourse":"Lune Hors Cours","noLunarAspect":"Aucun aspect lunaire sous 30 j","noAspectsFound":"Aucun aspect ni ingrès trouvé","solarEclipse":"Éclipse solaire","lunarEclipse":"Éclipse lunaire","dayOf":"Jour de","nowPrefix":"Maintenant :","dayHoursHdr":"Heures de jour (1–12)","nightHoursHdr":"Heures de nuit (1–12)","polarDayNight":"Jour/nuit polaire — aucun lever/coucher local pour","mercRxTitle":"Mercure rétrograde","phaseUpcoming":"À venir","phasePreShadow":"Pré-ombre","phaseRetrograde":"Rétrograde","phasePostShadow":"Post-ombre","phaseCompleted":"Terminé","mercDirect":"Direct","mercOutside":"Hors fenêtre du cycle","mercEnter":"Entrée ombre","mercRx":"Rétrograde (Rx)","mercCazimi":"Cazimi (☉)","mercDirectStn":"Station directe","mercLeave":"Sortie ombre","mercLegendShadow":"--- Ombre","mercLegendRx":"━━ Rétrograde","mercLegendCaz":"☉ Cazimi","mercLegendSel":"● Date choisie","maleficEnclosure":"Encadrement Maléfique","beneficEnclosure":"Encadrement Bénéfique","noEnclosure":"Aucun encadrement actif ou imminent.","condDomicile":"Domicile","condExaltation":"Exaltation","condDetriment":"Exil","condFall":"Chute","condTriplicity":"Triplicité","condBound":"Terme","condDecan":"Décan (Face)","condPeregrine":"Pérégrin","condFeral":"Féral","condOfSect":"En Secte","condOutOfSect":"Hors Secte","condHayz":"Hayz","condCombust":"Combuste","condUnderBeams":"Sous les Rayons","condInChariot":"En Char","condStationary":"Stationnaire","condRetrograde":"Rétrograde","condSwift":"Rapide","condSlow":"Lent","condViaCombusta":"Via Combusta","condOOB":"Hors Limites","helpToolbarTitle":"Barre d'outils & commandes","helpGlyphsTitle":"Glyphes & dignités traditionnelles","hourSuffix":"heure","showGpsLabel":"GPS (Ascendant)","showLocLabel":"Lieu (Ascendant)","optShow":"Afficher","optHide":"Masquer","oobTo":"à","durPrefix":"Durée","encActive":"Actif","encLater":"Plus tard","encEarlier":"Plus tôt","encBegins":"Début","encEnds":"Fin","tarotOf":"de","tarotEmpty":"Jeu vide","tarotShuffleHint":"Touchez Actualiser pour battre","signAries":"Bélier","signTaurus":"Taureau","signGemini":"Gémeaux","signCancer":"Cancer","signLeo":"Lion","signVirgo":"Vierge","signLibra":"Balance","signScorpio":"Scorpion","signSagittarius":"Sagittaire","signCapricorn":"Capricorne","signAquarius":"Verseau","signPisces":"Poissons","suitWands":"Bâtons","suitCups":"Coupes","suitSwords":"Épées","suitDisks":"Deniers","rankAce":"As","rankPage":"Valet","rankKnight":"Cavalier","rankQueen":"Reine","rankKing":"Roi","tarotMaj0":"Le Mat","tarotMaj1":"Le Bateleur","tarotMaj2":"La Papesse","tarotMaj3":"L'Impératrice","tarotMaj4":"L'Empereur","tarotMaj5":"Le Pape","tarotMaj6":"L'Amoureux","tarotMaj7":"Le Chariot","tarotMaj8":"La Force","tarotMaj9":"L'Hermite","tarotMaj10":"La Roue de Fortune","tarotMaj11":"La Justice","tarotMaj12":"Le Pendu","tarotMaj13":"L'Arcane sans Nom","tarotMaj14":"Tempérance","tarotMaj15":"Le Diable","tarotMaj16":"La Maison Dieu","tarotMaj17":"L'Étoile","tarotMaj18":"La Lune","tarotMaj19":"Le Soleil","tarotMaj20":"Le Jugement","tarotMaj21":"Le Monde"},"de":{"tarot":"Tarot","copySky":"Himmel kop.","copied":"Kopiert ✓","copyFailed":"Kopieren fehlgeschlagen","unitHour":"1 Stunde","unitDay":"1 Tag","unitWeek":"1 Woche","calendar":"Kalender","refresh":"Aktual.","hrs":"Std.","enclosure":"Einschl.","aspects":"Aspekte","outer":"Äuß.","selectDate":"Datum wählen","colPlanet":"Planet","colPosition":"Position","colSpeed":"Geschw./T","colDecan":"Dekan","colCard":"Tarotkarte","colWitness":"Zeugen","colHardAngle":"Harter Winkel","colPair":"Paar","colAspect":"Aspekt","colTime":"Zeit","colDay":"Tag","ephemeris":"Ephemeriden","theme":"Design","themeMinimal":"Klar Minimal","themeEthereal":"Ätherisch","themeWin98":"Win98 Klassik","toneLabel":"Farbton (2× Reset)","transparencyLabel":"Transparenz","roundingLabel":"Abrundung","bgOff":"Hintergrund: Aus","bgDither":"Hintergrund: Dither","bgFlurry":"Hintergrund: Flurry","textSize":"Textgröße","textNormal":"Normal","textLarge":"Groß (A+)","languageLabel":"Sprache","localBackup":"Lokale Sicherung","exportBtn":"Export","importBtn":"Import","exported":"Exportiert ✓","restored":"Wiederhergestellt ✓","invalidFile":"Ungültige Datei","lunarNode":"Mondknoten (☊):","trueNode":"Wahrer ☊","meanNode":"Mittlerer ☊","risingAsc":"Aszendent (AC)","lotOfFortune":"Glückspunkt","defaultSet":"Standard · Gesetzt","quickCity":"Stadt-Schnellwahl…","placeLabel":"Ortsname","setBtn":"Setzen","saveBtn":"Speichern","gpsBtn":"GPS","showFortune":"Glückspunkt anzeigen (⊕)","dayTag":"Tag","nightTag":"Nacht","boundPrefix":"Grenze","Sun":"Sonne","Moon":"Mond","Mercury":"Merkur","Venus":"Venus","Mars":"Mars","Jupiter":"Jupiter","Saturn":"Saturn","Uranus":"Uranus","Neptune":"Neptun","Pluto":"Pluto","Conjunction":"Konjunktion","Sextile":"Sextil","Square":"Quadrat","Trine":"Trigon","Opposition":"Opposition","voidOfCourse":"Mond im Leerlauf","noLunarAspect":"Kein Mondaspekt in 30 T.","noAspectsFound":"Keine Aspekte oder Zeichenwechsel","solarEclipse":"Sonnenfinsternis","lunarEclipse":"Mondfinsternis","dayOf":"Tag von","nowPrefix":"Jetzt:","dayHoursHdr":"Tagstunden (1–12)","nightHoursHdr":"Nachtstunden (1–12)","polarDayNight":"Polartag/-nacht — kein lokaler Auf-/Untergang für","mercRxTitle":"Merkur rückläufig","phaseUpcoming":"Bevorstehend","phasePreShadow":"Vorschatten","phaseRetrograde":"Rückläufig","phasePostShadow":"Nachschatten","phaseCompleted":"Abgeschlossen","mercDirect":"Direktläufig","mercOutside":"Außerhalb des Zyklus","mercEnter":"Schatteneintritt","mercRx":"Rückläufig (Rx)","mercCazimi":"Cazimi (☉)","mercDirectStn":"Direktstation","mercLeave":"Schattenaustritt","mercLegendShadow":"--- Schatten","mercLegendRx":"━━ Rückläufig","mercLegendCaz":"☉ Cazimi","mercLegendSel":"● Gewähltes Datum","maleficEnclosure":"Übeltäter-Einschluss","beneficEnclosure":"Wohltäter-Einschluss","noEnclosure":"Kein aktiver oder kommender Einschluss.","condDomicile":"Domizil","condExaltation":"Erhöhung","condDetriment":"Exil","condFall":"Fall","condTriplicity":"Triplizität","condBound":"Grenze","condDecan":"Dekan (Gesicht)","condPeregrine":"Peregrin","condFeral":"Feral","condOfSect":"In Sekte","condOutOfSect":"Außer Sekte","condHayz":"Hayz","condCombust":"Verbrannt","condUnderBeams":"Unter Strahlen","condInChariot":"Im Streitwagen","condStationary":"Stationär","condRetrograde":"Rückläufig","condSwift":"Schnell","condSlow":"Langsam","condViaCombusta":"Via Combusta","condOOB":"Außerh. d. Grenzen (OOB)","helpToolbarTitle":"Werkzeugleiste & Steuerung","helpGlyphsTitle":"Symbole & Klassische Würden","hourSuffix":"Std.","showGpsLabel":"GPS (Aszendent)","showLocLabel":"Ort (Aszendent)","optShow":"Anzeigen","optHide":"Ausblenden","oobTo":"bis","durPrefix":"Dauer","encActive":"Aktiv","encLater":"Später","encEarlier":"Früher","encBegins":"Beginn","encEnds":"Ende","tarotOf":"der","tarotEmpty":"Deck leer","tarotShuffleHint":"Aktual. tippen zum Mischen","signAries":"Widder","signTaurus":"Stier","signGemini":"Zwillinge","signCancer":"Krebs","signLeo":"Löwe","signVirgo":"Jungfrau","signLibra":"Waage","signScorpio":"Skorpion","signSagittarius":"Schütze","signCapricorn":"Steinbock","signAquarius":"Wassermann","signPisces":"Fische","suitWands":"Stäbe","suitCups":"Kelche","suitSwords":"Schwerter","suitDisks":"Münzen","rankAce":"Ass","rankPage":"Bube","rankKnight":"Ritter","rankQueen":"Königin","rankKing":"König","tarotMaj0":"Der Narr","tarotMaj1":"Der Magier","tarotMaj2":"Die Hohepriesterin","tarotMaj3":"Die Herrscherin","tarotMaj4":"Der Herrscher","tarotMaj5":"Der Hierophant","tarotMaj6":"Die Liebenden","tarotMaj7":"Der Wagen","tarotMaj8":"Kraft","tarotMaj9":"Der Eremit","tarotMaj10":"Rad des Schicksals","tarotMaj11":"Gerechtigkeit","tarotMaj12":"Der Gehängte","tarotMaj13":"Der Tod","tarotMaj14":"Mäßigkeit","tarotMaj15":"Der Teufel","tarotMaj16":"Der Turm","tarotMaj17":"Der Stern","tarotMaj18":"Der Mond","tarotMaj19":"Die Sonne","tarotMaj20":"Gericht","tarotMaj21":"Die Welt"}};
 let currentLang = "en";
 function detectDefaultLang() {
   try {
@@ -988,6 +1050,7 @@ function setLanguage(code, skipRender) {
   try { localStorage.setItem("planets_lang", currentLang); } catch (e) {}
   applyStaticI18n();
   updateTextureEffect();
+  reRenderTarotList();
   if (!skipRender) renderAll();
 }
 
@@ -1056,6 +1119,8 @@ let activeLocName = "";
 let savedLocations = [];
 let locEditorOpen = false;
 let showFortune = false;
+let showRisingGps = false;
+let showRisingLoc = false;
 let largeTextMode = false;
 let lastLunarIcsItems = [];
 let lastP2pIcsItems = [];
@@ -1512,12 +1577,13 @@ function fmtSpeed(sp) {
 
 function fmtDecan(lon) {
   const { fullSign, decanNum } = splitLon(lon);
-  return `${fullSign} ${decanNum}`;
+  return `${tr("sign" + fullSign)} ${decanNum}`;
 }
 
 function fmtCardForLon(lon) {
-  const decanLabel = fmtDecan(lon);
-  return DECAN_TO_CARD[decanLabel] || "—";
+  const { fullSign, decanNum } = splitLon(lon);
+  const meta = DECAN_TO_CARD_META[`${fullSign} ${decanNum}`];
+  return meta ? formatMinorCard(meta.rank, meta.suit) : "—";
 }
 
 function computeWholeSignWitnessMap(dt) {
@@ -1774,17 +1840,17 @@ function renderEnclosureBox() {
     }
     return items.map(ev => {
       const signText = ev.changedSign ? `${ev.fromSign} → ${ev.toSign}` : ev.fromSign;
-      const statusLabel = ev.status === "active" ? "Active" : ev.status === "upcoming" ? "Later" : "Earlier";
+      const statusLabel = ev.status === "active" ? tr("encActive") : ev.status === "upcoming" ? tr("encLater") : tr("encEarlier");
       const tags = `<span style="display:flex;gap:4px;align-items:center"><span class="enclosure-tag">${statusLabel}</span><span class="enclosure-tag">${signText}</span></span>`;
-      const chain = `${ev.planetName} ${ev.fromAspect} ${ev.fromBound} → ${ev.toAspect} ${ev.toBound}`;
+      const chain = `${tr(ev.planetName)} ${tr(ev.fromAspect)} ${tr(ev.fromBound)} → ${tr(ev.toAspect)} ${tr(ev.toBound)}`;
       return (
         `<div class="enclosure-card">` +
-          `<div class="enclosure-title"><span>${ev.kindLabel} · ${ev.planetGlyph} ${ev.planetName}</span>${tags}</div>` +
+          `<div class="enclosure-title"><span>${ev.kindLabel === "Malefic Enclosure" ? tr("maleficEnclosure") : tr("beneficEnclosure")} · ${ev.planetGlyph} ${tr(ev.planetName)}</span>${tags}</div>` +
           `<div class="enclosure-chain">${chain}</div>` +
           `<div class="enclosure-meta">` +
-            `<span>Begins: ${fmtBriefDateTime(ev.startDt)}</span>` +
-            `<span>Ends: ${fmtBriefDateTime(ev.endDt)}</span>` +
-            `<span>Dur: ${fmtDuration(ev.durationMs)}</span>` +
+            `<span>${tr("encBegins")}: ${fmtBriefDateTime(ev.startDt)}</span>` +
+            `<span>${tr("encEnds")}: ${fmtBriefDateTime(ev.endDt)}</span>` +
+            `<span>${tr("durPrefix")}: ${fmtDuration(ev.durationMs)}</span>` +
           `</div>` +
         `</div>`
       );
@@ -2866,13 +2932,13 @@ function computePlanetConditions(name, bodyId, lon, speed, dt, sunLon, ascLon, w
       h = h % 12 || 12;
       return `${m}/${day} ${h}${ap}`;
     };
-    let oobLabel = `Out of Bounds (${decl >= 0 ? "+" : ""}${decl.toFixed(1)}°)`;
+    let oobLabel = `${tr("condOOB")} (${decl >= 0 ? "+" : ""}${decl.toFixed(1)}°)`;
     if (startMs !== null && endMs !== null) {
       const totalH = Math.round((endMs - startMs) / 3600000);
       const days = Math.floor(totalH / 24);
       const hrs = totalH % 24;
       const durStr = days > 0 ? `${days}d ${hrs}h` : `${hrs}h`;
-      oobLabel += ` ${fmtOOB(startMs)} to ${fmtOOB(endMs)} · Dur: ${durStr}`;
+      oobLabel += ` ${fmtOOB(startMs)} ${tr("oobTo")} ${fmtOOB(endMs)} · ${tr("durPrefix")}: ${durStr}`;
     }
     add(oobLabel, "cond-warn");
   }
@@ -3729,11 +3795,13 @@ function renderPrimaryOnly() {
   else if (colMode === "card") ascRight = fmtCardForLon(ascLon);
   else if (colMode === "witness" || colMode === "hardAngle") ascRight = "—";
 
-  const locBadge = activeLocName
-    ? `<span class="loc-tag" title="Tap to switch or edit locations">${escHtml(activeLocName)} · ${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°</span>`
-    : (hasUserCoords
-        ? `<span class="loc-tag" title="Tap to edit coordinates">${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°</span>`
-        : `<span class="loc-tag" title="Using default location — tap to set your coordinates">${tr("defaultSet")}</span>`);
+  const locBadge = showRisingLoc
+    ? (activeLocName
+        ? `<span class="loc-tag" title="Tap to switch or edit locations">${escHtml(activeLocName)} · ${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°</span>`
+        : (hasUserCoords
+            ? `<span class="loc-tag" title="Tap to edit coordinates">${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°</span>`
+            : `<span class="loc-tag" title="Using default location — tap to set your coordinates">${tr("defaultSet")}</span>`))
+    : "";
   const ascRow = `<tr class="asc" title="Tap to set or save location for Rising (ASC)"><td class="g">↑</td><td>${tr("risingAsc")}${locBadge}</td><td class="p">${fmtSwapped(ascLon)}</td><td class="l">${ascRight}</td></tr>`;
 
   let fortuneRow = "";
@@ -3756,6 +3824,7 @@ function renderPrimaryOnly() {
     const cityOpts = `<option value="">${escHtml(tr("quickCity"))}</option>` + MAJOR_CITIES.map(([name], idx) =>
       `<option value="${idx}">${escHtml(name)}</option>`
     ).join("");
+    const gpsBtnHtml = showRisingGps ? `<button type="button" id="locGpsBtn">${tr("gpsBtn")}</button>` : "";
     locEditorRow =
       `<tr class="loc-editor-row"><td colspan="4"><div class="loc-editor-wrap">` +
         savedHtml +
@@ -3766,7 +3835,7 @@ function renderPrimaryOnly() {
           `<label>Lon <input id="locLonInput" type="number" step="0.01" min="-180" max="180" value="${coords.lon.toFixed(4)}"></label>` +
           `<button type="button" id="locSetBtn">${tr("setBtn")}</button>` +
           `<button type="button" id="locSaveBtn" title="Save this place locally (up to 8)">${tr("saveBtn")}</button>` +
-          `<button type="button" id="locGpsBtn">${tr("gpsBtn")}</button>` +
+          gpsBtnHtml +
         `</div>` +
         `<div class="loc-opt-row">` +
           `<label><input id="fortuneToggleChk" type="checkbox"${showFortune ? " checked" : ""}> ${tr("showFortune")}</label>` +
@@ -4003,7 +4072,7 @@ function maybeTriggerInAppReview() {
 function exportSettingsJson() {
   const payload = {
     app: "skyphemeris",
-    version: "1.6.16",
+    version: "1.6.17",
     exportedAt: new Date().toISOString(),
     coords: hasUserCoords ? coords : null,
     activeLocName,
@@ -4117,7 +4186,7 @@ function resetNow() {
   document.getElementById("tarotList").dataset.exhausted = "0";
   resetTarotDeck();
   renderAll();
-  requestUserLocation();
+  if (showRisingGps) requestUserLocation();
 }
 
 document.addEventListener("click", e => {
@@ -4359,6 +4428,25 @@ function setNodeMode(mode) {
 document.getElementById("nodeTrueBtn")?.addEventListener("click", () => setNodeMode("true"));
 document.getElementById("nodeMeanBtn")?.addEventListener("click", () => setNodeMode("mean"));
 
+function setShowRisingGps(on, skipRender) {
+  showRisingGps = Boolean(on);
+  document.getElementById("gpsShowBtn")?.classList.toggle("active", showRisingGps);
+  document.getElementById("gpsHideBtn")?.classList.toggle("active", !showRisingGps);
+  try { localStorage.setItem("planets_show_gps", showRisingGps ? "1" : "0"); } catch (e) {}
+  if (!skipRender) renderPrimaryOnly();
+}
+function setShowRisingLoc(on, skipRender) {
+  showRisingLoc = Boolean(on);
+  document.getElementById("locShowBtn")?.classList.toggle("active", showRisingLoc);
+  document.getElementById("locHideBtn")?.classList.toggle("active", !showRisingLoc);
+  try { localStorage.setItem("planets_show_loc", showRisingLoc ? "1" : "0"); } catch (e) {}
+  if (!skipRender) renderPrimaryOnly();
+}
+document.getElementById("gpsShowBtn")?.addEventListener("click", () => setShowRisingGps(true));
+document.getElementById("gpsHideBtn")?.addEventListener("click", () => setShowRisingGps(false));
+document.getElementById("locShowBtn")?.addEventListener("click", () => setShowRisingLoc(true));
+document.getElementById("locHideBtn")?.addEventListener("click", () => setShowRisingLoc(false));
+
 const hueSliderEl = document.getElementById("hueSlider");
 hueSliderEl.addEventListener("input", e => setHue(e.target.value));
 hueSliderEl.addEventListener("dblclick", resetSliderDefault);
@@ -4424,6 +4512,8 @@ try {
   const savedNode = localStorage.getItem("planets_node_mode");
   nodeMode = savedNode === "mean" ? "mean" : "true";
   showFortune = localStorage.getItem("planets_fortune") === "1";
+  setShowRisingGps(localStorage.getItem("planets_show_gps") === "1", true);
+  setShowRisingLoc(localStorage.getItem("planets_show_loc") === "1", true);
   setLargeText(localStorage.getItem("planets_text_scale") === "lg");
 } catch (e) {
   setTheme("t-minimal");
@@ -4434,6 +4524,8 @@ try {
   outerPlanetsMode = false;
   nodeMode = "true";
   showFortune = false;
+  setShowRisingGps(false, true);
+  setShowRisingLoc(false, true);
   setLargeText(false);
 }
 const outerBtnEl = document.getElementById("outerPlanetsBtn");

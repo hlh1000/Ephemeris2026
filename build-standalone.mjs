@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds a single, completely self-contained HTML file (ephemeris_v1.6.16.html)
+ * Builds a single, completely self-contained HTML file (ephemeris_v1.6.17.html)
  * from index.html and the vendored Swiss Ephemeris WASM + ephemeris data files.
  *
  * The generated file has zero external or relative file dependencies, no ES
@@ -22,7 +22,7 @@ const sweApiPath = path.join(__dirname, "vendor/swisseph/src/swisseph.js");
 const sweWasmJsPath = path.join(__dirname, "vendor/swisseph/wasm/swisseph.js");
 const sweWasmBinPath = path.join(__dirname, "vendor/swisseph/wasm/swisseph.wasm");
 const sweDataBinPath = path.join(__dirname, "vendor/swisseph/wasm/swisseph.data");
-const outPath = path.join(__dirname, "ephemeris_v1.6.16.html");
+const outPath = path.join(__dirname, "ephemeris_v1.6.17.html");
 
 const indexHtml = fs.readFileSync(indexPath, "utf8");
 const iconSvg = fs.readFileSync(iconSvgPath, "utf8");
