@@ -431,6 +431,27 @@ body.slider-default.t-win98 .g{color:#000080}
 body.slider-default.t-win98 .p{color:#001a66}
 body.slider-default.t-win98 .l{color:#334466}
 
+/* Opaque sticky Day backgrounds on highlighted wide-table rows so scrolled values never bleed through */
+body.t-minimal .grid-tbl.grid-wide tr.today-row td.day-col{background:hsl(var(--hue),62%,90%)!important}
+body.t-minimal .grid-tbl.grid-wide tr.tapped-row td.day-col{background:hsl(var(--hue),52%,94%)!important}
+body.slider-default.t-minimal .grid-tbl.grid-wide tr.today-row td.day-col{background:#e4eaf6!important}
+body.slider-default.t-minimal .grid-tbl.grid-wide tr.tapped-row td.day-col{background:#f4f4f5!important}
+body.t-ethereal .grid-tbl.grid-wide tr.today-row td.day-col{background:hsl(var(--hue),48%,23%)!important}
+body.t-ethereal .grid-tbl.grid-wide tr.tapped-row td.day-col{background:hsl(var(--hue),46%,21%)!important}
+body.slider-default.t-ethereal .grid-tbl.grid-wide tr.today-row td.day-col{background:#2d2552!important}
+body.slider-default.t-ethereal .grid-tbl.grid-wide tr.tapped-row td.day-col{background:#241d46!important}
+body.t-win98 .grid-tbl.grid-wide tr.today-row td.day-col{background:hsl(var(--hue),78%,82%)!important}
+body.t-win98 .grid-tbl.grid-wide tr.tapped-row td.day-col{background:hsl(var(--hue),85%,89%)!important}
+body.slider-default.t-win98 .grid-tbl.grid-wide tr.today-row td.day-col{background:#c5d8f8!important}
+body.slider-default.t-win98 .grid-tbl.grid-wide tr.tapped-row td.day-col{background:#d4e4ff!important}
+
+/* Rising (ASC) location badge & inline coordinate editor */
+tr.asc{cursor:pointer}
+.loc-tag{font-size:10px;font-weight:500;opacity:.75;margin-left:4px;text-decoration:underline dotted;text-underline-offset:2px}
+.loc-editor-row td{padding:6px 10px;font-size:11px}
+.loc-editor{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.loc-editor input{width:76px;padding:3px 5px;font:11px monospace;border:1px solid var(--accent-border,#d4d4d8);border-radius:4px;background:inherit;color:inherit}
+
 /* Expandable planet conditions drawer */
 tr.planet-row{cursor:pointer}
 tr.planet-row:hover td{filter:brightness(.97)}
@@ -758,7 +779,7 @@ try {
   await swe.initSwissEph();
 } catch (err) {
   const hint = location.protocol === "file:"
-    ? "Open ephemeris_v1.6.6.html for direct file:// use, or serve this folder over HTTP."
+    ? "Open ephemeris_v1.6.11.html for direct file:// use, or serve this folder over HTTP."
     : String(err?.message || err);
   document.getElementById("t").textContent = "Swiss Ephemeris failed to load";
   document.getElementById("r").innerHTML = `<tr><td colspan="4">${hint}</td></tr>`;
@@ -796,15 +817,18 @@ const deg = r => (r * 180) / Math.PI;
 const n360 = d => ((d % 360) + 360) % 360;
 
 let coords = { lat: 34.1478, lon: -118.1445 };
+let hasUserCoords = false;
+let locEditorOpen = false;
 try {
   const savedCoords = JSON.parse(localStorage.getItem("planets_coords") || "null");
   if (savedCoords && typeof savedCoords.lat === "number" && typeof savedCoords.lon === "number") {
     coords = { lat: savedCoords.lat, lon: savedCoords.lon };
+    hasUserCoords = true;
   }
 } catch (e) {}
 let viewDate = new Date();
-let calYear = viewDate.getUTCFullYear();
-let calMonth = viewDate.getUTCMonth();
+let calYear = viewDate.getFullYear();
+let calMonth = viewDate.getMonth();
 let gridYear = viewDate.getUTCFullYear();
 let selectedMonthOffset = 0;
 let currentTheme = "t-minimal";
@@ -1519,26 +1543,29 @@ function fmtTopDateHeader(dt) {
   }) + " (GMT: " + dt.toISOString().slice(11, 16) + ")";
 }
 
+function exactSignIdx(lon) {
+  return Math.floor(n360(lon) / 30);
+}
+
 function findNextMoonSignChangeFrom(fromDt) {
   const flags = swe.SEFLG_SWIEPH || 0;
   const startMs = fromDt.getTime();
   const startLon = n360(swe.calc_ut(toJulianGMT(fromDt), swe.SE_MOON, flags)[0]);
-  const startSign = splitLon(startLon).signIdx;
+  const startSign = exactSignIdx(startLon);
   const stepMs = 15 * 60 * 1000;
   const maxMs = 4 * 86400 * 1000;
 
   for (let ms = stepMs; ms <= maxMs; ms += stepMs) {
     const dt = new Date(startMs + ms);
     const lon = n360(swe.calc_ut(toJulianGMT(dt), swe.SE_MOON, flags)[0]);
-    const info = splitLon(lon);
-    if (info.signIdx !== startSign) {
-      // Binary-search exact ingress between (ms - stepMs) and ms
+    if (exactSignIdx(lon) !== startSign) {
+      // Binary-search exact 30° ingress between (ms - stepMs) and ms
       let lo = startMs + ms - stepMs;
       let hi = startMs + ms;
       while (hi - lo > 1000) {
         const mid = Math.floor((lo + hi) / 2);
         const midLon = n360(swe.calc_ut(toJulianGMT(new Date(mid)), swe.SE_MOON, flags)[0]);
-        if (splitLon(midLon).signIdx === startSign) {
+        if (exactSignIdx(midLon) === startSign) {
           lo = mid;
         } else {
           hi = mid;
@@ -1546,12 +1573,12 @@ function findNextMoonSignChangeFrom(fromDt) {
       }
       const exactDt = new Date(hi);
       const exactLon = n360(swe.calc_ut(toJulianGMT(exactDt), swe.SE_MOON, flags)[0]);
-      const exactInfo = splitLon(exactLon);
+      const nextSignIdx = exactSignIdx(exactLon);
       return {
         msFromOrigin: hi - startMs,
         dt: exactDt,
         lon: exactLon,
-        nextSignAbbr: exactInfo.abbr
+        nextSignAbbr: SIGN_ABBR[nextSignIdx]
       };
     }
   }
@@ -1591,32 +1618,14 @@ function findMostRecentAspectBefore(anchorDt) {
       for (const [targetAngle, aspName] of FORWARD_ASPECT_TARGETS) {
         const distToTarget = n360(prevArc - targetAngle);
         if (distToTarget > 0 && distToTarget <= stepDelta) {
-          const frac = distToTarget / stepDelta;
-          const evMs = segStartMs + frac * (segEndMs - segStartMs);
-          if (evMs >= anchorMs - 60000) continue;
-
-          let bestMs = evMs;
-          let bestErr = Infinity;
-          for (let dm = -15; dm <= 15; dm += 5) {
-            const testMs = evMs + dm * 60000;
-            if (testMs >= anchorMs - 60000) continue;
-            const jd = toJulianGMT(new Date(testMs));
-            const mLon = n360(swe.calc_ut(jd, swe.SE_MOON, flags)[0]);
-            const pLon = n360(swe.calc_ut(jd, pId, flags)[0]);
-            const curArc = n360(pLon - mLon);
-            let err = Math.abs(curArc - targetAngle);
-            if (err > 180) err = 360 - err;
-            if (err < bestErr) {
-              bestErr = err;
-              bestMs = testMs;
-            }
-          }
+          const bestMs = refinePairAspectMs(segStartMs, segEndMs, swe.SE_MOON, pId, targetAngle, flags);
+          if (bestMs >= anchorMs - 60000) continue;
 
           if (!found || bestMs > found.evMs) {
             const evDt = new Date(bestMs);
             const evJd = toJulianGMT(evDt);
-            const mSign = splitLon(swe.calc_ut(evJd, swe.SE_MOON, flags)[0]).abbr;
-            const pSign = splitLon(swe.calc_ut(evJd, pId, flags)[0]).abbr;
+            const mSign = SIGN_ABBR[exactSignIdx(swe.calc_ut(evJd, swe.SE_MOON, flags)[0])];
+            const pSign = SIGN_ABBR[exactSignIdx(swe.calc_ut(evJd, pId, flags)[0])];
             found = {
               evMs: bestMs,
               dt: evDt,
@@ -1640,9 +1649,10 @@ function computeLunarSchedule(startDt, count = 6) {
   const flags = swe.SEFLG_SWIEPH || 0;
   const stepMs = 30 * 60 * 1000;
   const maxScanMs = 30 * 86400 * 1000;
+  const originMs = startDt.getTime();
 
   function sampleArcs(msOffset) {
-    const jd = toJulianGMT(new Date(startDt.getTime() + msOffset));
+    const jd = toJulianGMT(new Date(originMs + msOffset));
     const mLon = n360(swe.calc_ut(jd, swe.SE_MOON, flags)[0]);
     return ASPECT_PLANETS.map(([pName, pGlyph, pId]) => {
       const pLon = n360(swe.calc_ut(jd, pId, flags)[0]);
@@ -1668,30 +1678,21 @@ function computeLunarSchedule(startDt, count = 6) {
       for (const [targetAngle, aspName] of FORWARD_ASPECT_TARGETS) {
         const distToTarget = n360(prevArc - targetAngle);
         if (distToTarget > 0 && distToTarget <= stepDelta) {
-          const frac = distToTarget / stepDelta;
-          const approxMs = ms - stepMs + frac * stepMs;
+          const exactAbsMs = refinePairAspectMs(
+            originMs + ms - stepMs,
+            originMs + ms,
+            swe.SE_MOON,
+            pId,
+            targetAngle,
+            flags
+          );
+          const bestMs = exactAbsMs - originMs;
+          if (bestMs < 0) continue;
 
-          let bestMs = approxMs;
-          let bestErr = Infinity;
-          for (let dm = -15; dm <= 15; dm += 5) {
-            const testMs = approxMs + dm * 60000;
-            if (testMs < 0) continue;
-            const jd = toJulianGMT(new Date(startDt.getTime() + testMs));
-            const mLon = n360(swe.calc_ut(jd, swe.SE_MOON, flags)[0]);
-            const pLon = n360(swe.calc_ut(jd, pId, flags)[0]);
-            const curArc = n360(pLon - mLon);
-            let err = Math.abs(curArc - targetAngle);
-            if (err > 180) err = 360 - err;
-            if (err < bestErr) {
-              bestErr = err;
-              bestMs = testMs;
-            }
-          }
-
-          const evDt = new Date(startDt.getTime() + bestMs);
+          const evDt = new Date(exactAbsMs);
           const evJd = toJulianGMT(evDt);
-          const mSign = splitLon(swe.calc_ut(evJd, swe.SE_MOON, flags)[0]).abbr;
-          const pSign = splitLon(swe.calc_ut(evJd, pId, flags)[0]).abbr;
+          const mSign = SIGN_ABBR[exactSignIdx(swe.calc_ut(evJd, swe.SE_MOON, flags)[0])];
+          const pSign = SIGN_ABBR[exactSignIdx(swe.calc_ut(evJd, pId, flags)[0])];
 
           events.push({
             kind: "aspect",
@@ -1729,7 +1730,7 @@ function computeLunarSchedule(startDt, count = 6) {
   }
 
   const initialSignExit = findNextMoonSignChangeFrom(startDt);
-  const startMoonSign = splitLon(swe.calc_ut(toJulianGMT(startDt), swe.SE_MOON, flags)[0]).abbr;
+  const startMoonSign = SIGN_ABBR[exactSignIdx(swe.calc_ut(toJulianGMT(startDt), swe.SE_MOON, flags)[0])];
   const firstAspect = events.length ? events[0] : null;
   const noAspectLeftInSign =
     !firstAspect ||
@@ -2282,15 +2283,44 @@ const AVG_SPEED = {
   Venus: 1.2,
   Mars: 0.524,
   Jupiter: 0.0831,
-  Saturn: 0.0335
+  Saturn: 0.0335,
+  Uranus: 0.0117,
+  Neptune: 0.006,
+  Pluto: 0.004
 };
 const STATION_THRESH = {
   Mercury: 0.08,
   Venus: 0.05,
   Mars: 0.03,
   Jupiter: 0.015,
-  Saturn: 0.01
+  Saturn: 0.01,
+  Uranus: 0.003,
+  Neptune: 0.0018,
+  Pluto: 0.0012
 };
+// Standard Hellenistic Egyptian Bounds (Horia): [upperDegExclusive, ruler] per sign
+const EGYPTIAN_BOUNDS = [
+  [[6, "Jupiter"], [12, "Venus"], [20, "Mercury"], [25, "Mars"], [30, "Saturn"]],       // Aries
+  [[8, "Venus"], [14, "Mercury"], [22, "Jupiter"], [27, "Saturn"], [30, "Mars"]],       // Taurus
+  [[6, "Mercury"], [12, "Jupiter"], [17, "Venus"], [24, "Mars"], [30, "Saturn"]],       // Gemini
+  [[7, "Mars"], [13, "Venus"], [19, "Mercury"], [26, "Jupiter"], [30, "Saturn"]],       // Cancer
+  [[6, "Jupiter"], [11, "Venus"], [18, "Saturn"], [24, "Mercury"], [30, "Mars"]],       // Leo
+  [[7, "Mercury"], [17, "Venus"], [21, "Jupiter"], [28, "Mars"], [30, "Saturn"]],       // Virgo
+  [[6, "Saturn"], [14, "Mercury"], [21, "Jupiter"], [28, "Venus"], [30, "Mars"]],       // Libra
+  [[7, "Mars"], [11, "Venus"], [19, "Mercury"], [24, "Jupiter"], [30, "Saturn"]],       // Scorpio
+  [[12, "Jupiter"], [17, "Venus"], [21, "Mercury"], [26, "Saturn"], [30, "Mars"]],      // Sagittarius
+  [[7, "Mercury"], [14, "Jupiter"], [22, "Venus"], [26, "Saturn"], [30, "Mars"]],       // Capricorn
+  [[7, "Mercury"], [13, "Venus"], [20, "Jupiter"], [25, "Mars"], [30, "Saturn"]],       // Aquarius
+  [[12, "Venus"], [16, "Jupiter"], [19, "Mercury"], [28, "Mars"], [30, "Saturn"]]       // Pisces
+];
+function getEgyptianBoundRuler(signIdx, degInSign) {
+  const bands = EGYPTIAN_BOUNDS[signIdx];
+  if (!bands) return null;
+  for (const [upper, ruler] of bands) {
+    if (degInSign < upper) return ruler;
+  }
+  return bands[bands.length - 1][1];
+}
 
 function shortAngleDist(a, b) {
   let d = Math.abs(n360(a - b));
@@ -2384,16 +2414,22 @@ function computePlanetConditions(name, bodyId, lon, speed, dt, sunLon, ascLon, w
       add(`Triplicity (${role})`, "cond-good");
     }
 
+    const boundRuler = getEgyptianBoundRuler(signIdx, degInSign);
+    const inOwnBound = boundRuler === name;
+    if (inOwnBound) {
+      add("Bound", "cond-good");
+    }
+
     const faceIdx = (signIdx * 3 + Math.floor(degInSign / 10)) % 7;
     const faceRuler = CHALDEAN_ORDER[faceIdx];
     const inOwnDecan = faceRuler === name;
     if (inOwnDecan) {
-      add("Bound", "cond-good");
+      add("Decan (Face)", "cond-good");
     }
 
-    // Peregrine: lacks essential dignity (domicile, exaltation, triplicity, or decan/bound).
+    // Peregrine: lacks essential dignity (domicile, exaltation, triplicity, bound, or decan/face).
     // Detriment and Fall do NOT prevent a planet from being peregrine.
-    if (!inDomicile && !inExalt && !isTripRuler && !inOwnDecan) {
+    if (!inDomicile && !inExalt && !isTripRuler && !inOwnBound && !inOwnDecan) {
       add("Peregrine", "cond-warn");
     }
   }
@@ -2568,7 +2604,11 @@ function buildMonthGridRows(offset) {
   const flags = (swe.SEFLG_SWIEPH || 0) | (swe.SEFLG_SPEED || 0);
   const bodies = activeGridBodies();
   const prevSigns = Array(bodies.length).fill(null);
-  const prevSpeeds = Array(bodies.length).fill(null);
+  const day0Jd = toJulianGMT(new Date(Date.UTC(year, month, 0, 0, 0, 0)));
+  const prevSpeeds = bodies.map(([, , bodyId]) => {
+    const res0 = swe.calc_ut(day0Jd, bodyId, flags);
+    return typeof res0[3] === "number" ? res0[3] : 0;
+  });
   const rows = [];
 
   const nowUtc = new Date();
@@ -2709,10 +2749,10 @@ function renderCalendarMenu() {
     });
   });
 
-  const daysInMonth = new Date(Date.UTC(calYear, calMonth + 1, 0)).getUTCDate();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
   const activeDay =
-    viewDate.getUTCFullYear() === calYear && viewDate.getUTCMonth() === calMonth
-      ? viewDate.getUTCDate()
+    viewDate.getFullYear() === calYear && viewDate.getMonth() === calMonth
+      ? viewDate.getDate()
       : null;
 
   const daysEl = document.getElementById("calDays");
@@ -2727,17 +2767,19 @@ function renderCalendarMenu() {
   daysEl.querySelectorAll(".cal-d").forEach(btn => {
     btn.addEventListener("click", () => {
       const pickedDay = Number(btn.dataset.d);
-      viewDate = new Date(Date.UTC(
+      viewDate = new Date(
         calYear,
         calMonth,
         pickedDay,
-        viewDate.getUTCHours(),
-        viewDate.getUTCMinutes(),
-        viewDate.getUTCSeconds()
-      ));
-      renderPrimaryOnly();
-      document.getElementById("t").textContent = fmtTopDateHeader(viewDate);
-      renderCalendarMenu();
+        viewDate.getHours(),
+        viewDate.getMinutes(),
+        viewDate.getSeconds()
+      );
+      gridYear = viewDate.getUTCFullYear();
+      selectedMonthOffset = 0;
+      tappedDay = null;
+      document.getElementById("calPop").classList.remove("open");
+      renderAll();
     });
   });
 
@@ -2777,16 +2819,117 @@ function renderPrimaryOnly() {
   else if (colMode === "card") ascRight = fmtCardForLon(ascLon);
   else if (colMode === "witness" || colMode === "hardAngle") ascRight = "—";
 
-  const ascRow = `<tr class="asc"><td class="g">↑</td><td>Rising (ASC)</td><td class="p">${fmtSwapped(ascLon)}</td><td class="l">${ascRight}</td></tr>`;
-  document.getElementById("r").innerHTML = planetRows + ascRow;
+  const locBadge = hasUserCoords
+    ? `<span class="loc-tag" title="Tap to edit coordinates">${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°</span>`
+    : `<span class="loc-tag" title="Using default location — tap to set your coordinates">Default · Set</span>`;
+  const ascRow = `<tr class="asc" title="Tap to set location for Rising (ASC)"><td class="g">↑</td><td>Rising (ASC)${locBadge}</td><td class="p">${fmtSwapped(ascLon)}</td><td class="l">${ascRight}</td></tr>`;
+  const locEditorRow = locEditorOpen
+    ? `<tr class="loc-editor-row"><td colspan="4"><div class="loc-editor">` +
+        `<label>Lat <input id="locLatInput" type="number" step="0.01" min="-90" max="90" value="${coords.lat.toFixed(4)}"></label>` +
+        `<label>Lon <input id="locLonInput" type="number" step="0.01" min="-180" max="180" value="${coords.lon.toFixed(4)}"></label>` +
+        `<button type="button" id="locSetBtn">Set</button>` +
+        `<button type="button" id="locGpsBtn">GPS</button>` +
+      `</div></td></tr>`
+    : "";
+  document.getElementById("r").innerHTML = planetRows + ascRow + locEditorRow;
   renderEnclosureBox();
   renderLunarAspects();
   renderPlanetToPlanetAspects();
   renderWitnessTable();
 }
 
+function requestUserLocation() {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(
+    p => {
+      coords = { lat: p.coords.latitude, lon: p.coords.longitude };
+      hasUserCoords = true;
+      try { localStorage.setItem("planets_coords", JSON.stringify(coords)); } catch (e) {}
+      renderAll();
+    },
+    () => {},
+    { enableHighAccuracy: false, timeout: 3000, maximumAge: 600000 }
+  );
+}
+
+function __syncAndroidWidget() {
+  try {
+    if (!window.AndroidWidgetBridge || typeof window.AndroidWidgetBridge.updateWidget !== "function") return;
+    const nowDt = new Date();
+    const items = computeLunarSchedule(nowDt, 2);
+    const first = items.length ? items[0] : null;
+    const prevAnchor = first ? (first.kind === "voc" ? nowDt : first.dt) : nowDt;
+    const prevEv = findMostRecentAspectBefore(prevAnchor);
+
+    const lastPlanet = prevEv ? (prevEv.planetName || "") : "";
+    const lastAspect = prevEv ? (prevEv.aspectName || "") : "";
+    const lastMoonSign = prevEv ? (prevEv.moonSign || "") : "";
+    const lastPlanetSign = prevEv ? (prevEv.planetSign || "") : "";
+    const lastTime = prevEv ? fmtBriefDateTime(prevEv.dt) : "—";
+
+    let heroLabel = "NEXT MOON";
+    let heroIsVoc = false;
+    let heroPlanet = "";
+    let heroAspect = "";
+    let heroMoonSign = "";
+    let heroPlanetSign = "";
+    let heroNextSign = "";
+    let heroTime = "None in 30d";
+    let heroVocUntilMs = 0;
+
+    if (first) {
+      if (first.kind === "voc") {
+        heroLabel = "VOID OF COURSE";
+        heroIsVoc = true;
+        heroMoonSign = first.moonSign || "";
+        heroNextSign = first.nextSignAbbr || "";
+        heroTime = fmtBriefDateTime(first.dt);
+        heroVocUntilMs = first.dt ? first.dt.getTime() : 0;
+      } else {
+        heroLabel = "NEXT MOON";
+        heroIsVoc = false;
+        heroPlanet = first.planetName || "";
+        heroAspect = first.aspectName || "";
+        heroMoonSign = first.moonSign || "";
+        heroPlanetSign = first.planetSign || "";
+        heroTime = fmtBriefDateTime(first.dt);
+        heroVocUntilMs = 0;
+      }
+    }
+
+    const hasCoords = Boolean(hasUserCoords && coords && typeof coords.lat === "number" && typeof coords.lon === "number");
+    const ascLon = hasCoords ? ascendantGMT(nowDt, coords.lat, coords.lon) : 0;
+    const ascSplit = splitLon(ascLon);
+    const ascSign = ascSplit.abbr || "Ari";
+    const ascDeg = `${ascSplit.degInSign}°${String(ascSplit.arcmin).padStart(2, "0")}′`;
+
+    window.AndroidWidgetBridge.updateWidget(
+      lastPlanet,
+      lastAspect,
+      lastMoonSign,
+      lastPlanetSign,
+      lastTime,
+      heroLabel,
+      heroIsVoc,
+      heroPlanet,
+      heroAspect,
+      heroMoonSign,
+      heroPlanetSign,
+      heroNextSign,
+      heroTime,
+      heroVocUntilMs,
+      ascSign,
+      ascDeg,
+      hasCoords,
+      hasCoords ? coords.lat : 0,
+      hasCoords ? coords.lon : 0
+    );
+  } catch (_) {}
+}
+
 function renderAll() {
   document.getElementById("t").textContent = fmtTopDateHeader(viewDate);
+  setTimeout(__syncAndroidWidget, 0);
 
   renderPrimaryOnly();
   renderCalendarMenu();
@@ -2796,32 +2939,22 @@ function renderAll() {
 function step(dir) {
   const ms = Number(document.getElementById("unit").value);
   viewDate = new Date(viewDate.getTime() + dir * ms);
-  calYear = viewDate.getUTCFullYear();
-  calMonth = viewDate.getUTCMonth();
+  calYear = viewDate.getFullYear();
+  calMonth = viewDate.getMonth();
   renderAll();
 }
 
 function resetNow() {
   viewDate = new Date();
-  calYear = viewDate.getUTCFullYear();
-  calMonth = viewDate.getUTCMonth();
+  calYear = viewDate.getFullYear();
+  calMonth = viewDate.getMonth();
   gridYear = viewDate.getUTCFullYear();
   selectedMonthOffset = 0;
   tappedDay = null;
   document.getElementById("tarotList").dataset.exhausted = "0";
   resetTarotDeck();
   renderAll();
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(
-      p => {
-        coords = { lat: p.coords.latitude, lon: p.coords.longitude };
-        try { localStorage.setItem("planets_coords", JSON.stringify(coords)); } catch (e) {}
-        renderAll();
-      },
-      () => {},
-      { enableHighAccuracy: false, timeout: 3000, maximumAge: 600000 }
-    );
-  }
+  requestUserLocation();
 }
 
 document.addEventListener("click", e => {
@@ -2836,6 +2969,29 @@ document.getElementById("tarotBtn").addEventListener("click", () => {
 });
 
 document.getElementById("r").addEventListener("click", e => {
+  if (e.target.closest("#locSetBtn")) {
+    const latVal = parseFloat(document.getElementById("locLatInput")?.value);
+    const lonVal = parseFloat(document.getElementById("locLonInput")?.value);
+    if (Number.isFinite(latVal) && Number.isFinite(lonVal) && latVal >= -90 && latVal <= 90 && lonVal >= -180 && lonVal <= 180) {
+      coords = { lat: latVal, lon: lonVal };
+      hasUserCoords = true;
+      locEditorOpen = false;
+      try { localStorage.setItem("planets_coords", JSON.stringify(coords)); } catch (err) {}
+      renderAll();
+    }
+    return;
+  }
+  if (e.target.closest("#locGpsBtn")) {
+    locEditorOpen = false;
+    renderPrimaryOnly();
+    requestUserLocation();
+    return;
+  }
+  if (e.target.closest("tr.asc")) {
+    locEditorOpen = !locEditorOpen;
+    renderPrimaryOnly();
+    return;
+  }
   const tr = e.target.closest("tr.planet-row");
   if (!tr) return;
   const pName = tr.dataset.planet;
@@ -2943,8 +3099,8 @@ document.getElementById("radiusSlider").addEventListener("input", e => setRadius
 document.getElementById("prevBtn").addEventListener("click", () => step(-1));
 document.getElementById("nextBtn").addEventListener("click", () => step(1));
 document.getElementById("calToggleBtn").addEventListener("click", () => {
-  calYear = viewDate.getUTCFullYear();
-  calMonth = viewDate.getUTCMonth();
+  calYear = viewDate.getFullYear();
+  calMonth = viewDate.getMonth();
   renderCalendarMenu();
   document.getElementById("calPop").classList.toggle("open");
 });
