@@ -648,7 +648,6 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
         <button id="lunarAspectBtn" class="lunar-btn" type="button" title="Show Applying Lunar Aspects">🌙</button>
       </div>
       <div class="aspect-actions">
-        <button id="outerPlanetsBtn" class="outer-btn" type="button" title="Toggle Outer Planets (Uranus, Neptune, Pluto)" aria-pressed="false" aria-label="Toggle Outer Planets" style="display:inline-flex;align-items:center;justify-content:center;padding:3px 6px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2" stroke-opacity="0.45"/><circle cx="12" cy="12" r="6.1" stroke-opacity="0.65"/><circle cx="12" cy="12" r="2.7" stroke-opacity="0.85"/><circle cx="12" cy="2.8" r="1.8" fill="currentColor" stroke="none"/><circle cx="17.8" cy="10.2" r="1.5" fill="currentColor" stroke="none"/><circle cx="7.4" cy="16.9" r="1.3" fill="currentColor" stroke="none"/></svg></button>
         <button id="hoursBtn" class="hours-btn" type="button" title="Chaldean Planetary Hours (Sunrise & Sunset)" aria-pressed="false">Hrs</button>
         <button id="mercRxBtn" class="merc-rx-btn" type="button" title="Mercury Retrograde Cycle &amp; Sky Path" aria-pressed="false" aria-label="Mercury Retrograde Cycle">☿</button>
         <button id="enclosureBtn" class="enclosure-btn" type="button" title="Malefic & Benefic Enclosures">Enclosure</button>
@@ -744,9 +743,9 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
           <div class="help-item"><b>Copy Sky · .ics:</b> Copy a plain-text sky summary or tap <code>.ics</code> in Lunar/Aspects to add native calendar alerts.</div>
           <div class="help-item"><b>🌙 Lunar:</b> Exact applying Moon aspects, next sign ingress &amp; <b>Void of Course (VoC)</b> windows.</div>
           <div class="help-item"><b>Hrs:</b> Local Sunrise/Sunset <b>Chaldean Planetary Hours</b> (12 Day + 12 Night hours &amp; Day Ruler).</div>
-          <div class="help-item"><b>3-Orbit · Enclosure · Aspects:</b> Toggle outer planets (<code>♅ ♆ ♇</code>), malefic/benefic enclosures &amp; planetary aspects.</div>
+          <div class="help-item"><b>☿ · Enclosure · Aspects:</b> Mercury retrograde cycle &amp; sky path, malefic/benefic enclosures &amp; planetary aspects.</div>
           <div class="help-item"><b>Theme Drawer:</b> Customize Hue, Transparency, Rounding, Background texture, <b>Large (A+)</b> text size &amp; JSON backup.</div>
-          <div class="help-item"><b>Monthly [00:00 GMT] Table:</b> Tap any day for inline signs · <b>🔍</b> 2-row zoom · <b>🌔</b> Eclipses (<code>🟡/🌕</code>) &amp; Node (<code>☊</code>) · <code>R/D</code> = Retrograde/Direct station.</div>
+          <div class="help-item"><b>Monthly [00:00 GMT] Table:</b> Tap any day for inline signs · <b>🔍</b> 2-row zoom · <b>Outer</b> (<code>♅ ♆ ♇</code>) · <b>🌔</b> Eclipses (<code>🟡/🌕</code>) &amp; Node (<code>☊</code>) · <code>R/D</code> = Retrograde/Direct station.</div>
         </div>
       </div>
       <div>
@@ -765,13 +764,14 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
     </div>
   </div>
 
-  <!-- PANEL 2: Ephemeris (-6M .. Current .. +5M) + Magnifying Glass + Year Selector + Eclipse Toggle + Refresh -->
+  <!-- PANEL 2: Ephemeris (-6M .. Current .. +5M) + Magnifying Glass + Year Selector + Outer + Eclipse Toggle + Refresh -->
   <div class="win">
     <div class="bar"><span>Ephemeris</span><span>[00:00 GMT]</span></div>
     <div class="m-bar">
       <button id="zoomBtn" class="zoom-btn" type="button" title="Magnify Highlighted Row (4 + 3 / 4 + 4)" aria-pressed="false">🔍</button>
       <div class="nav">
         <select id="gridYearSel" aria-label="Select grid year (1900–2200)"></select>
+        <button id="outerPlanetsBtn" class="outer-btn" type="button" title="Toggle Outer Planets (Uranus, Neptune, Pluto)" aria-pressed="false">Outer</button>
         <button id="eclipseBtn" class="eclipse-btn" type="button" title="Toggle Eclipse & North Node View" aria-pressed="false">🌔</button>
         <button id="gridRefreshBtn" type="button" title="Return to Current Month on First Table">Refresh</button>
       </div>
