@@ -127,7 +127,7 @@ body::before{
 .lunar-hero-ingress{margin-top:3px;font-family:monospace;font-size:11px;font-weight:600;opacity:.92}
 .lunar-list{display:flex;flex-direction:column;gap:5px}
 .lunar-item{
-  display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:6px;
+  display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:4px;
   padding:3px 4px;font-size:12px;
 }
 .lunar-item-left{display:flex;align-items:center;justify-content:flex-start;gap:6px;white-space:nowrap}
@@ -136,9 +136,9 @@ body::before{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   font-size:9.5px;font-weight:700;vertical-align:super;margin-left:1px;opacity:.92;
 }
-.lunar-item-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.lunar-item-mid{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 .lunar-item-desc{text-align:center;font-size:11.5px;opacity:.95;white-space:nowrap}
-.lunar-item-ingress{font-family:monospace;font-size:10px;opacity:.85;white-space:nowrap}
+.lunar-item-ingress{font-family:monospace;font-size:9.5px;opacity:.85;white-space:normal;text-align:center}
 .lunar-item-time{font-family:monospace;font-size:10.5px;opacity:.86;text-align:right;white-space:nowrap}
 
 /* Planet-to-Planet Aspects Box (Last 2 + Next 10) */
@@ -470,12 +470,41 @@ body.t-win98 .grid-tbl.grid-wide tr.tapped-row td.day-col{background:hsl(var(--h
 body.slider-default.t-win98 .grid-tbl.grid-wide tr.today-row td.day-col{background:#c5d8f8!important}
 body.slider-default.t-win98 .grid-tbl.grid-wide tr.tapped-row td.day-col{background:#d4e4ff!important}
 
-/* Rising (ASC) location badge & inline coordinate editor */
+/* Rising (ASC) location badge, saved places & inline coordinate editor */
 tr.asc{cursor:pointer}
 .loc-tag{font-size:10px;font-weight:500;opacity:.75;margin-left:4px;text-decoration:underline dotted;text-underline-offset:2px}
-.loc-editor-row td{padding:6px 10px;font-size:11px}
-.loc-editor{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.loc-editor input{width:76px;padding:3px 5px;font:11px monospace;border:1px solid var(--accent-border,#d4d4d8);border-radius:4px;background:inherit;color:inherit}
+.loc-editor-row td{padding:7px 9px;font-size:11px}
+.loc-editor-wrap{display:flex;flex-direction:column;gap:6px}
+.loc-saved-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.loc-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--accent-border,#d4d4d8);border-radius:999px;font-size:10.5px;background:var(--accent-soft,transparent)}
+.loc-pill-btn{border:none!important;background:none!important;padding:0!important;font-size:10.5px!important;font-weight:600!important;box-shadow:none!important}
+.loc-del-btn{border:none!important;background:none!important;padding:0 2px!important;font-size:11px!important;opacity:.75;line-height:1;box-shadow:none!important}
+.loc-editor{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.loc-editor input{width:70px;padding:3px 5px;font:11px monospace;border:1px solid var(--accent-border,#d4d4d8);border-radius:4px;background:inherit;color:inherit}
+.loc-editor input.loc-name-inp{width:92px;font-family:inherit}
+.loc-opt-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-top:4px;border-top:1px dashed var(--accent-border)}
+.loc-opt-row label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:11px}
+tr.fortune td{opacity:.94}
+.fortune-tag{font-size:9.5px;opacity:.72;margin-left:3px}
+
+/* Contextual .ics calendar export & Copy Sky feedback */
+.ics-btn{padding:1px 5px!important;font-size:10px!important;font-family:monospace!important;line-height:1.25;margin-left:4px;opacity:.88}
+.lunar-item-right{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;white-space:nowrap}
+.copy-msg{font-size:11px;font-weight:600;opacity:.85}
+
+/* Comfortable Text Size (A+) mode for older practitioners & OS font-scale resilience */
+body.text-lg{font-size:15.5px!important}
+body.text-lg td,body.text-lg th{padding:6px 6px}
+body.text-lg .p,body.text-lg .l{font-size:14.5px}
+body.text-lg .cond-chip,body.text-lg tr.planet-detail-row td{font-size:12.5px}
+body.text-lg .cell-val{font-size:12px;letter-spacing:0}
+body.text-lg .day-col{font-size:11.5px;width:28px}
+body.text-lg .grid-tbl.grid-wide .cell-val{font-size:12.5px}
+body.text-lg .hr-row,body.text-lg .p2p-tbl,body.text-lg .lunar-item,body.text-lg .help-drawer{font-size:12.5px}
+body.text-lg button,body.text-lg select{font-size:13px}
+body.text-lg .grid-tbl{table-layout:auto;width:max-content;min-width:100%}
+body.text-lg .grid-tbl th,body.text-lg .grid-tbl td{padding:5px 5px;white-space:nowrap}
+body.text-lg .grid-tbl .day-col{position:sticky;left:0;z-index:2}
 
 /* Expandable planet conditions drawer */
 tr.planet-row{cursor:pointer}
@@ -531,6 +560,8 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
     <div class="bar"><span>&nbsp;</span></div>
     <div class="sub-bar">
       <button id="tarotBtn" type="button">Tarot</button>
+      <button id="copySkyBtn" type="button" title="Copy clean plain-text sky summary">Copy Sky</button>
+      <span id="copySkyMsg" class="copy-msg" aria-live="polite"></span>
     </div>
     <div id="tarotList" class="tarot-list" aria-live="polite"></div>
     <div id="enclosureBox" class="enclosure-box" aria-live="polite">
@@ -549,6 +580,7 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
             <th>Pair</th>
             <th style="text-align:center">Aspect</th>
             <th style="text-align:right">Time</th>
+            <th style="width:32px;text-align:right" aria-label="Calendar">.ics</th>
           </tr>
         </thead>
         <tbody id="p2pBody"></tbody>
@@ -635,6 +667,22 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
         <span id="textureLbl" class="slider-lbl">Background: Off</span>
         <input id="textureSlider" class="hue-slider" type="range" min="0" max="100" step="1" value="0" aria-label="Background wave dither and celestial flurry snow slider">
       </div>
+      <div class="slider-row">
+        <span class="slider-lbl">Text Size</span>
+        <div style="display:flex;gap:4px">
+          <button type="button" id="textNormBtn" class="node-opt active">Normal</button>
+          <button type="button" id="textLgBtn" class="node-opt">Large (A+)</button>
+        </div>
+      </div>
+      <div class="slider-row">
+        <span class="slider-lbl">Local Backup</span>
+        <div style="display:flex;gap:4px;align-items:center">
+          <button type="button" id="exportJsonBtn">Export</button>
+          <button type="button" id="importJsonBtn">Import</button>
+          <span id="backupMsg" class="copy-msg" aria-live="polite"></span>
+          <input id="importJsonFile" type="file" accept="application/json,.json" style="display:none">
+        </div>
+      </div>
     </div>
     <div id="helpDrawer" class="help-drawer" aria-label="Symbol, Dignity and Toolbar Key">
       <div class="help-pref-row">
@@ -649,17 +697,19 @@ body.t-win98 tr.planet-detail-row td{background:#f0f0f0;border-bottom-color:#808
         <div class="help-grid">
           <div class="help-item"><b>Tap any Planet row:</b> Expand traditional essential dignities, sect, hayz &amp; conditions.</div>
           <div class="help-item"><b>Tap Speed/d header:</b> Cycle <code>Speed/d → Decan → Tarot Card → Witnesses → Hard Angle</code>.</div>
-          <div class="help-item"><b>Tap Rising (ASC):</b> Set or update coordinates (Lat/Lon or GPS) for local Ascendant &amp; Hours.</div>
+          <div class="help-item"><b>Tap Rising (ASC):</b> Pick an offline city, save up to 8 places, use GPS, or toggle <b>Lot of Fortune (⊕)</b>.</div>
+          <div class="help-item"><b>Copy Sky · .ics:</b> Copy a plain-text sky summary or tap <code>.ics</code> in Lunar/Aspects to add native calendar alerts.</div>
           <div class="help-item"><b>🌙 Lunar:</b> Exact applying Moon aspects, next sign ingress &amp; <b>Void of Course (VoC)</b> windows.</div>
           <div class="help-item"><b>Hrs:</b> Local Sunrise/Sunset <b>Chaldean Planetary Hours</b> (12 Day + 12 Night hours &amp; Day Ruler).</div>
           <div class="help-item"><b>3-Orbit · Enclosure · Aspects:</b> Toggle outer planets (<code>♅ ♆ ♇</code>), malefic/benefic enclosures &amp; planetary aspects.</div>
+          <div class="help-item"><b>Theme Drawer:</b> Customize Hue, Transparency, Rounding, Background texture, <b>Large (A+)</b> text size &amp; JSON backup.</div>
           <div class="help-item"><b>Monthly [00:00 GMT] Table:</b> Tap any day for inline signs · <b>🔍</b> 2-row zoom · <b>🌔</b> Eclipses (<code>🟡/🌕</code>) &amp; Node (<code>☊</code>) · <code>R/D</code> = Retrograde/Direct station.</div>
         </div>
       </div>
       <div>
         <div class="help-sec-title">Glyphs &amp; Traditional Dignities Key</div>
         <div class="help-grid">
-          <div class="help-item"><b>Planets:</b> <code>☉</code> Sun · <code>☽</code> Moon · <code>☿</code> Mercury · <code>♀</code> Venus · <code>♂</code> Mars · <code>♃</code> Jupiter · <code>♄</code> Saturn · <code>♅</code> Uranus · <code>♆</code> Neptune · <code>♇</code> Pluto · <code>☊</code> North Node</div>
+          <div class="help-item"><b>Planets:</b> <code>☉</code> Sun · <code>☽</code> Moon · <code>☿</code> Mercury · <code>♀</code> Venus · <code>♂</code> Mars · <code>♃</code> Jupiter · <code>♄</code> Saturn · <code>♅</code> Uranus · <code>♆</code> Neptune · <code>♇</code> Pluto · <code>☊</code> North Node · <code>⊕</code> Lot of Fortune</div>
           <div class="help-item"><b>Aspects:</b> <code>☌</code> Conjunct (0°) · <code>⚹</code> Sextile (60°) · <code>□</code> Square (90°) · <code>△</code> Trine (120°) · <code>☍</code> Opposition (180°)</div>
           <div class="help-item"><b>Domicile / Exaltation / Detriment / Fall:</b> Primary essential sign rulerships &amp; debilities.</div>
           <div class="help-item"><b>Triplicity (Day / Night / Part.):</b> Dorothean elemental rulers.</div>
@@ -843,7 +893,7 @@ try {
   await swe.initSwissEph();
 } catch (err) {
   const hint = location.protocol === "file:"
-    ? "Open ephemeris_v1.6.12.html for direct file:// use, or serve this folder over HTTP."
+    ? "Open ephemeris_v1.6.13.html for direct file:// use, or serve this folder over HTTP."
     : String(err?.message || err);
   document.getElementById("t").textContent = "Swiss Ephemeris failed to load";
   document.getElementById("r").innerHTML = `<tr><td colspan="4">${hint}</td></tr>`;
@@ -873,6 +923,32 @@ const LARGE_GLYPHS = new Set(["☉", "♂", "♀"]);
 const CHALDEAN_HOURS_ORDER = ["Saturn", "Jupiter", "Mars", "Sun", "Venus", "Mercury", "Moon"];
 const PLANET_GLYPHS = { Sun: "☉", Moon: "☽", Mercury: "☿", Venus: "♀", Mars: "♂", Jupiter: "♃", Saturn: "♄" };
 const WEEKDAY_RULER = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
+const MAJOR_CITIES = [
+  ["New York", 40.7128, -74.0060],
+  ["Los Angeles", 34.0522, -118.2437],
+  ["Chicago", 41.8781, -87.6298],
+  ["Austin", 30.2672, -97.7431],
+  ["Miami", 25.7617, -80.1918],
+  ["Seattle", 47.6062, -122.3321],
+  ["Toronto", 43.6532, -79.3832],
+  ["Vancouver", 49.2827, -123.1207],
+  ["Mexico City", 19.4326, -99.1332],
+  ["São Paulo", -23.5505, -46.6333],
+  ["Buenos Aires", -34.6037, -58.3816],
+  ["London", 51.5074, -0.1278],
+  ["Paris", 48.8566, 2.3522],
+  ["Madrid", 40.4168, -3.7038],
+  ["Berlin", 52.5200, 13.4050],
+  ["Rome", 41.9028, 12.4964],
+  ["Athens", 37.9838, 23.7275],
+  ["Cairo", 30.0444, 31.2357],
+  ["Mumbai", 19.0760, 72.8777],
+  ["Singapore", 1.3521, 103.8198],
+  ["Tokyo", 35.6762, 139.6503],
+  ["Sydney", -33.8688, 151.2093],
+  ["Auckland", -36.8485, 174.7633],
+  ["Honolulu", 21.3069, -157.8583]
+];
 
 function formatGlyph(glyph) {
   return LARGE_GLYPHS.has(glyph) ? `<span class="sym-lg">${glyph}</span>` : glyph;
@@ -885,12 +961,24 @@ const n360 = d => ((d % 360) + 360) % 360;
 
 let coords = { lat: 34.1478, lon: -118.1445 };
 let hasUserCoords = false;
+let activeLocName = "";
+let savedLocations = [];
 let locEditorOpen = false;
+let showFortune = false;
+let largeTextMode = false;
+let lastLunarIcsItems = [];
+let lastP2pIcsItems = [];
 try {
   const savedCoords = JSON.parse(localStorage.getItem("planets_coords") || "null");
   if (savedCoords && typeof savedCoords.lat === "number" && typeof savedCoords.lon === "number") {
     coords = { lat: savedCoords.lat, lon: savedCoords.lon };
     hasUserCoords = true;
+  }
+  const nm = localStorage.getItem("planets_loc_name");
+  if (nm) activeLocName = nm;
+  const sl = JSON.parse(localStorage.getItem("planets_saved_locs") || "[]");
+  if (Array.isArray(sl)) {
+    savedLocations = sl.filter(x => x && typeof x.name === "string" && typeof x.lat === "number" && typeof x.lon === "number").slice(0, 8);
   }
 } catch (e) {}
 let viewDate = new Date();
@@ -1205,11 +1293,21 @@ function getThemePageBg() {
 
 function applyClasses() {
   const isDefault = Number(document.getElementById("hueSlider").value) === 0;
-  document.body.className = `${currentTheme}${isDefault ? " slider-default" : ""}`;
+  document.body.className = `${currentTheme}${isDefault ? " slider-default" : ""}${largeTextMode ? " text-lg" : ""}`;
   const pageBg = getThemePageBg();
   document.documentElement.style.setProperty("--page-bg", pageBg);
   const meta = document.getElementById("themeColorMeta");
   if (meta) meta.setAttribute("content", pageBg);
+}
+
+function setLargeText(on) {
+  largeTextMode = Boolean(on);
+  document.getElementById("textNormBtn")?.classList.toggle("active", !largeTextMode);
+  document.getElementById("textLgBtn")?.classList.toggle("active", largeTextMode);
+  applyClasses();
+  const gridTbl = document.querySelector(".grid-tbl");
+  if (gridTbl) gridTbl.classList.toggle("grid-wide", activeGridBodies().length > 8 || largeTextMode);
+  try { localStorage.setItem("planets_text_scale", largeTextMode ? "lg" : "norm"); } catch (e) {}
 }
 
 function setTheme(cls) {
@@ -1830,6 +1928,57 @@ function computeLunarSchedule(startDt, count = 6) {
   return result;
 }
 
+function fmtIcsUtc(msVal) {
+  const d = new Date(msVal);
+  const p = n => String(n).padStart(2, "0");
+  return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}T${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`;
+}
+
+function escIcsText(s) {
+  return String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+}
+
+function buildIcsContent(title, startMs, endMs, desc) {
+  const uid = `skyphemeris-${Math.round(startMs)}-${Math.random().toString(36).slice(2, 8)}@local`;
+  const stamp = fmtIcsUtc(Date.now());
+  const dtStart = fmtIcsUtc(startMs);
+  const dtEnd = fmtIcsUtc(Math.max(endMs || (startMs + 15 * 60000), startMs + 60000));
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//skyphemeris//Offline Ephemeris//EN",
+    "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT",
+    `UID:${uid}`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART:${dtStart}`,
+    `DTEND:${dtEnd}`,
+    `SUMMARY:${escIcsText(title)}`,
+    `DESCRIPTION:${escIcsText(desc || "Calculated offline via skyphemeris")}`,
+    "BEGIN:VALARM",
+    "TRIGGER:-PT15M",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:${escIcsText(title)}`,
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+}
+
+function downloadIcsEvent(title, startMs, endMs, desc) {
+  const ics = buildIcsContent(title, startMs, endMs, desc);
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const slug = String(title || "skyphemeris").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "event";
+  a.href = url;
+  a.download = `${slug}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
 function renderLunarAspects() {
   const box = document.getElementById("lunarAspectBox");
   if (!lunarAspectOpen) {
@@ -1839,6 +1988,7 @@ function renderLunarAspects() {
   box.classList.add("open");
 
   const items = computeLunarSchedule(viewDate, 6);
+  lastLunarIcsItems = [];
   const prevWrapEl = document.getElementById("lunarPrevRow");
   const heroEl = document.getElementById("lunarHero");
   const nextListEl = document.getElementById("lunarNextList");
@@ -1868,13 +2018,27 @@ function renderLunarAspects() {
   }
 
   if (first.kind === "voc") {
+    const icsIdx = lastLunarIcsItems.push({
+      title: `Moon VoC Ends → ${first.nextSignAbbr}`,
+      startMs: viewDate.getTime(),
+      endMs: first.dt.getTime(),
+      desc: `Moon Void of Course in ${first.moonSign} until ingress into ${first.nextSignAbbr} (${fmtBriefDateTime(first.dt)}). Calculated offline via skyphemeris.`
+    }) - 1;
     heroEl.innerHTML =
       `<div class="lunar-voc-row">` +
         `<span class="lunar-big-glyph">☽<span class="lunar-big-sup">${first.moonSign}</span></span>` +
         `<span class="lunar-voc-text">Void of Course</span>` +
       `</div>` +
-      `<div class="lunar-hero-time">→ ${first.nextSignAbbr} · ${fmtBriefDateTime(first.dt)}</div>`;
+      `<div class="lunar-hero-time">→ ${first.nextSignAbbr} · ${fmtBriefDateTime(first.dt)} <button type="button" class="ics-btn" data-lunar-ics="${icsIdx}" title="Export VoC window to Calendar (.ics)">.ics</button></div>`;
   } else {
+    const icsIdx = lastLunarIcsItems.push({
+      title: `Moon ${first.aspectName} ${first.planetName} (${first.moonSign}/${first.planetSign})`,
+      startMs: first.dt.getTime(),
+      endMs: first.ingressAfter ? first.ingressAfter.dt.getTime() : first.dt.getTime() + 15 * 60000,
+      desc: first.ingressAfter
+        ? `Exact lunar aspect followed by Void of Course until Moon enters ${first.ingressAfter.signAbbr} at ${fmtBriefDateTime(first.ingressAfter.dt)}. Calculated offline via skyphemeris.`
+        : `Exact lunar aspect at ${fmtBriefDateTime(first.dt)}. Calculated offline via skyphemeris.`
+    }) - 1;
     const heroIngressHtml = first.ingressAfter
       ? `<div class="lunar-hero-ingress">→ ${first.ingressAfter.signAbbr} · ${fmtBriefDateTime(first.ingressAfter.dt)}</div>`
       : "";
@@ -1884,12 +2048,20 @@ function renderLunarAspects() {
         `<span class="lunar-big-glyph">${first.planetGlyph}<span class="lunar-big-sup">${first.planetSign}</span></span>` +
       `</div>` +
       `<div class="lunar-hero-label">${first.aspectName}</div>` +
-      `<div class="lunar-hero-time">${fmtBriefDateTime(first.dt)}</div>` +
+      `<div class="lunar-hero-time">${fmtBriefDateTime(first.dt)} <button type="button" class="ics-btn" data-lunar-ics="${icsIdx}" title="Add aspect alert to Calendar (.ics)">.ics</button></div>` +
       heroIngressHtml;
   }
 
   const rest = items.slice(1, 6);
   nextListEl.innerHTML = rest.map(ev => {
+    const icsIdx = lastLunarIcsItems.push({
+      title: `Moon ${ev.aspectName} ${ev.planetName} (${ev.moonSign}/${ev.planetSign})`,
+      startMs: ev.dt.getTime(),
+      endMs: ev.ingressAfter ? ev.ingressAfter.dt.getTime() : ev.dt.getTime() + 15 * 60000,
+      desc: ev.ingressAfter
+        ? `Exact lunar aspect; Moon enters ${ev.ingressAfter.signAbbr} at ${fmtBriefDateTime(ev.ingressAfter.dt)}. Calculated offline via skyphemeris.`
+        : `Exact lunar aspect at ${fmtBriefDateTime(ev.dt)}. Calculated offline via skyphemeris.`
+    }) - 1;
     const ingressLine = ev.ingressAfter
       ? `<span class="lunar-item-ingress">→ ${ev.ingressAfter.signAbbr} · ${fmtBriefDateTime(ev.ingressAfter.dt)}</span>`
       : "";
@@ -1902,7 +2074,7 @@ function renderLunarAspects() {
         `<span class="lunar-item-desc">${ev.aspectName}</span>` +
         ingressLine +
       `</span>` +
-      `<span class="lunar-item-time">${fmtBriefDateTime(ev.dt)}</span>` +
+      `<span class="lunar-item-right"><span class="lunar-item-time">${fmtBriefDateTime(ev.dt)}</span><button type="button" class="ics-btn" data-lunar-ics="${icsIdx}" title="Add alert to Calendar (.ics)">.ics</button></span>` +
     `</div>`;
   }).join("");
 }
@@ -2173,9 +2345,10 @@ function renderPlanetToPlanetAspects() {
   box.classList.add("open");
 
   const rows = computePlanetToPlanetSchedule(viewDate, 2, 10);
+  lastP2pIcsItems = [];
   const tbody = document.getElementById("p2pBody");
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="3">No aspects or ingresses found</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="4">No aspects or ingresses found</td></tr>`;
     return;
   }
 
@@ -2189,10 +2362,24 @@ function renderPlanetToPlanetAspects() {
     const pairHtml = ev.isIngress
       ? `${ev.glyphA}<span class="p2p-sup">${ev.fromSign}</span> → <span class="p2p-sup">${ev.toSign}</span>`
       : `${ev.glyphA}<span class="p2p-sup">${ev.signA}</span> ${ev.glyphB}<span class="p2p-sup">${ev.signB}</span>`;
+    let icsCell = `<td></td>`;
+    if (!ev.isPast) {
+      const title = ev.isIngress
+        ? `${ev.glyphA} Ingress ${ev.fromSign} → ${ev.toSign}`
+        : `${ev.glyphA} ${ev.aspectName} ${ev.glyphB} (${ev.signA}/${ev.signB})`;
+      const pIdx = lastP2pIcsItems.push({
+        title,
+        startMs: ev.dt.getTime(),
+        endMs: ev.dt.getTime() + 15 * 60000,
+        desc: `${title} at ${fmtBriefDateTime(ev.dt)}. Calculated offline via skyphemeris.`
+      }) - 1;
+      icsCell = `<td style="text-align:right"><button type="button" class="ics-btn" data-p2p-ics="${pIdx}" title="Add alert to Calendar (.ics)">+</button></td>`;
+    }
     return `<tr${clsAttr}>` +
       `<td class="p2p-pair">${pairHtml}</td>` +
       `<td class="p2p-asp">${ev.aspectName}</td>` +
       `<td class="p2p-time">${fmtBriefDateTime(ev.dt)}</td>` +
+      icsCell +
     `</tr>`;
   }).join("");
 }
@@ -2651,7 +2838,7 @@ function renderGridHeader() {
   }).join("");
   document.getElementById("gridHead").innerHTML = `<tr><th class="day-col">Day</th>${cols}</tr>`;
   const gridTbl = document.querySelector(".grid-tbl");
-  if (gridTbl) gridTbl.classList.toggle("grid-wide", bodies.length > 8);
+  if (gridTbl) gridTbl.classList.toggle("grid-wide", bodies.length > 8 || largeTextMode);
 }
 
 function renderZoomSlot(item, colspan, dayEclipse) {
@@ -2963,6 +3150,24 @@ function computePlanetaryHours(dt) {
   };
 }
 
+function escHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]));
+}
+
+function saveLocationsToStorage() {
+  try { localStorage.setItem("planets_saved_locs", JSON.stringify(savedLocations.slice(0, 8))); } catch (e) {}
+}
+
+function setActiveLocation(latVal, lonVal, nameStr) {
+  coords = { lat: Number(latVal), lon: Number(lonVal) };
+  hasUserCoords = true;
+  activeLocName = String(nameStr || "").trim().slice(0, 24);
+  try {
+    localStorage.setItem("planets_coords", JSON.stringify(coords));
+    localStorage.setItem("planets_loc_name", activeLocName);
+  } catch (e) {}
+}
+
 function renderPlanetaryHours() {
   const box = document.getElementById("hoursBox");
   if (!box) return;
@@ -2978,7 +3183,9 @@ function renderPlanetaryHours() {
     return;
   }
 
-  const locNote = hasUserCoords ? `${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°` : `Default · tap Rising to set`;
+  const locNote = activeLocName
+    ? `${escHtml(activeLocName)} (${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°)`
+    : (hasUserCoords ? `${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°` : `Default · tap Rising to set`);
   const activeTxt = data.activeHour
     ? `${data.activeHour.period} Hr ${data.activeHour.num}: ${data.activeHour.glyph} ${data.activeHour.ruler} (${fmtShortClock(data.activeHour.startMs)}–${fmtShortClock(data.activeHour.endMs)})`
     : "—";
@@ -3009,6 +3216,18 @@ function renderPlanetaryHours() {
     `</div>`;
 }
 
+function computeLotOfFortune(dt, ascLon) {
+  const jd = toJulianGMT(dt);
+  const flags = swe.SEFLG_SWIEPH || 0;
+  const sunLon = n360(swe.calc_ut(jd, swe.SE_SUN, flags)[0]);
+  const moonLon = n360(swe.calc_ut(jd, swe.SE_MOON, flags)[0]);
+  const isDayChart = isAboveHorizon(sunLon, ascLon);
+  const lon = isDayChart ? n360(ascLon + moonLon - sunLon) : n360(ascLon + sunLon - moonLon);
+  const signIdx = Math.floor(lon / 30);
+  const degInSign = lon - signIdx * 30;
+  return { lon, isDayChart, boundRuler: getEgyptianBoundRuler(signIdx, degInSign) };
+}
+
 function renderPrimaryOnly() {
   updateModeHeader();
   updateEclipseBanner();
@@ -3020,19 +3239,51 @@ function renderPrimaryOnly() {
   else if (colMode === "card") ascRight = fmtCardForLon(ascLon);
   else if (colMode === "witness" || colMode === "hardAngle") ascRight = "—";
 
-  const locBadge = hasUserCoords
-    ? `<span class="loc-tag" title="Tap to edit coordinates">${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°</span>`
-    : `<span class="loc-tag" title="Using default location — tap to set your coordinates">Default · Set</span>`;
-  const ascRow = `<tr class="asc" title="Tap to set location for Rising (ASC)"><td class="g">↑</td><td>Rising (ASC)${locBadge}</td><td class="p">${fmtSwapped(ascLon)}</td><td class="l">${ascRight}</td></tr>`;
-  const locEditorRow = locEditorOpen
-    ? `<tr class="loc-editor-row"><td colspan="4"><div class="loc-editor">` +
-        `<label>Lat <input id="locLatInput" type="number" step="0.01" min="-90" max="90" value="${coords.lat.toFixed(4)}"></label>` +
-        `<label>Lon <input id="locLonInput" type="number" step="0.01" min="-180" max="180" value="${coords.lon.toFixed(4)}"></label>` +
-        `<button type="button" id="locSetBtn">Set</button>` +
-        `<button type="button" id="locGpsBtn">GPS</button>` +
-      `</div></td></tr>`
-    : "";
-  document.getElementById("r").innerHTML = planetRows + ascRow + locEditorRow;
+  const locBadge = activeLocName
+    ? `<span class="loc-tag" title="Tap to switch or edit locations">${escHtml(activeLocName)} · ${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°</span>`
+    : (hasUserCoords
+        ? `<span class="loc-tag" title="Tap to edit coordinates">${coords.lat.toFixed(1)}°, ${coords.lon.toFixed(1)}°</span>`
+        : `<span class="loc-tag" title="Using default location — tap to set your coordinates">Default · Set</span>`);
+  const ascRow = `<tr class="asc" title="Tap to set or save location for Rising (ASC)"><td class="g">↑</td><td>Rising (ASC)${locBadge}</td><td class="p">${fmtSwapped(ascLon)}</td><td class="l">${ascRight}</td></tr>`;
+
+  let fortuneRow = "";
+  if (showFortune) {
+    const f = computeLotOfFortune(viewDate, ascLon);
+    let fRight = f.boundRuler ? `Bound: ${f.boundRuler}` : "—";
+    if (colMode === "decan") fRight = fmtDecan(f.lon);
+    else if (colMode === "card") fRight = fmtCardForLon(f.lon);
+    else if (colMode === "witness" || colMode === "hardAngle") fRight = "—";
+    fortuneRow = `<tr class="fortune" title="Hellenistic Lot of Fortune (${f.isDayChart ? "Day: ASC + Moon − Sun" : "Night: ASC + Sun − Moon"})"><td class="g">⊕</td><td>Lot of Fortune<span class="fortune-tag">${f.isDayChart ? "Day" : "Night"}</span></td><td class="p">${fmtSwapped(f.lon)}</td><td class="l">${fRight}</td></tr>`;
+  }
+
+  let locEditorRow = "";
+  if (locEditorOpen) {
+    const savedHtml = savedLocations.length
+      ? `<div class="loc-saved-row">` + savedLocations.map((loc, idx) =>
+          `<span class="loc-pill"><button type="button" class="loc-pill-btn" data-loc-idx="${idx}">${escHtml(loc.name)}</button><button type="button" class="loc-del-btn" data-loc-del="${idx}" aria-label="Remove ${escHtml(loc.name)}">×</button></span>`
+        ).join("") + `</div>`
+      : "";
+    const cityOpts = `<option value="">Quick city preset…</option>` + MAJOR_CITIES.map(([name], idx) =>
+      `<option value="${idx}">${escHtml(name)}</option>`
+    ).join("");
+    locEditorRow =
+      `<tr class="loc-editor-row"><td colspan="4"><div class="loc-editor-wrap">` +
+        savedHtml +
+        `<div class="loc-editor">` +
+          `<select id="locCitySel" aria-label="Select major city preset">${cityOpts}</select>` +
+          `<input id="locNameInput" class="loc-name-inp" type="text" maxlength="24" placeholder="Place label" value="${escHtml(activeLocName)}">` +
+          `<label>Lat <input id="locLatInput" type="number" step="0.01" min="-90" max="90" value="${coords.lat.toFixed(4)}"></label>` +
+          `<label>Lon <input id="locLonInput" type="number" step="0.01" min="-180" max="180" value="${coords.lon.toFixed(4)}"></label>` +
+          `<button type="button" id="locSetBtn">Set</button>` +
+          `<button type="button" id="locSaveBtn" title="Save this place locally (up to 8)">Save</button>` +
+          `<button type="button" id="locGpsBtn">GPS</button>` +
+        `</div>` +
+        `<div class="loc-opt-row">` +
+          `<label><input id="fortuneToggleChk" type="checkbox"${showFortune ? " checked" : ""}> Show Lot of Fortune (⊕)</label>` +
+        `</div>` +
+      `</div></td></tr>`;
+  }
+  document.getElementById("r").innerHTML = planetRows + ascRow + fortuneRow + locEditorRow;
   renderEnclosureBox();
   renderLunarAspects();
   renderPlanetaryHours();
@@ -3040,18 +3291,125 @@ function renderPrimaryOnly() {
   renderWitnessTable();
 }
 
+function buildSkySummaryText() {
+  const jd = toJulianGMT(viewDate);
+  const flags = (swe.SEFLG_SWIEPH || 0) | (swe.SEFLG_SPEED || 0);
+  const ascLon = ascendantGMT(viewDate, coords.lat, coords.lon);
+  const locText = activeLocName
+    ? `${activeLocName} (${coords.lat.toFixed(2)}°, ${coords.lon.toFixed(2)}°)`
+    : (hasUserCoords ? `${coords.lat.toFixed(2)}°, ${coords.lon.toFixed(2)}°` : "Default location");
+  const lines = [`skyphemeris · ${fmtTopDateHeader(viewDate)} · ${locText}`];
+  for (const [name, glyph, bodyId] of activePrimaryBodies()) {
+    const res = swe.calc_ut(jd, bodyId, flags);
+    const lon = n360(res[0]);
+    const speed = typeof res[3] === "number" ? res[3] : 0;
+    const rx = (name !== "Sun" && name !== "Moon" && speed < 0) ? " ℞" : "";
+    lines.push(`${glyph} ${name.padEnd(7)} ${fmtSwapped(lon)}${rx} (${fmtSpeed(speed)})`);
+  }
+  lines.push(`↑ Rising  ${fmtSwapped(ascLon)}`);
+  if (showFortune) {
+    const f = computeLotOfFortune(viewDate, ascLon);
+    lines.push(`⊕ Fortune ${fmtSwapped(f.lon)} (${f.isDayChart ? "Day" : "Night"})`);
+  }
+  const hrs = computePlanetaryHours(viewDate);
+  if (hrs && hrs.activeHour) {
+    lines.push(`Planetary Hour: Day of ${hrs.dayRuler} · ${hrs.activeHour.period} Hr ${hrs.activeHour.num} ${hrs.activeHour.ruler} (${fmtShortClock(hrs.activeHour.startMs)}–${fmtShortClock(hrs.activeHour.endMs)})`);
+  }
+  const nextLunar = computeLunarSchedule(viewDate, 1)[0];
+  if (nextLunar) {
+    if (nextLunar.kind === "voc") {
+      lines.push(`Moon: Void of Course in ${nextLunar.moonSign} → ${nextLunar.nextSignAbbr} at ${fmtBriefDateTime(nextLunar.dt)}`);
+    } else {
+      lines.push(`Next Moon: ☽ ${nextLunar.aspectName} ${nextLunar.planetName} (${nextLunar.moonSign}/${nextLunar.planetSign}) · ${fmtBriefDateTime(nextLunar.dt)}`);
+    }
+  }
+  return lines.join("\n");
+}
+
+let copyFeedbackTimer = null;
+async function copySkySummary() {
+  const txt = buildSkySummaryText();
+  let ok = false;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      await navigator.clipboard.writeText(txt);
+      ok = true;
+    }
+  } catch (e) {}
+  if (!ok) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand("copy");
+      ta.remove();
+    } catch (e) {}
+  }
+  const msgEl = document.getElementById("copySkyMsg");
+  if (msgEl) {
+    msgEl.textContent = ok ? "Copied ✓" : "Copy failed";
+    clearTimeout(copyFeedbackTimer);
+    copyFeedbackTimer = setTimeout(() => { msgEl.textContent = ""; }, 2200);
+  }
+  if (ok) maybeTriggerInAppReview();
+}
+
 function requestUserLocation() {
   if (!navigator.geolocation) return;
   navigator.geolocation.getCurrentPosition(
     p => {
-      coords = { lat: p.coords.latitude, lon: p.coords.longitude };
-      hasUserCoords = true;
-      try { localStorage.setItem("planets_coords", JSON.stringify(coords)); } catch (e) {}
+      setActiveLocation(p.coords.latitude, p.coords.longitude, "Current GPS");
       renderAll();
     },
     () => {},
     { enableHighAccuracy: false, timeout: 3000, maximumAge: 600000 }
   );
+}
+
+function buildWidgetSchedule14d(nowDt) {
+  const horizonMs = nowDt.getTime() + 14 * 86400 * 1000;
+  const sched = computeLunarSchedule(nowDt, 60);
+  const events = [];
+  for (const ev of sched) {
+    const tMs = ev.dt ? ev.dt.getTime() : 0;
+    if (!tMs || tMs > horizonMs) break;
+    if (ev.kind === "voc") {
+      events.push({
+        t: tMs,
+        k: "voc",
+        m: ev.moonSign || "",
+        nx: ev.nextSignAbbr || ""
+      });
+    } else {
+      const item = {
+        t: tMs,
+        k: "asp",
+        p: ev.planetName || "",
+        a: ev.aspectName || "",
+        m: ev.moonSign || "",
+        ps: ev.planetSign || ""
+      };
+      if (ev.ingressAfter && ev.ingressAfter.dt) {
+        item.it = ev.ingressAfter.dt.getTime();
+        item.nx = ev.ingressAfter.signAbbr || "";
+      }
+      events.push(item);
+    }
+  }
+  const hasC = Boolean(hasUserCoords && coords && typeof coords.lat === "number" && typeof coords.lon === "number");
+  return {
+    v: 1,
+    genMs: nowDt.getTime(),
+    hasCoords: hasC,
+    lat: hasC ? Number(coords.lat.toFixed(4)) : 0,
+    lon: hasC ? Number(coords.lon.toFixed(4)) : 0,
+    loc: activeLocName || "",
+    events
+  };
 }
 
 function __syncAndroidWidget() {
@@ -3126,7 +3484,113 @@ function __syncAndroidWidget() {
       hasCoords ? coords.lat : 0,
       hasCoords ? coords.lon : 0
     );
+
+    if (typeof window.AndroidWidgetBridge.updateWidgetSchedule === "function") {
+      window.AndroidWidgetBridge.updateWidgetSchedule(JSON.stringify(buildWidgetSchedule14d(nowDt)));
+    }
   } catch (_) {}
+}
+
+let appSessionCount = 1;
+try {
+  appSessionCount = (parseInt(localStorage.getItem("skyphemeris_sessions") || "0", 10) || 0) + 1;
+  localStorage.setItem("skyphemeris_sessions", String(appSessionCount));
+} catch (e) {}
+
+function maybeTriggerInAppReview() {
+  try {
+    if (appSessionCount < 4) return;
+    if (!window.AndroidReviewBridge || typeof window.AndroidReviewBridge.requestReview !== "function") return;
+    const lastPrompt = parseInt(localStorage.getItem("skyphemeris_review_prompted_ms") || "0", 10) || 0;
+    const cooldownMs = 90 * 86400 * 1000;
+    if (Date.now() - lastPrompt < cooldownMs) return;
+    localStorage.setItem("skyphemeris_review_prompted_ms", String(Date.now()));
+    window.AndroidReviewBridge.requestReview();
+  } catch (_) {}
+}
+
+function exportSettingsJson() {
+  const payload = {
+    app: "skyphemeris",
+    version: "1.6.13",
+    exportedAt: new Date().toISOString(),
+    coords: hasUserCoords ? coords : null,
+    activeLocName,
+    savedLocations: savedLocations.slice(0, 8),
+    theme: currentTheme,
+    hue: Number(document.getElementById("hueSlider")?.value || 0),
+    transp: Number(document.getElementById("glossSlider")?.value || 0),
+    radius: Number(document.getElementById("radiusSlider")?.value || 12),
+    texture: currentTextureVal,
+    outerPlanetsMode,
+    nodeMode,
+    showFortune,
+    largeTextMode
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `skyphemeris-backup-${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  const msg = document.getElementById("backupMsg");
+  if (msg) {
+    msg.textContent = "Exported ✓";
+    setTimeout(() => { msg.textContent = ""; }, 2200);
+  }
+}
+
+function importSettingsJson(rawText) {
+  const msg = document.getElementById("backupMsg");
+  try {
+    const data = JSON.parse(rawText);
+    if (!data || typeof data !== "object" || data.app !== "skyphemeris") {
+      throw new Error("Not a skyphemeris backup");
+    }
+    if (data.coords && typeof data.coords.lat === "number" && typeof data.coords.lon === "number" &&
+        data.coords.lat >= -90 && data.coords.lat <= 90 && data.coords.lon >= -180 && data.coords.lon <= 180) {
+      setActiveLocation(data.coords.lat, data.coords.lon, typeof data.activeLocName === "string" ? data.activeLocName : "");
+    }
+    if (Array.isArray(data.savedLocations)) {
+      savedLocations = data.savedLocations
+        .filter(x => x && typeof x.name === "string" && typeof x.lat === "number" && typeof x.lon === "number")
+        .map(x => ({ name: x.name.trim().slice(0, 24), lat: x.lat, lon: x.lon }))
+        .filter(x => x.name && x.lat >= -90 && x.lat <= 90 && x.lon >= -180 && x.lon <= 180)
+        .slice(0, 8);
+      saveLocationsToStorage();
+    }
+    if (typeof data.theme === "string" && ["t-minimal", "t-ethereal", "t-win98"].includes(data.theme)) setTheme(data.theme);
+    if (typeof data.hue === "number") setHue(data.hue);
+    if (typeof data.transp === "number") setTransparency(data.transp);
+    if (typeof data.radius === "number") setRadius(data.radius);
+    if (typeof data.texture === "number") setTexture(data.texture);
+    if (typeof data.outerPlanetsMode === "boolean") {
+      outerPlanetsMode = data.outerPlanetsMode;
+      try { localStorage.setItem("planets_outer", outerPlanetsMode ? "1" : "0"); } catch (e) {}
+      const ob = document.getElementById("outerPlanetsBtn");
+      if (ob) { ob.classList.toggle("active", outerPlanetsMode); ob.setAttribute("aria-pressed", String(outerPlanetsMode)); }
+    }
+    if (data.nodeMode === "true" || data.nodeMode === "mean") setNodeMode(data.nodeMode);
+    if (typeof data.showFortune === "boolean") {
+      showFortune = data.showFortune;
+      try { localStorage.setItem("planets_fortune", showFortune ? "1" : "0"); } catch (e) {}
+    }
+    if (typeof data.largeTextMode === "boolean") setLargeText(data.largeTextMode);
+    renderAll();
+    if (msg) {
+      msg.textContent = "Restored ✓";
+      setTimeout(() => { msg.textContent = ""; }, 2400);
+    }
+  } catch (err) {
+    if (msg) {
+      msg.textContent = "Invalid file";
+      setTimeout(() => { msg.textContent = ""; }, 2400);
+    }
+  }
 }
 
 function renderAll() {
@@ -3170,15 +3634,63 @@ document.getElementById("tarotBtn").addEventListener("click", () => {
   appendTarotRow(drawTarotCard());
 });
 
+document.getElementById("copySkyBtn")?.addEventListener("click", copySkySummary);
+
+document.getElementById("lunarAspectBox")?.addEventListener("click", e => {
+  const btn = e.target.closest("[data-lunar-ics]");
+  if (!btn) return;
+  const item = lastLunarIcsItems[Number(btn.dataset.lunarIcs)];
+  if (item) downloadIcsEvent(item.title, item.startMs, item.endMs, item.desc);
+});
+
+document.getElementById("p2pAspectBox")?.addEventListener("click", e => {
+  const btn = e.target.closest("[data-p2p-ics]");
+  if (!btn) return;
+  const item = lastP2pIcsItems[Number(btn.dataset.p2pIcs)];
+  if (item) downloadIcsEvent(item.title, item.startMs, item.endMs, item.desc);
+});
+
 document.getElementById("r").addEventListener("click", e => {
-  if (e.target.closest("#locSetBtn")) {
+  const delBtn = e.target.closest("[data-loc-del]");
+  if (delBtn) {
+    const idx = Number(delBtn.dataset.locDel);
+    if (Number.isInteger(idx) && idx >= 0 && idx < savedLocations.length) {
+      savedLocations.splice(idx, 1);
+      saveLocationsToStorage();
+      renderPrimaryOnly();
+    }
+    return;
+  }
+  const pickBtn = e.target.closest("[data-loc-idx]");
+  if (pickBtn) {
+    const loc = savedLocations[Number(pickBtn.dataset.locIdx)];
+    if (loc) {
+      setActiveLocation(loc.lat, loc.lon, loc.name);
+      locEditorOpen = false;
+      renderAll();
+    }
+    return;
+  }
+  if (e.target.closest("#locSetBtn") || e.target.closest("#locSaveBtn")) {
+    const isSave = Boolean(e.target.closest("#locSaveBtn"));
     const latVal = parseFloat(document.getElementById("locLatInput")?.value);
     const lonVal = parseFloat(document.getElementById("locLonInput")?.value);
+    const nameRaw = (document.getElementById("locNameInput")?.value || "").trim().slice(0, 24);
     if (Number.isFinite(latVal) && Number.isFinite(lonVal) && latVal >= -90 && latVal <= 90 && lonVal >= -180 && lonVal <= 180) {
-      coords = { lat: latVal, lon: lonVal };
-      hasUserCoords = true;
-      locEditorOpen = false;
-      try { localStorage.setItem("planets_coords", JSON.stringify(coords)); } catch (err) {}
+      const label = nameRaw || (isSave ? `${latVal.toFixed(1)}°, ${lonVal.toFixed(1)}°` : "");
+      setActiveLocation(latVal, lonVal, label);
+      if (isSave) {
+        const existingIdx = savedLocations.findIndex(x => x.name.toLowerCase() === label.toLowerCase());
+        const entry = { name: label, lat: latVal, lon: lonVal };
+        if (existingIdx >= 0) savedLocations[existingIdx] = entry;
+        else {
+          savedLocations.unshift(entry);
+          if (savedLocations.length > 8) savedLocations.length = 8;
+        }
+        saveLocationsToStorage();
+      } else {
+        locEditorOpen = false;
+      }
       renderAll();
     }
     return;
@@ -3198,7 +3710,25 @@ document.getElementById("r").addEventListener("click", e => {
   if (!tr) return;
   const pName = tr.dataset.planet;
   expandedPlanetName = expandedPlanetName === pName ? null : pName;
+  if (expandedPlanetName) maybeTriggerInAppReview();
   renderAll();
+});
+
+document.getElementById("r").addEventListener("change", e => {
+  if (e.target.id === "locCitySel") {
+    const idx = parseInt(e.target.value, 10);
+    if (Number.isInteger(idx) && MAJOR_CITIES[idx]) {
+      const [name, lat, lon] = MAJOR_CITIES[idx];
+      setActiveLocation(lat, lon, name);
+      renderAll();
+    }
+    return;
+  }
+  if (e.target.id === "fortuneToggleChk") {
+    showFortune = Boolean(e.target.checked);
+    try { localStorage.setItem("planets_fortune", showFortune ? "1" : "0"); } catch (err) {}
+    renderPrimaryOnly();
+  }
 });
 
 document.getElementById("enclosureBtn").addEventListener("click", e => {
@@ -3211,6 +3741,7 @@ document.getElementById("lunarAspectBtn").addEventListener("click", e => {
   lunarAspectOpen = !lunarAspectOpen;
   e.currentTarget.classList.toggle("active", lunarAspectOpen);
   renderLunarAspects();
+  if (lunarAspectOpen) maybeTriggerInAppReview();
 });
 
 document.getElementById("hoursBtn").addEventListener("click", e => {
@@ -3218,6 +3749,7 @@ document.getElementById("hoursBtn").addEventListener("click", e => {
   e.currentTarget.classList.toggle("active", hoursOpen);
   e.currentTarget.setAttribute("aria-pressed", String(hoursOpen));
   renderPlanetaryHours();
+  if (hoursOpen) maybeTriggerInAppReview();
 });
 
 document.getElementById("p2pAspectBtn").addEventListener("click", e => {
@@ -3274,6 +3806,21 @@ document.getElementById("themeToggleBtn").addEventListener("click", e => {
   const isOpen = drawer.classList.toggle("open");
   e.currentTarget.classList.toggle("active", isOpen);
   e.currentTarget.setAttribute("aria-expanded", String(isOpen));
+});
+
+document.getElementById("textNormBtn")?.addEventListener("click", () => setLargeText(false));
+document.getElementById("textLgBtn")?.addEventListener("click", () => setLargeText(true));
+document.getElementById("exportJsonBtn")?.addEventListener("click", exportSettingsJson);
+document.getElementById("importJsonBtn")?.addEventListener("click", () => {
+  document.getElementById("importJsonFile")?.click();
+});
+document.getElementById("importJsonFile")?.addEventListener("change", e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => importSettingsJson(String(reader.result || ""));
+  reader.readAsText(file);
+  e.target.value = "";
 });
 
 document.getElementById("helpToggleBtn").addEventListener("click", e => {
@@ -3357,6 +3904,8 @@ try {
   outerPlanetsMode = savedOuter === "1";
   const savedNode = localStorage.getItem("planets_node_mode");
   nodeMode = savedNode === "mean" ? "mean" : "true";
+  showFortune = localStorage.getItem("planets_fortune") === "1";
+  setLargeText(localStorage.getItem("planets_text_scale") === "lg");
 } catch (e) {
   setTheme("t-minimal");
   setHue(0);
@@ -3365,6 +3914,8 @@ try {
   setTexture(0);
   outerPlanetsMode = false;
   nodeMode = "true";
+  showFortune = false;
+  setLargeText(false);
 }
 const outerBtnEl = document.getElementById("outerPlanetsBtn");
 if (outerBtnEl) {
